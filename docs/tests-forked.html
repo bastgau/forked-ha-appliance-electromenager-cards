@@ -5,8 +5,11 @@ customElements.define('ha-card', class extends HTMLElement{});
 customElements.define('ha-icon', class extends HTMLElement{});
 window.__errors=[]; window.addEventListener('error',e=>__errors.push(e.message));
 </script>
-<script src="../dist/ha-appliance-electromenager-cards.js"></script>
+<!-- le fichier principal est un module : il charge ses cartes en parallèle puis émet « appliance-cards-ready » ; la page attend cet événement -->
+<script type="module" src="../dist/ha-appliance-electromenager-cards.js"></script>
 <script>
+window.__acWantAll = true;
+window.addEventListener('appliance-cards-ready', () => {
 const R=[]; const ok=(name,cond,info='')=>R.push({name,pass:!!cond,info:cond?'':String(info)});
 const now=new Date().toISOString();
 const mk=(id,state,attrs={})=>({entity_id:id,state:String(state),attributes:attrs,last_changed:now});
@@ -113,6 +116,8 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
  c=tv(120,{labels:{sleep_btn:'Dodo'}}); ok('sleep: custom label',slp(c).title==='Dodo',slp(c).title);
  c=tv(120,{},[mk('button.sl','unknown')]); c=card('tv-forked',{switch:'switch.p',power:'sensor.w',sleep:'button.sl'},[mk('switch.p','on'),mk('sensor.w',120,U),mk('button.sl','unknown')],'en'); ok('sleep: english label',slp(c).title==='Sleep',slp(c).title);
  const av=(ms,extra={})=>card('av-receiver-forked',{entity:'media_player.a',switch:'switch.p',sleep:'button.sl',...extra},[mk('media_player.a',ms),mk('switch.p','on'),mk('button.sl','unknown')]);
+ c=av('playing'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: on shows « En marche » (not « En lecture »), volume/source kept',/^En marche/.test(t)&&!/lecture/i.test(t),t);}
+ c=av('paused'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: paused keeps its own label',/pause/i.test(t),t);}
  c=av('playing'); ok('sleep av-receiver playing: button shown',!!slp(c),c.wrap.className);
  c=av('paused'); ok('sleep av-receiver paused: button shown',!!slp(c),c.wrap.className);
  c=av('standby'); ok('sleep av-receiver standby: hidden',!slp(c),c.wrap.className);
@@ -268,5 +273,6 @@ window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
 document.getElementById('res').innerHTML=R.map(r=>`<tr><td class="${r.pass?'p':'f'}">${r.pass?'✔':'✘'}</td><td>${r.name}</td><td>${r.info||''}</td></tr>`).join('');
+});
 </script></body></html>
 
