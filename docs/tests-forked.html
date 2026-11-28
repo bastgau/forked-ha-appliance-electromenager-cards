@@ -19,14 +19,14 @@ function card(kind,cfg,states,lang){const el=document.createElement(`appliance-$
 const has=(c,cls)=>c.wrap.classList.contains(cls);
 
 // enregistrement : nos 5 cartes, et les cartes d'origine laissées intactes
-['tv-forked','av-receiver-forked','hue-sync-forked','tv-box-forked','mini-pc-forked'].forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
-['tv-forked','av-receiver-forked','hue-sync-forked','tv-box-forked','mini-pc-forked'].forEach(t=>ok(`in the card picker: ${t}`,window.customCards.some(c=>c.type===`appliance-${t}-card`&&/^Appliance – /.test(c.name))));
+['tv-forked','av-receiver-forked','hue-sync-forked','tv-box-forked','mini-pc-forked','smart-plug-forked'].forEach(t=>ok(`registered ${t}`,customElements.get(`appliance-${t}-card`)));
+['tv-forked','av-receiver-forked','hue-sync-forked','tv-box-forked','mini-pc-forked','smart-plug-forked'].forEach(t=>ok(`in the card picker: ${t}`,window.customCards.some(c=>c.type===`appliance-${t}-card`&&/^Appliance – /.test(c.name))));
 // convention de nommage : toute carte créée par le fork s'appelle appliance-<nom>-forked-card
-{const ours=window.customCards.filter(c=>c.forked===true).map(c=>c.type).sort(), want=['appliance-av-receiver-forked-card','appliance-hue-sync-forked-card','appliance-mini-pc-forked-card','appliance-tv-box-forked-card','appliance-tv-forked-card'];
+{const ours=window.customCards.filter(c=>c.forked===true).map(c=>c.type).sort(), want=['appliance-av-receiver-forked-card','appliance-hue-sync-forked-card','appliance-mini-pc-forked-card','appliance-smart-plug-forked-card','appliance-tv-box-forked-card','appliance-tv-forked-card'];
  ok('naming: every card registered by the fork ends with -forked-card',ours.length>0&&ours.every(t=>/^appliance-[a-z0-9-]+-forked-card$/.test(t)),ours.join(', '));
- ok('naming: the fork registers exactly our 5 cards',JSON.stringify(ours)===JSON.stringify(want),ours.join(', '));
+ ok('naming: the fork registers exactly our 6 cards',JSON.stringify(ours)===JSON.stringify(want),ours.join(', '));
  // un type sans suffixe peut exister côté amont (ex. appliance-mini-pc-card, carte photo ajoutée par le projet d'origine en 1.80) : il ne doit jamais être le nôtre
- {const ourCls=['tv','av-receiver','hue-sync','tv-box','mini-pc'].map(t=>customElements.get(`appliance-${t}-forked-card`));
+ {const ourCls=['tv','av-receiver','hue-sync','tv-box','mini-pc','smart-plug'].map(t=>customElements.get(`appliance-${t}-forked-card`));
   ['appliance-hue-sync-card','appliance-mini-pc-card'].forEach(t=>{const cl=customElements.get(t);
    ok(`naming: ${t} (no suffix) is never one of our classes`,!cl||!ourCls.includes(cl),t);
    ok(`naming: customCards entry of ${t} (if any) is not flagged forked`,window.customCards.filter(c=>c.type===t).every(c=>c.forked!==true),t);});}
@@ -127,6 +127,14 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
   c2=tb('standby',{volume_level:.4}); ok('tv-box-forked media_player: standby -> no volume tile',has(c2,'st-standby')&&!/Volume/.test(tl(c2)),c2.wrap.className+' '+tl(c2));
   c2=tb('on',{volume_level:.4},{show_volume:false}); ok('tv-box-forked media_player: show_volume false hides the tile',!/Volume/.test(tl(c2)),tl(c2));
   c2=tb('on',{}); ok('tv-box-forked media_player: no volume_level -> no tile',!/Volume/.test(tl(c2)),tl(c2));}
+ {localStorage.removeItem('ac-forked-timer:sensor.tm'); const sp=(sw,tm,cfg={})=>card('smart-plug-forked',{switch:'switch.p',timer:'sensor.tm',...cfg},[mk('switch.p',sw),mk('sensor.tm','0',tm)],'en'), row=(c)=>c.sr.getElementById('tmrow');
+  let c3=sp('on',{timer_finishes_at:'2026-11-28T17:51:00'}); ok('smart-plug-forked: plug on + timer -> slider and end time shown',row(c3)&&!row(c3).hidden&&/2026-11-28 17:51/.test(row(c3).textContent)&&c3.sr.getElementById('tmsl').value==='120',row(c3)&&row(c3).textContent);
+  c3.sr.getElementById('tmsl').value=90; c3.sr.getElementById('tmsl').dispatchEvent(new Event('change')); ok('smart-plug-forked: slider release -> simple_timer.start_timer (minutes)',JSON.stringify(c3.h.calls)===JSON.stringify([['simple_timer','start_timer',{entity_id:'sensor.tm',duration:90}]]),JSON.stringify(c3.h.calls));
+  c3=sp('off',{}); ok('smart-plug-forked: plug off -> timer rows hidden',row(c3).hidden,'');
+  c3=card('smart-plug-forked',{switch:'switch.p'},[mk('switch.p','on')],'en'); ok('smart-plug-forked: no timer configured -> nothing shown',row(c3).hidden,'');
+  c3=sp('on',{timer_finishes_at:null}); ok('smart-plug-forked: no running timer -> end time shows a dash',/—/.test(c3.sr.getElementById('tmdate').textContent),c3.sr.getElementById('tmdate').textContent);
+  ok('smart-plug-forked: chosen duration is remembered in the browser',localStorage.getItem('ac-forked-timer:sensor.tm')==='90',localStorage.getItem('ac-forked-timer:sensor.tm')); localStorage.removeItem('ac-forked-timer:sensor.tm');
+  c3=sp('on',{timer_finishes_at:'2026-11-28T17:51:00'},{timer_format:'HH:mm',timer_default:60}); ok('smart-plug-forked: timer_format and timer_default',c3.sr.getElementById('tmdate').textContent==='17:51'&&c3.sr.getElementById('tmsl').value==='60',c3.sr.getElementById('tmdate').textContent+' '+c3.sr.getElementById('tmsl').value);}
  c=av('playing'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: on shows « En marche » (not « En lecture »), volume/source kept',/^En marche/.test(t)&&!/lecture/i.test(t),t);}
  c=av('paused'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: paused keeps its own label',/pause/i.test(t),t);}
  c=av('playing'); ok('sleep av-receiver playing: button shown',!!slp(c),c.wrap.className);
