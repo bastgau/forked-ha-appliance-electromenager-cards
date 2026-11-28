@@ -692,8 +692,19 @@
   // timer = capteur « Runtime » d'une instance de l'intégration Simple Timer (ArikShemesh/ha-simple-timer). Prise allumée : curseur de durée
   // (un relâchement démarre le minuteur : simple_timer.start_timer, durée en minutes) et heure d'arrêt (attribut timer_finishes_at).
   const CSS_TIMER = `
-.tile.tm-tile { grid-column: 1 / -1; cursor: default; }
-.tm-slider { width: 100%; margin: 4px 0 2px; accent-color: var(--c, var(--primary-color)); cursor: pointer; }`;
+.tile.tm-tile { grid-column: 1 / -1; cursor: default; padding: 8px 12px; }
+.tm-line { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tm-line ha-icon { --mdc-icon-size: 24px; color: var(--primary-color); opacity: .8; flex: none; }
+.tm-lbl { flex: 0 0 auto; font-size: 14px; color: var(--primary-text-color); }
+.tm-val { flex: none; min-width: 60px; text-align: right; font-size: 14px; color: var(--primary-text-color); }
+.tm-slider { --pct: 50%; flex: 1 1 auto; min-width: 60px; height: 20px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.tm-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary-color) var(--pct), rgba(127, 127, 127, .35) var(--pct)); }
+.tm-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(127, 127, 127, .35); }
+.tm-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary-color); }
+.tm-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; border: 0; background: var(--primary-color); box-shadow: 0 0 0 0 transparent; }
+.tm-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--primary-color); }
+.tm-slider:focus-visible { outline: none; }
+.tm-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary-color) 25%, transparent); }`;
   const fmtDate = (d, f) => {
     const p2 = (n) => String(n).padStart(2, "0");
     return String(f || "YYYY-MM-DD HH:mm").replace(/YYYY|MM|DD|HH|mm/g, (t) => ({ YYYY: d.getFullYear(), MM: p2(d.getMonth() + 1), DD: p2(d.getDate()), HH: p2(d.getHours()), mm: p2(d.getMinutes()) }[t]));
@@ -713,12 +724,14 @@
     _forkBuilt(root) {
       if (this._tmSlTile) return;
       const mk = (html) => { const d = document.createElement("div"); d.className = "tile tm-tile"; d.innerHTML = html; return d; };
-      this._tmSlTile = mk(`<span class="val" id="tmval"></span><input type="range" class="tm-slider" id="tmsl"><span class="lbl"><ha-icon icon="mdi:timer-outline"></ha-icon><span id="tmlbl"></span></span>`);
+      this._tmSlTile = mk(`<div class="tm-line"><ha-icon icon="mdi:timer-outline"></ha-icon><span class="tm-lbl" id="tmlbl"></span><input type="range" class="tm-slider" id="tmsl"><span class="tm-val" id="tmval"></span></div>`);
       this._tmEndTile = mk(`<span class="val" id="tmdate"></span><span class="lbl"><ha-icon icon="mdi:clock-end"></ha-icon><span id="tmendlbl"></span></span>`);
       this._tmEndTile.classList.remove("tm-tile");
       this._tmSlTile.addEventListener("click", (ev) => ev.stopPropagation());
       const sl = this._tmSlTile.querySelector("#tmsl"), val = this._tmSlTile.querySelector("#tmval");
-      sl.addEventListener("input", () => { val.textContent = `${sl.value} min`; });
+      const pct = () => sl.style.setProperty("--pct", `${((sl.value - sl.min) / ((sl.max - sl.min) || 1)) * 100}%`);
+      sl.addEventListener("input", () => { val.textContent = `${sl.value} min`; pct(); });
+      this._tmPct = pct;
       sl.addEventListener("change", () => {
         const c = this._cfg(), v = Number(sl.value);
         try { localStorage.setItem(this._tmKey(), String(v)); } catch (e) { /* ignore */ }
@@ -734,12 +747,12 @@
       a.querySelector("#tmlbl").textContent = tt(hass, "timer_duration");
       b.querySelector("#tmendlbl").textContent = tt(hass, "timer_end");
       sl.min = c.timer_min ?? 5; sl.max = c.timer_max ?? 240; sl.step = c.timer_step ?? 1;
-      if (root.activeElement !== sl) { sl.value = this._tmDuration(); a.querySelector("#tmval").textContent = `${sl.value} min`; }
+      if (root.activeElement !== sl) { sl.value = this._tmDuration(); a.querySelector("#tmval").textContent = `${sl.value} min`; this._tmPct(); }
       const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null;
       b.querySelector("#tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
       b.dataset.entity = c.timer;
-      // curseur de durée toujours en première tuile, heure d'arrêt en dernière
-      if (stats.firstChild !== a || stats.lastChild !== b) { stats.insertBefore(a, stats.firstChild); stats.appendChild(b); }
+      // curseur de durée toujours en première tuile, heure d'arrêt juste derrière, puis les autres tuiles
+      if (stats.firstChild !== a || a.nextSibling !== b) { stats.insertBefore(a, stats.firstChild); stats.insertBefore(b, a.nextSibling); }
       stats.style.display = "";
     }
   }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
