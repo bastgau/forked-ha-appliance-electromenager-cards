@@ -37,6 +37,7 @@
       "v_on": "On",
       "v_off": "Off",
       "tv_box": "TV box",
+      "volume": "Volume",
       "keep_awake_btn": "Keep awake",
       "f_keep_awake": "Keep-awake button (button, switch or script)"
     },
@@ -55,6 +56,7 @@
       "v_on": "En marche",
       "v_off": "Éteint",
       "tv_box": "Box TV",
+      "volume": "Volume",
       "keep_awake_btn": "Rester allumé",
       "f_keep_awake": "Bouton anti-veille (button, switch ou script)"
     },
@@ -73,6 +75,7 @@
       "v_on": "An",
       "v_off": "Aus",
       "tv_box": "TV-Box",
+      "volume": "Lautstärke",
       "keep_awake_btn": "Wach halten",
       "f_keep_awake": "Wachhalte-Taste (Button, Schalter oder Skript)"
     },
@@ -91,6 +94,7 @@
       "v_on": "På",
       "v_off": "Av",
       "tv_box": "TV-boks",
+      "volume": "Volum",
       "keep_awake_btn": "Hold våken",
       "f_keep_awake": "Hold-våken-knapp (button, bryter eller skript)"
     },
@@ -109,6 +113,7 @@
       "v_on": "Aan",
       "v_off": "Uit",
       "tv_box": "Tv-box",
+      "volume": "Volume",
       "keep_awake_btn": "Wakker houden",
       "f_keep_awake": "Wakker-houden-knop (button, schakelaar of script)"
     },
@@ -127,6 +132,7 @@
       "v_on": "Pornit",
       "v_off": "Oprit",
       "tv_box": "TV box",
+      "volume": "Volum",
       "keep_awake_btn": "Menține pornit",
       "f_keep_awake": "Buton menține pornit (button, comutator sau script)"
     },
@@ -145,6 +151,7 @@
       "v_on": "Включено",
       "v_off": "Выкл.",
       "tv_box": "ТВ-приставка",
+      "volume": "Громкость",
       "keep_awake_btn": "Не засыпать",
       "f_keep_awake": "Кнопка «не засыпать» (button, переключатель или скрипт)"
     },
@@ -163,6 +170,7 @@
       "v_on": "Укључено",
       "v_off": "Искључено",
       "tv_box": "ТВ бокс",
+      "volume": "Јачина звука",
       "keep_awake_btn": "Остани укључен",
       "f_keep_awake": "Дугме за останак укљученог (button, прекидач или скрипта)"
     },
@@ -181,6 +189,7 @@
       "v_on": "Uključeno",
       "v_off": "Isključeno",
       "tv_box": "TV boks",
+      "volume": "Jačina zvuka",
       "keep_awake_btn": "Ostani uključen",
       "f_keep_awake": "Dugme za ostanak uključenog (button, prekidač ili skripta)"
     },
@@ -199,6 +208,7 @@
       "v_on": "Acceso",
       "v_off": "Spento",
       "tv_box": "TV box",
+      "volume": "Volume",
       "keep_awake_btn": "Resta acceso",
       "f_keep_awake": "Pulsante anti-sospensione (button, interruttore o script)"
     }
@@ -589,7 +599,8 @@
       }
       const thr = Number(c.threshold ?? 3), plugOff = !!sw && low(sw) === "off";
       if (plugOff) m.status = "off";
-      else if (main && !BAD.includes(low(main))) m.status = low(main) === "on" ? "powered" : "standby";
+      // entity peut être un media_player (ex. Android TV Remote) : éteint / veille → Standby, sinon allumé
+      else if (main && !BAD.includes(low(main))) m.status = main.entity_id.startsWith("media_player.") ? (["off", "standby"].includes(low(main)) ? "standby" : "powered") : low(main) === "on" ? "powered" : "standby";
       else if (!c.entity && watts !== null) m.status = watts > thr ? "powered" : "standby";
       else m.status = "unavailable";
       // démarrage : 10 s après le passage de la prise de coupée à allumée (LED violette), quel que soit l'état du switch d'état
@@ -608,6 +619,13 @@
       const nm = root.querySelector(".name");
       if (nm && !c.name) nm.textContent = tt(hass, "tv_box");
       if (m.status === "hue_boot") { const t = root.querySelector(".status span:nth-child(2)"); if (t) t.textContent = tt(hass, "hue_boot"); }
+      // volume de la box (comme appliance-tv-box-card) : entity = media_player avec volume_level, box allumée, show_volume: false pour le masquer
+      const mp = c.entity ? hass.states[c.entity] : null, at = (mp && mp.attributes) || {};
+      if (m.status === "powered" && mp && c.entity.startsWith("media_player.") && at.volume_level != null && c.show_volume !== false) {
+        const v = Number(at.volume_level), muted = !!at.is_volume_muted;
+        if (Number.isFinite(v)) root.getElementById("stats").insertAdjacentHTML("beforeend", `<div class="tile" data-entity="${esc(c.entity)}">
+          <span class="val">${muted ? "🔇" : `${Math.round(v * 100)} %`}</span><span class="lbl"><ha-icon icon="${muted ? "mdi:volume-off" : "mdi:volume-high"}"></ha-icon>${esc(tt(hass, "volume"))}</span></div>`);
+      }
     }
   }, "Appliance – TV box (forked)", "TV box: plug + status switch, LED states, sleep button (same options as the Hue Sync Box card).",
     { en: "TV box (forked)", fr: "Box TV (forked)", de: "TV-Box (forked)" });
