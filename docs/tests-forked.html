@@ -125,7 +125,6 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
   c2=tb('standby',{volume_level:.4}); ok('tv-box-forked media_player: standby -> no volume tile',has(c2,'st-standby')&&!/Volume/.test(tl(c2)),c2.wrap.className+' '+tl(c2));
   c2=tb('on',{volume_level:.4},{show_volume:false}); ok('tv-box-forked media_player: show_volume false hides the tile',!/Volume/.test(tl(c2)),tl(c2));
   c2=tb('on',{}); ok('tv-box-forked media_player: no volume_level -> no tile',!/Volume/.test(tl(c2)),tl(c2));}
- c=av('playing'); ok('av-receiver-forked: fixed illustration format (autofit off by default, same height as the other cards)',c.sr.querySelector('.illus').style.aspectRatio===''&&c.sr.querySelector('.illus svg').getAttribute('viewBox')==='0 0 120 140',c.sr.querySelector('.illus').style.aspectRatio+' '+c.sr.querySelector('.illus svg').getAttribute('viewBox'));
  c=av('playing'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: on shows « En marche » (not « En lecture »), volume/source kept',/^En marche/.test(t)&&!/lecture/i.test(t),t);}
  c=av('paused'); {const t=c.sr.querySelector('.status').textContent.trim(); ok('av-receiver: paused keeps its own label',/pause/i.test(t),t);}
  c=av('playing'); ok('sleep av-receiver playing: button shown',!!slp(c),c.wrap.className);

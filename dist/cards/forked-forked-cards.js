@@ -459,11 +459,6 @@
   define("appliance-av-receiver-forked-card", BASE_AV, (P) => class extends withFork(P, {
     sleepOn: ["playing", "paused", "muted"], css: "", fields: ["sleep"], labels: { sleep: "f_sleep" },
   }) {
-    // zone d'illustration au format fixe comme les autres cartes (l'amont l'ajuste au dessin plat de l'ampli) ; autofit: true rétablit l'ajustement
-    setConfig(config) {
-      this._fc = config;
-      super.setConfig(config && config.autofit === undefined ? { ...config, autofit: false } : config);
-    }
     // l'ampli allumé affiche « On » au lieu de « En lecture » (le volume et la source après « · » sont conservés)
     _render(m) {
       super._render(m);
