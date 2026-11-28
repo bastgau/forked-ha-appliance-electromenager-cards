@@ -738,7 +738,8 @@
       const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null;
       b.querySelector("#tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
       b.dataset.entity = c.timer;
-      if (a.parentNode !== stats || b.parentNode !== stats || stats.lastChild !== b) { stats.appendChild(a); stats.appendChild(b); }
+      // curseur de durée toujours en première tuile, heure d'arrêt en dernière
+      if (stats.firstChild !== a || stats.lastChild !== b) { stats.insertBefore(a, stats.firstChild); stats.appendChild(b); }
       stats.style.display = "";
     }
   }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
