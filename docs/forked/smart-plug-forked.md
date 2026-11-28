@@ -4,7 +4,7 @@
 
 When the plug is **on** (or in standby) and `timer` is set, two **tiles** appear with the other tiles of the card (same look as the power / energy tiles):
 
-- **Duration** tile (always the **first** tile, full width, laid out as a row: icon, label, slider, value): the value and a slider (minutes). Releasing it starts the timer with that duration (`simple_timer.start_timer` with `entity_id` = the timer and `duration` in minutes). The chosen value is remembered per timer **in the browser** (the integration has no number entity for the duration).
+- **Duration** tile (always the **first** tile, full width, laid out as a row: icon, label, slider, value): the value and a slider (minutes). Releasing it starts the timer with that duration (`simple_timer.start_timer` with the `entry_id` read from the Runtime sensor attributes, `duration` and `unit: min`; `entity_id` is used if the attribute is missing). The chosen value is remembered per timer **in the browser** (the integration has no number entity for the duration).
 - **Turns off at** tile (always right after the duration tile, before the power tile): the end time, read from the `timer_finishes_at` attribute of the timer sensor (`—` when no timer is running).
 
 Nothing is shown when the plug is off or when `timer` is not set.
@@ -27,4 +27,4 @@ timer_default: 120
 | `timer_default` | Duration used until one is chosen. Default **120**. |
 | `timer_format` | Format of the end time: tokens `YYYY` `MM` `DD` `HH` `mm`. Default `YYYY-MM-DD HH:mm`. |
 
-Not verified against a real Simple Timer: that `start_timer` accepts an `entity_id` of the Runtime sensor and takes `duration` in minutes (as written in the integration's `services.yaml`), and its behaviour when a timer is already running.
+Not verified against a real Simple Timer: the behaviour of `start_timer` when a timer is already running. The call (`entry_id`, `duration`, `unit`) follows the one made by the integration's own `timer-card` (v1.9.0).

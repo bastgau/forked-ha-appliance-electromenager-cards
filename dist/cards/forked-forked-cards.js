@@ -735,7 +735,9 @@
       sl.addEventListener("change", () => {
         const c = this._cfg(), v = Number(sl.value);
         try { localStorage.setItem(this._tmKey(), String(v)); } catch (e) { /* ignore */ }
-        if (c.timer && this._hass) this._hass.callService("simple_timer", "start_timer", { entity_id: c.timer, duration: v });
+        // comme la carte officielle de l'intégration : entry_id (attribut du capteur Runtime) + durée et unité ; à défaut, entity_id
+        const st = c.timer && this._hass && this._hass.states[c.timer], eid = st && st.attributes && st.attributes.entry_id;
+        if (st) this._hass.callService("simple_timer", "start_timer", { ...(eid ? { entry_id: eid } : { entity_id: c.timer }), duration: v, unit: "min" });
       });
     }
     _forkRender(m, wrap, root) {
