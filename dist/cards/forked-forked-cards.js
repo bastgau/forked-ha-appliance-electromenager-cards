@@ -741,6 +741,8 @@
       const c = this._cfg(), hass = this._hass, stats = root.getElementById("stats"), info = root.getElementById("info");
       const st = c.timer ? hass.states[c.timer] : null, a = this._tmSlTile;
       if (!a || !stats) return;
+      // prise éteinte : la durée mémorisée est oubliée, le curseur repart sur timer_default à la prochaine mise sous tension
+      if (c.timer && m.status === "off") { try { localStorage.removeItem(this._tmKey()); } catch (e) { /* ignore */ } }
       if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); return; }
       const sl = a.querySelector("#tmsl");
       a.querySelector("#tmlbl").textContent = tt(hass, "timer_duration");

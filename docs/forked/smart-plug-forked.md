@@ -7,7 +7,7 @@ When the plug is **on** (or in standby) and `timer` is set, a **duration tile** 
 - **Duration** tile (always the **first** tile, full width, two lines: a full-width slider with a 16 px round thumb, then the icon, the label and the value, e.g. `Duration : 120 min`): the value and a slider (minutes). Releasing it starts the timer with that duration (`simple_timer.start_timer` with the `entry_id` read from the Runtime sensor attributes, `duration` and `unit: min`; `entity_id` is used if the attribute is missing). The chosen value is remembered per timer **in the browser** (the integration has no number entity for the duration).
 - **Turns off at**: a line under the status (`Turns off at 2026-11-28 17:51`), read from the `timer_finishes_at` attribute of the timer sensor. Shown only while a timer is running.
 
-Nothing is shown when the plug is off or when `timer` is not set.
+Nothing is shown when the plug is off or when `timer` is not set. When the plug goes **off**, the remembered duration is forgotten: the slider starts again from `timer_default` the next time the plug is on.
 
 ```yaml
 type: custom:appliance-smart-plug-forked-card
