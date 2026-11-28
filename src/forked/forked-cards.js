@@ -9,6 +9,7 @@
  *  - appliance-tv-forked-card          ← appliance-tv-card : halo ambilight, tuile ambilight on/off, bouton sommeil
  *  - appliance-av-receiver-forked-card ← appliance-av-receiver-card : bouton sommeil, état « On » au lieu de « En lecture »
  *  - appliance-hue-sync-forked-card    ← appliance-generic-card : Philips Hue Play HDMI Sync Box
+ *  - appliance-smart-plug-forked-card  ← appliance-smart-plug-card : minuteur Simple Timer (curseur de durée + heure d'arrêt)
  *  - appliance-tv-box-forked-card      ← appliance-generic-card : TV box (Xiaomi TV Box S), jumelle indépendante de la Hue
  *
  * Méthodes internes de l'amont utilisées (si l'une est renommée, la carte concernée est désactivée avec un avertissement
@@ -18,6 +19,7 @@
   const BASE_TV = customElements.get("appliance-tv-card");
   const BASE_AV = customElements.get("appliance-av-receiver-card");
   const BASE_GEN = customElements.get("appliance-generic-card");
+  const BASE_SP = customElements.get("appliance-smart-plug-card");
   const REQUIRED = ["_build", "_ids", "_compute", "_render", "setConfig"];
 
   /* ---- chaînes (inline : aucune clé dans src/i18n, donc aucun conflit sur les fichiers de traduction) ---- */
@@ -40,6 +42,9 @@
       "volume": "Volume",
       "remote": "Remote",
       "toggle_mute": "Mute / unmute",
+      "timer_duration": "Duration",
+      "timer_end": "Turns off at",
+      "f_timer": "Simple Timer entity (Runtime sensor)",
       "keep_awake_btn": "Keep awake",
       "f_keep_awake": "Keep-awake button (button, switch or script)"
     },
@@ -61,6 +66,9 @@
       "volume": "Volume",
       "remote": "Commandes",
       "toggle_mute": "Couper / rétablir le son",
+      "timer_duration": "Durée",
+      "timer_end": "S'éteindra à",
+      "f_timer": "Entité Simple Timer (capteur Runtime)",
       "keep_awake_btn": "Rester allumé",
       "f_keep_awake": "Bouton anti-veille (button, switch ou script)"
     },
@@ -82,6 +90,8 @@
       "volume": "Lautstärke",
       "remote": "Fernbedienung",
       "toggle_mute": "Ton aus / an",
+      "timer_duration": "Dauer",
+      "timer_end": "Schaltet ab um",
       "keep_awake_btn": "Wach halten",
       "f_keep_awake": "Wachhalte-Taste (Button, Schalter oder Skript)"
     },
@@ -103,6 +113,8 @@
       "volume": "Volum",
       "remote": "Fjernkontroll",
       "toggle_mute": "Demp / slå på lyd",
+      "timer_duration": "Varighet",
+      "timer_end": "Slås av kl.",
       "keep_awake_btn": "Hold våken",
       "f_keep_awake": "Hold-våken-knapp (button, bryter eller skript)"
     },
@@ -124,6 +136,8 @@
       "volume": "Volume",
       "remote": "Afstandsbediening",
       "toggle_mute": "Geluid dempen / aan",
+      "timer_duration": "Duur",
+      "timer_end": "Schakelt uit om",
       "keep_awake_btn": "Wakker houden",
       "f_keep_awake": "Wakker-houden-knop (button, schakelaar of script)"
     },
@@ -145,6 +159,8 @@
       "volume": "Volum",
       "remote": "Telecomandă",
       "toggle_mute": "Oprește / pornește sunetul",
+      "timer_duration": "Durată",
+      "timer_end": "Se oprește la",
       "keep_awake_btn": "Menține pornit",
       "f_keep_awake": "Buton menține pornit (button, comutator sau script)"
     },
@@ -166,6 +182,8 @@
       "volume": "Громкость",
       "remote": "Пульт",
       "toggle_mute": "Выкл. / вкл. звук",
+      "timer_duration": "Длительность",
+      "timer_end": "Отключится в",
       "keep_awake_btn": "Не засыпать",
       "f_keep_awake": "Кнопка «не засыпать» (button, переключатель или скрипт)"
     },
@@ -187,6 +205,8 @@
       "volume": "Јачина звука",
       "remote": "Даљински",
       "toggle_mute": "Искључи / укључи звук",
+      "timer_duration": "Трајање",
+      "timer_end": "Искључује се у",
       "keep_awake_btn": "Остани укључен",
       "f_keep_awake": "Дугме за останак укљученог (button, прекидач или скрипта)"
     },
@@ -208,6 +228,8 @@
       "volume": "Jačina zvuka",
       "remote": "Daljinski",
       "toggle_mute": "Isključi / uključi zvuk",
+      "timer_duration": "Trajanje",
+      "timer_end": "Isključuje se u",
       "keep_awake_btn": "Ostani uključen",
       "f_keep_awake": "Dugme za ostanak uključenog (button, prekidač ili skripta)"
     },
@@ -229,6 +251,8 @@
       "volume": "Volume",
       "remote": "Telecomando",
       "toggle_mute": "Muto / riattiva audio",
+      "timer_duration": "Durata",
+      "timer_end": "Si spegne alle",
       "keep_awake_btn": "Resta acceso",
       "f_keep_awake": "Pulsante anti-sospensione (button, interruttore o script)"
     }
@@ -303,6 +327,7 @@
   /* ---- champs de l'éditeur visuel ---- */
   const FIELD_SEL = {
     sleep: { entity: { domain: ["button", "input_button", "switch", "input_boolean"] } },
+    timer: { entity: { domain: ["sensor"] } },
     ambilight: { entity: { domain: ["switch", "input_boolean", "light"] } },
     ambilight_level: { entity: { domain: ["number", "input_number", "sensor"] } },
     keep_awake: { entity: { domain: ["button", "input_button", "switch", "input_boolean", "script"] } },
@@ -320,7 +345,7 @@
     // entités surveillées : sinon le cache de rendu ignore leurs changements pendant 30 s
     _ids() {
       const c = this._cfg();
-      return super._ids().concat(["sleep", "ambilight", "ambilight_level", ...(opts.buttons || []).map((b) => b.key)].map((k) => c[k]).filter((i) => typeof i === "string" && i));
+      return super._ids().concat(["sleep", "ambilight", "ambilight_level", "timer", ...(opts.buttons || []).map((b) => b.key)].map((k) => c[k]).filter((i) => typeof i === "string" && i));
     }
     _cfg() { return this._fc || this._config || {}; }
 
@@ -663,4 +688,63 @@
     }
   }, "Appliance – TV box (forked)", "TV box: plug + status switch, LED states, sleep button (same options as the Hue Sync Box card).",
     { en: "TV box (forked)", fr: "Box TV (forked)", de: "TV-Box (forked)" });
+  /* ================= Prise connectée : minuteur Simple Timer ================= */
+  // timer = capteur « Runtime » d'une instance de l'intégration Simple Timer (ArikShemesh/ha-simple-timer). Prise allumée : curseur de durée
+  // (un relâchement démarre le minuteur : simple_timer.start_timer, durée en minutes) et heure d'arrêt (attribut timer_finishes_at).
+  const CSS_TIMER = `
+.tm-row { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+.tm-row[hidden] { display: none; }
+.tm-line { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; color: var(--primary-text-color); }
+.tm-line ha-icon { --mdc-icon-size: 22px; color: var(--c, var(--primary-color)); flex: none; }
+.tm-lbl { flex: 0 0 auto; }
+.tm-slider { flex: 1 1 auto; min-width: 60px; accent-color: var(--c, var(--primary-color)); cursor: pointer; }
+.tm-val, .tm-date { margin-left: auto; white-space: nowrap; }`;
+  const fmtDate = (d, f) => {
+    const p2 = (n) => String(n).padStart(2, "0");
+    return String(f || "YYYY-MM-DD HH:mm").replace(/YYYY|MM|DD|HH|mm/g, (t) => ({ YYYY: d.getFullYear(), MM: p2(d.getMonth() + 1), DD: p2(d.getDate()), HH: p2(d.getHours()), mm: p2(d.getMinutes()) }[t]));
+  };
+  define("appliance-smart-plug-forked-card", BASE_SP, (P) => class extends withFork(P, {
+    sleepOn: [], css: CSS_TIMER, fields: ["timer"], labels: { timer: "f_timer" },
+  }) {
+    // durée mémorisée par minuteur dans le navigateur (l'intégration n'a pas d'entité number pour la durée)
+    _tmKey() { return `ac-forked-timer:${this._cfg().timer}`; }
+    _tmDuration() {
+      const c = this._cfg(), min = Number(c.timer_min ?? 5), max = Number(c.timer_max ?? 240);
+      let v = Number(c.timer_default ?? 120);
+      try { const s = Number(localStorage.getItem(this._tmKey())); if (s > 0) v = s; } catch (e) { /* stockage indisponible */ }
+      return Math.min(max, Math.max(min, v));
+    }
+    _forkBuilt(root) {
+      const wrap = root.getElementById("wrap"), bar = root.getElementById("bar");
+      if (!wrap || root.getElementById("tmrow")) return;
+      const row = document.createElement("div");
+      row.className = "tm-row"; row.id = "tmrow"; row.hidden = true;
+      row.innerHTML = `<div class="tm-line"><ha-icon icon="mdi:timer-outline"></ha-icon><span class="tm-lbl" id="tmlbl"></span><input type="range" class="tm-slider" id="tmsl"><span class="tm-val" id="tmval"></span></div>
+        <div class="tm-line" id="tmend"><ha-icon icon="mdi:clock-end"></ha-icon><span class="tm-lbl" id="tmendlbl"></span><span class="tm-date" id="tmdate"></span></div>`;
+      wrap.insertBefore(row, bar);
+      row.addEventListener("click", (ev) => ev.stopPropagation());
+      const sl = row.querySelector("#tmsl"), val = row.querySelector("#tmval");
+      sl.addEventListener("input", () => { val.textContent = `${sl.value} min`; });
+      sl.addEventListener("change", () => {
+        const c = this._cfg(), v = Number(sl.value);
+        try { localStorage.setItem(this._tmKey(), String(v)); } catch (e) { /* ignore */ }
+        if (c.timer && this._hass) this._hass.callService("simple_timer", "start_timer", { entity_id: c.timer, duration: v });
+      });
+    }
+    _forkRender(m, wrap, root) {
+      const c = this._cfg(), hass = this._hass, row = root.getElementById("tmrow");
+      if (!row) return;
+      const st = c.timer ? hass.states[c.timer] : null;
+      row.hidden = !(st && ["powered", "standby"].includes(m.status));
+      if (row.hidden) return;
+      const sl = root.getElementById("tmsl");
+      root.getElementById("tmlbl").textContent = tt(hass, "timer_duration");
+      root.getElementById("tmendlbl").textContent = tt(hass, "timer_end");
+      sl.min = c.timer_min ?? 5; sl.max = c.timer_max ?? 240; sl.step = c.timer_step ?? 1;
+      if (root.activeElement !== sl) { sl.value = this._tmDuration(); root.getElementById("tmval").textContent = `${sl.value} min`; }
+      const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null;
+      root.getElementById("tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
+    }
+  }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
+    { en: "Smart plug (forked)", fr: "Prise connectée (forked)", de: "Smarte Steckdose (forked)" });
 })();
