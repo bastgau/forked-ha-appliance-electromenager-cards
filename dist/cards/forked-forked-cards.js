@@ -692,13 +692,8 @@
   // timer = capteur « Runtime » d'une instance de l'intégration Simple Timer (ArikShemesh/ha-simple-timer). Prise allumée : curseur de durée
   // (un relâchement démarre le minuteur : simple_timer.start_timer, durée en minutes) et heure d'arrêt (attribut timer_finishes_at).
   const CSS_TIMER = `
-.tm-row { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
-.tm-row[hidden] { display: none; }
-.tm-line { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; color: var(--primary-text-color); }
-.tm-line ha-icon { --mdc-icon-size: 22px; color: var(--c, var(--primary-color)); flex: none; }
-.tm-lbl { flex: 0 0 auto; }
-.tm-slider { flex: 1 1 auto; min-width: 60px; accent-color: var(--c, var(--primary-color)); cursor: pointer; }
-.tm-val, .tm-date { margin-left: auto; white-space: nowrap; }`;
+.tile.tm-tile { grid-column: 1 / -1; cursor: default; }
+.tm-slider { width: 100%; margin: 4px 0 2px; accent-color: var(--c, var(--primary-color)); cursor: pointer; }`;
   const fmtDate = (d, f) => {
     const p2 = (n) => String(n).padStart(2, "0");
     return String(f || "YYYY-MM-DD HH:mm").replace(/YYYY|MM|DD|HH|mm/g, (t) => ({ YYYY: d.getFullYear(), MM: p2(d.getMonth() + 1), DD: p2(d.getDate()), HH: p2(d.getHours()), mm: p2(d.getMinutes()) }[t]));
@@ -714,16 +709,15 @@
       try { const s = Number(localStorage.getItem(this._tmKey())); if (s > 0) v = s; } catch (e) { /* stockage indisponible */ }
       return Math.min(max, Math.max(min, v));
     }
+    // deux tuiles persistantes (le curseur garde sa position quand la carte d'origine reconstruit la zone des tuiles) : durée et heure d'arrêt
     _forkBuilt(root) {
-      const wrap = root.getElementById("wrap"), bar = root.getElementById("bar");
-      if (!wrap || root.getElementById("tmrow")) return;
-      const row = document.createElement("div");
-      row.className = "tm-row"; row.id = "tmrow"; row.hidden = true;
-      row.innerHTML = `<div class="tm-line"><ha-icon icon="mdi:timer-outline"></ha-icon><span class="tm-lbl" id="tmlbl"></span><input type="range" class="tm-slider" id="tmsl"><span class="tm-val" id="tmval"></span></div>
-        <div class="tm-line" id="tmend"><ha-icon icon="mdi:clock-end"></ha-icon><span class="tm-lbl" id="tmendlbl"></span><span class="tm-date" id="tmdate"></span></div>`;
-      wrap.insertBefore(row, bar);
-      row.addEventListener("click", (ev) => ev.stopPropagation());
-      const sl = row.querySelector("#tmsl"), val = row.querySelector("#tmval");
+      if (this._tmSlTile) return;
+      const mk = (html) => { const d = document.createElement("div"); d.className = "tile tm-tile"; d.innerHTML = html; return d; };
+      this._tmSlTile = mk(`<span class="val" id="tmval"></span><input type="range" class="tm-slider" id="tmsl"><span class="lbl"><ha-icon icon="mdi:timer-outline"></ha-icon><span id="tmlbl"></span></span>`);
+      this._tmEndTile = mk(`<span class="val" id="tmdate"></span><span class="lbl"><ha-icon icon="mdi:clock-end"></ha-icon><span id="tmendlbl"></span></span>`);
+      this._tmEndTile.classList.remove("tm-tile");
+      this._tmSlTile.addEventListener("click", (ev) => ev.stopPropagation());
+      const sl = this._tmSlTile.querySelector("#tmsl"), val = this._tmSlTile.querySelector("#tmval");
       sl.addEventListener("input", () => { val.textContent = `${sl.value} min`; });
       sl.addEventListener("change", () => {
         const c = this._cfg(), v = Number(sl.value);
@@ -732,18 +726,20 @@
       });
     }
     _forkRender(m, wrap, root) {
-      const c = this._cfg(), hass = this._hass, row = root.getElementById("tmrow");
-      if (!row) return;
-      const st = c.timer ? hass.states[c.timer] : null;
-      row.hidden = !(st && ["powered", "standby"].includes(m.status));
-      if (row.hidden) return;
-      const sl = root.getElementById("tmsl");
-      root.getElementById("tmlbl").textContent = tt(hass, "timer_duration");
-      root.getElementById("tmendlbl").textContent = tt(hass, "timer_end");
+      const c = this._cfg(), hass = this._hass, stats = root.getElementById("stats");
+      const st = c.timer ? hass.states[c.timer] : null, a = this._tmSlTile, b = this._tmEndTile;
+      if (!a || !stats) return;
+      if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); b.remove(); return; }
+      const sl = a.querySelector("#tmsl");
+      a.querySelector("#tmlbl").textContent = tt(hass, "timer_duration");
+      b.querySelector("#tmendlbl").textContent = tt(hass, "timer_end");
       sl.min = c.timer_min ?? 5; sl.max = c.timer_max ?? 240; sl.step = c.timer_step ?? 1;
-      if (root.activeElement !== sl) { sl.value = this._tmDuration(); root.getElementById("tmval").textContent = `${sl.value} min`; }
+      if (root.activeElement !== sl) { sl.value = this._tmDuration(); a.querySelector("#tmval").textContent = `${sl.value} min`; }
       const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null;
-      root.getElementById("tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
+      b.querySelector("#tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
+      b.dataset.entity = c.timer;
+      if (a.parentNode !== stats || b.parentNode !== stats || stats.lastChild !== b) { stats.appendChild(a); stats.appendChild(b); }
+      stats.style.display = "";
     }
   }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
     { en: "Smart plug (forked)", fr: "Prise connectée (forked)", de: "Smarte Steckdose (forked)" });
