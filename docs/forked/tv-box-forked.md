@@ -32,7 +32,7 @@ energy: sensor.tv_box_plug_energy
 | Option | Description |
 |---|---|
 | `switch` | Smart plug switch: off → *Off*. It is also the on/off button, unless `button: entity`. |
-| `entity` | Switch reflecting the box status: on → *On*, off → *Standby*. It can also be a **`media_player`** (e.g. `media_player.androidtvremote_xiaomi_mibox`): off / standby → *Standby*, any other state → *On*, and the box **volume** (`volume_level`, `0 %` when muted) is shown as a tile while the box is On, next to a **Remote** tile (`mdi:remote`) that opens the media player popup. |
+| `entity` | Switch reflecting the box status: on → *On*, off → *Standby*. It can also be a **`media_player`** (e.g. `media_player.androidtvremote_xiaomi_mibox`): off / standby → *Standby*, any other state → *On*, and the box **volume** (`volume_level`, `0 %` when muted) is shown as a tile while the box is On (**a click mutes / unmutes** the box), next to a **Remote** tile (`mdi:remote`) that opens the media player popup. |
 | `show_volume` | `false` hides the volume tile (media_player `entity` only). Default: shown. |
 | `show_remote` | `false` hides the Remote tile that opens the media player popup (media_player `entity` only). Default: shown. |
 | `button` | Which of the two switches the on/off button toggles (and whose state it shows): `switch` (the plug, default) or `entity` (the box status switch). |

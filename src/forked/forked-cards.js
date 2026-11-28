@@ -39,6 +39,7 @@
       "tv_box": "TV box",
       "volume": "Volume",
       "remote": "Remote",
+      "toggle_mute": "Mute / unmute",
       "keep_awake_btn": "Keep awake",
       "f_keep_awake": "Keep-awake button (button, switch or script)"
     },
@@ -59,6 +60,7 @@
       "tv_box": "Box TV",
       "volume": "Volume",
       "remote": "Commandes",
+      "toggle_mute": "Couper / rétablir le son",
       "keep_awake_btn": "Rester allumé",
       "f_keep_awake": "Bouton anti-veille (button, switch ou script)"
     },
@@ -79,6 +81,7 @@
       "tv_box": "TV-Box",
       "volume": "Lautstärke",
       "remote": "Fernbedienung",
+      "toggle_mute": "Ton aus / an",
       "keep_awake_btn": "Wach halten",
       "f_keep_awake": "Wachhalte-Taste (Button, Schalter oder Skript)"
     },
@@ -99,6 +102,7 @@
       "tv_box": "TV-boks",
       "volume": "Volum",
       "remote": "Fjernkontroll",
+      "toggle_mute": "Demp / slå på lyd",
       "keep_awake_btn": "Hold våken",
       "f_keep_awake": "Hold-våken-knapp (button, bryter eller skript)"
     },
@@ -119,6 +123,7 @@
       "tv_box": "Tv-box",
       "volume": "Volume",
       "remote": "Afstandsbediening",
+      "toggle_mute": "Geluid dempen / aan",
       "keep_awake_btn": "Wakker houden",
       "f_keep_awake": "Wakker-houden-knop (button, schakelaar of script)"
     },
@@ -139,6 +144,7 @@
       "tv_box": "TV box",
       "volume": "Volum",
       "remote": "Telecomandă",
+      "toggle_mute": "Oprește / pornește sunetul",
       "keep_awake_btn": "Menține pornit",
       "f_keep_awake": "Buton menține pornit (button, comutator sau script)"
     },
@@ -159,6 +165,7 @@
       "tv_box": "ТВ-приставка",
       "volume": "Громкость",
       "remote": "Пульт",
+      "toggle_mute": "Выкл. / вкл. звук",
       "keep_awake_btn": "Не засыпать",
       "f_keep_awake": "Кнопка «не засыпать» (button, переключатель или скрипт)"
     },
@@ -179,6 +186,7 @@
       "tv_box": "ТВ бокс",
       "volume": "Јачина звука",
       "remote": "Даљински",
+      "toggle_mute": "Искључи / укључи звук",
       "keep_awake_btn": "Остани укључен",
       "f_keep_awake": "Дугме за останак укљученог (button, прекидач или скрипта)"
     },
@@ -199,6 +207,7 @@
       "tv_box": "TV boks",
       "volume": "Jačina zvuka",
       "remote": "Daljinski",
+      "toggle_mute": "Isključi / uključi zvuk",
       "keep_awake_btn": "Ostani uključen",
       "f_keep_awake": "Dugme za ostanak uključenog (button, prekidač ili skripta)"
     },
@@ -219,6 +228,7 @@
       "tv_box": "TV box",
       "volume": "Volume",
       "remote": "Telecomando",
+      "toggle_mute": "Muto / riattiva audio",
       "keep_awake_btn": "Resta acceso",
       "f_keep_awake": "Pulsante anti-sospensione (button, interruttore o script)"
     }
@@ -324,7 +334,9 @@
       if (!this._forkCap) {
         this._forkCap = true;
         root.addEventListener("click", (ev) => {
-          const tg = ev.composedPath().find((n) => n.dataset && n.dataset.toggle);
+          const path = ev.composedPath(), mu = path.find((n) => n.dataset && n.dataset.mute);
+          if (mu) { ev.stopPropagation(); this._forkMute(mu.dataset.mute); return; }
+          const tg = path.find((n) => n.dataset && n.dataset.toggle);
           if (!tg) return;
           ev.stopPropagation();
           this._forkToggle(tg.dataset.toggle);
@@ -333,6 +345,12 @@
       if (this._forkBuilt) this._forkBuilt(root);
     }
 
+    // tuile volume d'un media_player : un clic bascule la sourdine
+    _forkMute(id) {
+      const hass = this._hass, st = id && hass && hass.states[id];
+      if (!st) return;
+      hass.callService("media_player", "volume_mute", { entity_id: id, is_volume_muted: !(st.attributes && st.attributes.is_volume_muted) });
+    }
     _forkToggle(id) {
       const hass = this._hass;
       if (!id || !hass) return;
@@ -537,7 +555,8 @@
 .k-tv_box.st-standby .tb-led { stroke: #ff3b30; filter: drop-shadow(0 0 1.6px #ff3b30); }
 .k-tv_box.st-hue_boot .tb-led { stroke: #b46bff; filter: drop-shadow(0 0 2px #b46bff); animation: ac-pulse 1.6s ease-in-out infinite; }
 .k-tv_box.st-powered .tb-led { stroke: #fff; filter: drop-shadow(0 0 2px #fff); }
-.k-tv_box.st-powered .tb-halo { opacity: .55; }`;
+.k-tv_box.st-powered .tb-halo { opacity: .55; }
+.vol-tile { cursor: pointer; }`;
 
   // Xiaomi TV Box S : galet noir mat très plat, « carré arrondi » à grands coins, bord biseauté, voyant blanc au centre de la face avant.
   // Dessin vectoriel d'après deux photos du produit (devant, dessus) ; aucun logo, aucune image embarquée.
@@ -636,7 +655,7 @@
       const mp = c.entity ? hass.states[c.entity] : null, at = (mp && mp.attributes) || {};
       if (m.status === "powered" && mp && c.entity.startsWith("media_player.")) {
         const v = Number(at.volume_level), muted = !!at.is_volume_muted;
-        if (at.volume_level != null && Number.isFinite(v) && c.show_volume !== false) addTile(root, `<div class="tile" data-entity="${esc(c.entity)}">
+        if (at.volume_level != null && Number.isFinite(v) && c.show_volume !== false) addTile(root, `<div class="tile vol-tile" data-mute="${esc(c.entity)}" title="${esc(tt(hass, "toggle_mute"))}">
           <span class="val">${muted ? 0 : Math.round(v * 100)} %</span><span class="lbl"><ha-icon icon="${muted ? "mdi:volume-off" : "mdi:volume-high"}"></ha-icon>${esc(tt(hass, "volume"))}</span></div>`);
         if (c.show_remote !== false) addTile(root, `<div class="tile" data-entity="${esc(c.entity)}">
           <span class="val"><ha-icon icon="mdi:remote" style="--mdc-icon-size:20px"></ha-icon></span><span class="lbl">${esc(tt(hass, "remote"))}</span></div>`);
