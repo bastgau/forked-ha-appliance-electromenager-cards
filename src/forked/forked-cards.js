@@ -7,7 +7,7 @@
  *
  * Cartes :
  *  - appliance-tv-forked-card          ← appliance-tv-card : halo ambilight, tuile ambilight on/off, bouton sommeil
- *  - appliance-av-receiver-forked-card ← appliance-av-receiver-card : bouton sommeil
+ *  - appliance-av-receiver-forked-card ← appliance-av-receiver-card : bouton sommeil, état « On » au lieu de « En lecture »
  *  - appliance-hue-sync-forked-card    ← appliance-generic-card : Philips Hue Play HDMI Sync Box
  *  - appliance-tv-box-forked-card      ← appliance-generic-card : TV box (Xiaomi TV Box S), jumelle indépendante de la Hue
  *
@@ -436,7 +436,17 @@
   /* ================= Ampli home cinéma : bouton sommeil ================= */
   define("appliance-av-receiver-forked-card", BASE_AV, (P) => class extends withFork(P, {
     sleepOn: ["playing", "paused", "muted"], css: "", fields: ["sleep"], labels: { sleep: "f_sleep" },
-  }) {}, "Appliance – AV receiver (forked)", "AV receiver card with a sleep button.",
+  }) {
+    // l'ampli allumé affiche « On » au lieu de « En lecture » (le volume et la source après « · » sont conservés)
+    _render(m) {
+      super._render(m);
+      if (!m || m.status !== "playing" || !this._hass) return;
+      const span = this.shadowRoot && this.shadowRoot.querySelector(".status span:last-child");
+      if (!span) return;
+      const rest = span.textContent.indexOf(" · ");
+      span.textContent = tt(this._hass, "v_on") + (rest >= 0 ? span.textContent.slice(rest) : "");
+    }
+  }, "Appliance – AV receiver (forked)", "AV receiver card with a sleep button, status On instead of Playing.",
     { en: "AV receiver (forked)", fr: "Ampli home cinéma (forked)", de: "AV-Receiver (forked)" });
 
   /* ================= Philips Hue Play HDMI Sync Box ================= */
