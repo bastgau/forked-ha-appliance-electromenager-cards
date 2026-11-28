@@ -4,7 +4,7 @@
 
 When the plug is **on** (or in standby) and `timer` is set, two **tiles** appear with the other tiles of the card (same look as the power / energy tiles):
 
-- **Duration** tile (always the **first** tile, full width, three lines: the value, a full-width slider, the label with its icon): the value and a slider (minutes). Releasing it starts the timer with that duration (`simple_timer.start_timer` with the `entry_id` read from the Runtime sensor attributes, `duration` and `unit: min`; `entity_id` is used if the attribute is missing). The chosen value is remembered per timer **in the browser** (the integration has no number entity for the duration).
+- **Duration** tile (always the **first** tile, full width, two lines: a full-width slider with a 16 px round thumb, then the icon, the label and the value, e.g. `Duration : 120 min`): the value and a slider (minutes). Releasing it starts the timer with that duration (`simple_timer.start_timer` with the `entry_id` read from the Runtime sensor attributes, `duration` and `unit: min`; `entity_id` is used if the attribute is missing). The chosen value is remembered per timer **in the browser** (the integration has no number entity for the duration).
 - **Turns off at** tile (always right after the duration tile, before the power tile): the end time, read from the `timer_finishes_at` attribute of the timer sensor (`—` when no timer is running).
 
 Nothing is shown when the plug is off or when `timer` is not set.

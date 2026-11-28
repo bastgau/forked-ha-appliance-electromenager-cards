@@ -693,14 +693,14 @@
   // (un relâchement démarre le minuteur : simple_timer.start_timer, durée en minutes) et heure d'arrêt (attribut timer_finishes_at).
   const CSS_TIMER = `
 .tile.tm-tile { grid-column: 1 / -1; cursor: default; }
-.tm-slider { --pct: 50%; width: 100%; height: 20px; margin: 4px 0 2px; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.tm-slider { --pct: 50%; width: 100%; height: 16px; margin: 2px 0 4px; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .tm-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary-color) var(--pct), rgba(127, 127, 127, .35) var(--pct)); }
 .tm-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(127, 127, 127, .35); }
 .tm-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--primary-color); }
-.tm-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; border: 0; background: var(--primary-color); box-shadow: 0 0 0 0 transparent; }
-.tm-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--primary-color); }
+.tm-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; border: 0; background: var(--primary-color); box-shadow: 0 0 0 0 transparent; }
+.tm-slider::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 0; background: var(--primary-color); }
 .tm-slider:focus-visible { outline: none; }
-.tm-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary-color) 25%, transparent); }`;
+.tm-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary-color) 25%, transparent); }`;
   const fmtDate = (d, f) => {
     const p2 = (n) => String(n).padStart(2, "0");
     return String(f || "YYYY-MM-DD HH:mm").replace(/YYYY|MM|DD|HH|mm/g, (t) => ({ YYYY: d.getFullYear(), MM: p2(d.getMonth() + 1), DD: p2(d.getDate()), HH: p2(d.getHours()), mm: p2(d.getMinutes()) }[t]));
@@ -720,7 +720,7 @@
     _forkBuilt(root) {
       if (this._tmSlTile) return;
       const mk = (html) => { const d = document.createElement("div"); d.className = "tile tm-tile"; d.innerHTML = html; return d; };
-      this._tmSlTile = mk(`<span class="val" id="tmval"></span><input type="range" class="tm-slider" id="tmsl"><span class="lbl"><ha-icon icon="mdi:timer-outline"></ha-icon><span id="tmlbl"></span></span>`);
+      this._tmSlTile = mk(`<input type="range" class="tm-slider" id="tmsl"><span class="lbl"><ha-icon icon="mdi:timer-outline"></ha-icon><span><span id="tmlbl"></span> : <span id="tmval"></span></span></span>`);
       this._tmEndTile = mk(`<span class="val" id="tmdate"></span><span class="lbl"><ha-icon icon="mdi:clock-end"></ha-icon><span id="tmendlbl"></span></span>`);
       this._tmEndTile.classList.remove("tm-tile");
       this._tmSlTile.addEventListener("click", (ev) => ev.stopPropagation());
