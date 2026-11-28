@@ -118,6 +118,7 @@ const has=(c,cls)=>c.wrap.classList.contains(cls);
  const av=(ms,extra={})=>card('av-receiver-forked',{entity:'media_player.a',switch:'switch.p',sleep:'button.sl',...extra},[mk('media_player.a',ms),mk('switch.p','on'),mk('button.sl','unknown')]);
  {const tb=(st,at,cfg={})=>card('tv-box-forked',{entity:'media_player.box',...cfg},[mk('media_player.box',st,at)]), tl=(c)=>c.sr.getElementById('stats').textContent.replace(/\s+/g,' ');
   let c2=tb('playing',{volume_level:.4}); ok('tv-box-forked media_player: playing -> On + volume tile 40 %',has(c2,'st-powered')&&/40 %/.test(tl(c2))&&/Volume/.test(tl(c2)),c2.wrap.className+' '+tl(c2));
+  c2=tb('on',{volume_level:.4}); ok('tv-box-forked media_player: stats area is visible when the volume tile is the only tile',c2.sr.getElementById('stats').style.display!=='none',c2.sr.getElementById('stats').style.display);
   c2=tb('on',{volume_level:.4,is_volume_muted:true}); ok('tv-box-forked media_player: muted -> mute icon',/🔇/.test(tl(c2)),tl(c2));
   c2=tb('standby',{volume_level:.4}); ok('tv-box-forked media_player: standby -> no volume tile',has(c2,'st-standby')&&!/Volume/.test(tl(c2)),c2.wrap.className+' '+tl(c2));
   c2=tb('on',{volume_level:.4},{show_volume:false}); ok('tv-box-forked media_player: show_volume false hides the tile',!/Volume/.test(tl(c2)),tl(c2));

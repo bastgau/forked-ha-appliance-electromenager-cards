@@ -225,6 +225,8 @@
   };
   const tt = (hass, k) => T[lang(hass)][k] ?? T.en[k] ?? k;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  // ajoute une tuile à la zone des tuiles : la carte d'origine masque cette zone quand elle n'a aucune tuile, avant que le fork n'ajoute la sienne
+  const addTile = (root, html) => { const st = root.getElementById("stats"); st.insertAdjacentHTML("beforeend", html); st.style.display = ""; };
   const BAD = ["unavailable", "unknown", "none", ""];
   const low = (st) => (st ? String(st.state).toLowerCase() : "");
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -436,7 +438,7 @@
       if (c.ambilight && m.status === "screen_on" && m.ambSt) {
         const on = low(m.ambSt) === "on", val = on ? (m.ambPct != null ? `${Math.round(m.ambPct)} %` : tt(hass, "v_on")) : tt(hass, "v_off");
         const label = c.labels && c.labels.ambilight ? String(c.labels.ambilight) : tt(hass, "ambilight");
-        root.getElementById("stats").insertAdjacentHTML("beforeend", `<div class="tile amb-tile ${on ? "on" : ""}" data-entity="${esc(c.ambilight)}" data-toggle="${esc(c.ambilight)}" title="${esc(tt(hass, "toggle_ambilight"))}">
+        addTile(root, `<div class="tile amb-tile ${on ? "on" : ""}" data-entity="${esc(c.ambilight)}" data-toggle="${esc(c.ambilight)}" title="${esc(tt(hass, "toggle_ambilight"))}">
           <span class="val">${esc(val)}</span><span class="lbl"><ha-icon icon="mdi:television-ambient-light"></ha-icon>${esc(label)}</span></div>`);
       }
     }
@@ -623,7 +625,7 @@
       const mp = c.entity ? hass.states[c.entity] : null, at = (mp && mp.attributes) || {};
       if (m.status === "powered" && mp && c.entity.startsWith("media_player.") && at.volume_level != null && c.show_volume !== false) {
         const v = Number(at.volume_level), muted = !!at.is_volume_muted;
-        if (Number.isFinite(v)) root.getElementById("stats").insertAdjacentHTML("beforeend", `<div class="tile" data-entity="${esc(c.entity)}">
+        if (Number.isFinite(v)) addTile(root, `<div class="tile" data-entity="${esc(c.entity)}">
           <span class="val">${muted ? "🔇" : `${Math.round(v * 100)} %`}</span><span class="lbl"><ha-icon icon="${muted ? "mdi:volume-off" : "mdi:volume-high"}"></ha-icon>${esc(tt(hass, "volume"))}</span></div>`);
       }
     }
