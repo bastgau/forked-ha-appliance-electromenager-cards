@@ -694,7 +694,6 @@
   const CSS_TIMER = `
 .tile.tm-tile { grid-column: 1 / -1; cursor: default; }
 .tm-end { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); min-width: 0; }
-.tm-end ha-icon { --mdc-icon-size: 14px; flex: none; }
 .tm-end span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tm-slider { --pct: 50%; width: 100%; height: 16px; margin: 2px 0 4px; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .tm-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary-color) var(--pct), rgba(127, 127, 127, .35) var(--pct)); }
@@ -755,7 +754,7 @@
       const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null, status = info && info.querySelector(".status");
       if (info) info.querySelectorAll(".tm-end").forEach((e) => e.remove());
       if (status && d && Number.isFinite(d.getTime())) {
-        status.insertAdjacentHTML("afterend", `<div class="tm-end"><ha-icon icon="mdi:clock-end"></ha-icon><span>${esc(tt(hass, "timer_end"))} ${esc(fmtDate(d, c.timer_format))}</span></div>`);
+        status.insertAdjacentHTML("afterend", `<div class="tm-end"><span>${esc(tt(hass, "timer_end"))} ${esc(fmtDate(d, c.timer_format))}</span></div>`);
       }
     }
   }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
