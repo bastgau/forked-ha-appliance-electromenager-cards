@@ -693,6 +693,9 @@
   // (un relâchement démarre le minuteur : simple_timer.start_timer, durée en minutes) et heure d'arrêt (attribut timer_finishes_at).
   const CSS_TIMER = `
 .tile.tm-tile { grid-column: 1 / -1; cursor: default; }
+.tm-end { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--secondary-text-color); min-width: 0; }
+.tm-end ha-icon { --mdc-icon-size: 14px; flex: none; }
+.tm-end span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tm-slider { --pct: 50%; width: 100%; height: 16px; margin: 2px 0 4px; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .tm-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary-color) var(--pct), rgba(127, 127, 127, .35) var(--pct)); }
 .tm-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(127, 127, 127, .35); }
@@ -721,8 +724,6 @@
       if (this._tmSlTile) return;
       const mk = (html) => { const d = document.createElement("div"); d.className = "tile tm-tile"; d.innerHTML = html; return d; };
       this._tmSlTile = mk(`<input type="range" class="tm-slider" id="tmsl"><span class="lbl"><ha-icon icon="mdi:timer-outline"></ha-icon><span><span id="tmlbl"></span> : <span id="tmval"></span></span></span>`);
-      this._tmEndTile = mk(`<span class="val" id="tmdate"></span><span class="lbl"><ha-icon icon="mdi:clock-end"></ha-icon><span id="tmendlbl"></span></span>`);
-      this._tmEndTile.classList.remove("tm-tile");
       this._tmSlTile.addEventListener("click", (ev) => ev.stopPropagation());
       const sl = this._tmSlTile.querySelector("#tmsl"), val = this._tmSlTile.querySelector("#tmval");
       const pct = () => sl.style.setProperty("--pct", `${((sl.value - sl.min) / ((sl.max - sl.min) || 1)) * 100}%`);
@@ -737,21 +738,23 @@
       });
     }
     _forkRender(m, wrap, root) {
-      const c = this._cfg(), hass = this._hass, stats = root.getElementById("stats");
-      const st = c.timer ? hass.states[c.timer] : null, a = this._tmSlTile, b = this._tmEndTile;
+      const c = this._cfg(), hass = this._hass, stats = root.getElementById("stats"), info = root.getElementById("info");
+      const st = c.timer ? hass.states[c.timer] : null, a = this._tmSlTile;
       if (!a || !stats) return;
-      if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); b.remove(); return; }
+      if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); return; }
       const sl = a.querySelector("#tmsl");
       a.querySelector("#tmlbl").textContent = tt(hass, "timer_duration");
-      b.querySelector("#tmendlbl").textContent = tt(hass, "timer_end");
       sl.min = c.timer_min ?? 5; sl.max = c.timer_max ?? 240; sl.step = c.timer_step ?? 1;
       if (root.activeElement !== sl) { sl.value = this._tmDuration(); a.querySelector("#tmval").textContent = `${sl.value} min`; this._tmPct(); }
-      const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null;
-      b.querySelector("#tmdate").textContent = d && Number.isFinite(d.getTime()) ? fmtDate(d, c.timer_format) : "—";
-      b.dataset.entity = c.timer;
-      // curseur de durée toujours en première tuile, heure d'arrêt juste derrière, puis les autres tuiles
-      if (stats.firstChild !== a || a.nextSibling !== b) { stats.insertBefore(a, stats.firstChild); stats.insertBefore(b, a.nextSibling); }
+      // curseur de durée : toujours la première tuile
+      if (stats.firstChild !== a) stats.insertBefore(a, stats.firstChild);
       stats.style.display = "";
+      // heure d'arrêt : une ligne sous l'état (recréée à chaque rendu, la carte d'origine reconstruit l'en-tête), seulement si un minuteur tourne
+      const fin = st.attributes && st.attributes.timer_finishes_at, d = fin ? new Date(fin) : null, status = info && info.querySelector(".status");
+      if (info) info.querySelectorAll(".tm-end").forEach((e) => e.remove());
+      if (status && d && Number.isFinite(d.getTime())) {
+        status.insertAdjacentHTML("afterend", `<div class="tm-end"><ha-icon icon="mdi:clock-end"></ha-icon><span>${esc(tt(hass, "timer_end"))} ${esc(fmtDate(d, c.timer_format))}</span></div>`);
+      }
     }
   }, "Appliance – Smart plug (forked)", "Smart plug card with a Simple Timer duration slider and turn-off time.",
     { en: "Smart plug (forked)", fr: "Prise connectée (forked)", de: "Smarte Steckdose (forked)" });
