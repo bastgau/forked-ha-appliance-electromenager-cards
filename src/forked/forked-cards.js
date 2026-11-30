@@ -338,7 +338,7 @@
   /* Fabrique : ajoute à une carte d'origine le bouton sommeil, l'élargissement de la liste d'entités surveillées, le style
      injecté et les champs de l'éditeur. opts : sleepOn (statuts « allumé »), fields (champs ajoutés à l'éditeur),
      labels ({champ: clé de T}), css, sleepIcon (icône du bouton sleep, mdi:auto-mode par défaut), buttons (boutons d'action
-     supplémentaires [{ key, icon, labelKey, cls }], à gauche du bouton sleep, mêmes règles de visibilité). */
+     supplémentaires [{ key, icon, labelKey, cls }], à gauche du bouton sleep, visibles selon buttonsOn, sleepOn par défaut). */
   const withFork = (Parent, opts) => class extends Parent {
     static get _fork() { return opts; }
 
@@ -415,7 +415,7 @@
       }
       // boutons d'action supplémentaires (opts.buttons) : insérés à gauche du bouton sleep, mêmes règles de visibilité
       for (const b of opts.buttons || []) {
-        const st = c[b.key] && opts.sleepOn.includes(m.status) ? hass.states[c[b.key]] : null;
+        const st = c[b.key] && (opts.buttonsOn || opts.sleepOn).includes(m.status) ? hass.states[c[b.key]] : null;
         if (!st) continue;
         const label = c.labels && c.labels[b.labelKey] ? String(c.labels[b.labelKey]) : tt(hass, b.labelKey);
         actions.insertAdjacentHTML("afterbegin", `<button class="toggle ${b.cls}" title="${esc(label)}" aria-label="${esc(label)}" ${st.state === "unavailable" ? "disabled" : ""}><ha-icon icon="${b.icon}"></ha-icon></button>`);
@@ -455,7 +455,7 @@
 
   /* ================= TV : ambilight + bouton sommeil ================= */
   define("appliance-tv-forked-card", BASE_TV, (P) => class extends withFork(P, {
-    sleepOn: ["screen_on"], css: CSS_TV, fields: ["ambilight", "ambilight_level", "sleep", "keep_awake"],
+    sleepOn: ["screen_on", "standby"], buttonsOn: ["screen_on"], css: CSS_TV, fields: ["ambilight", "ambilight_level", "sleep", "keep_awake"],
     labels: { ambilight: "f_ambilight", ambilight_level: "f_ambilight_level", sleep: "f_sleep", keep_awake: "f_keep_awake" },
     // sleep button: default auto-mode icon ; keep-awake button (press when the TV sleep notification shows): sleep-off icon
     buttons: [{ key: "keep_awake", icon: "mdi:sleep-off", labelKey: "keep_awake_btn", cls: "kaw" }],
@@ -500,7 +500,7 @@
 
   /* ================= Ampli home cinéma : bouton sommeil ================= */
   define("appliance-av-receiver-forked-card", BASE_AV, (P) => class extends withFork(P, {
-    sleepOn: ["playing", "paused", "muted"], css: "", fields: ["sleep"], labels: { sleep: "f_sleep" },
+    sleepOn: ["playing", "paused", "muted", "standby"], css: "", fields: ["sleep"], labels: { sleep: "f_sleep" },
   }) {
     // l'ampli allumé affiche « On » au lieu de « En lecture » (le volume et la source après « · » sont conservés)
     _render(m) {
