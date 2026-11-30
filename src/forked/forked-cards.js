@@ -581,7 +581,12 @@
 .k-tv_box.st-hue_boot .tb-led { stroke: #b46bff; filter: drop-shadow(0 0 2px #b46bff); animation: ac-pulse 1.6s ease-in-out infinite; }
 .k-tv_box.st-powered .tb-led { stroke: #fff; filter: drop-shadow(0 0 2px #fff); }
 .k-tv_box.st-powered .tb-halo { opacity: .55; }
-.vol-tile { cursor: pointer; }`;
+.vol-tile { cursor: pointer; }
+/* tuile Remote : icône + texte sur une seule ligne, centrés */
+.remote-tile { justify-content: center; }
+.remote-tile .val { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.remote-tile .val ha-icon { --mdc-icon-size: 18px; flex: none; }
+.remote-tile .val span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }`;
 
   // Xiaomi TV Box S : galet noir mat très plat, « carré arrondi » à grands coins, bord biseauté, voyant blanc au centre de la face avant.
   // Dessin vectoriel d'après deux photos du produit (devant, dessus) ; aucun logo, aucune image embarquée.
@@ -682,8 +687,8 @@
         const v = Number(at.volume_level), muted = !!at.is_volume_muted;
         if (at.volume_level != null && Number.isFinite(v) && c.show_volume !== false) addTile(root, `<div class="tile vol-tile" data-mute="${esc(c.entity)}" title="${esc(tt(hass, "toggle_mute"))}">
           <span class="val">${muted ? 0 : Math.round(v * 100)} %</span><span class="lbl"><ha-icon icon="${muted ? "mdi:volume-off" : "mdi:volume-high"}"></ha-icon>${esc(tt(hass, "volume"))}</span></div>`);
-        if (c.show_remote !== false) addTile(root, `<div class="tile" data-entity="${esc(c.entity)}">
-          <span class="val"><ha-icon icon="mdi:remote" style="--mdc-icon-size:20px"></ha-icon></span><span class="lbl">${esc(tt(hass, "remote"))}</span></div>`);
+        if (c.show_remote !== false) addTile(root, `<div class="tile remote-tile" data-entity="${esc(c.entity)}">
+          <span class="val"><ha-icon icon="mdi:remote"></ha-icon><span>${esc(tt(hass, "remote"))}</span></span></div>`);
       }
     }
   }, "Appliance – TV box (forked)", "TV box: plug + status switch, LED states, sleep button (same options as the Hue Sync Box card).",
