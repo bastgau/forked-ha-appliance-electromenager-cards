@@ -63,6 +63,13 @@ const CSS_FILES = [
 const CARD_FILES = [
   "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "ev-charger", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "diesel-heater", "jacuzzi", "internet-box", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "rain-gauge", "plant-monitor", "co2-monitor", "litter-box", "barometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "solar-house", "htpc", "humidifier", "fan-heater", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "wall-tablet", "breezer", "video-doorbell",
 ].map((n) => `cards/${n}.js`);
+/* Fork : tout notre code vit dans src/forked/*.js, construit comme des chunks à la demande (dist/cards/forked-<nom>.js).
+   Les listes ci-dessus ne sont pas modifiées : plus de conflit avec l'amont. */
+const FORK_DIR = path.join(SRC, "forked");
+const FORK_FILES = fs.existsSync(FORK_DIR) ? fs.readdirSync(FORK_DIR).filter((f) => f.endsWith(".js")).sort().map((f) => `forked/${f}`) : [];
+CARD_FILES.push(...FORK_FILES);
+// nom du chunk : le préfixe « forked- » évite toute collision avec une carte amont du même nom (ex. mini-pc)
+const chunkNameOf = (f) => (f.startsWith("forked/") ? "forked-" : "") + path.basename(f, ".js");
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 // one trailing newline per file, so files are joined by exactly one blank line
@@ -137,11 +144,11 @@ core = core.replace("/*@css*/``", () => "`\n" + css + "`");
 core = substituteI18n(core);
 
 /* ---- cards: one chunk per file, substituted independently ---- */
-const chunkNames = CARD_FILES.map((f) => path.basename(f, ".js"));
+const chunkNames = CARD_FILES.map(chunkNameOf);
 // /*@asset nom*/{} : insère src/assets/<nom>.json tel quel (photos détourées en base64 pour les cartes en photo)
 const substituteAssets = (text) => text.replace(/\/\*@asset ([\w-]+)\*\/\{\}/g, (_, n) => fs.readFileSync(path.join(SRC, "assets", `${n}.json`), "utf8").trim());
 const chunks = Object.fromEntries(CARD_FILES.map((f) => {
-  const name = path.basename(f, ".js");
+  const name = chunkNameOf(f);
   let code = extractBase64Assets(substituteAssets(substituteI18n(load(f))), name);
   if (name !== "card-helpers" && name !== "editor-labels" && name !== "picker") {
     code = code.replace(/\bcustomElements\.get\(/g, "(window.__acHasReal||customElements.get.bind(customElements))(");
@@ -177,6 +184,7 @@ const manifestCards = [];
 {
   class DummyEl { attachShadow() { return { innerHTML: "", adoptedStyleSheets: [], querySelector: () => null, querySelectorAll: () => [], appendChild: () => {} }; } }
   const defined = {};
+  const FORK_BASE = class extends DummyEl { _build() {} _ids() {} _compute() {} _render() {} setConfig() {} };
   const customCards = [];
   let currentChunk = "";
   const sandbox = {
@@ -193,7 +201,9 @@ const manifestCards = [];
         defined[tag] = cls;
         if (currentChunk) tagToChunk[String(tag).toLowerCase()] = currentChunk;
       },
-      get: (tag) => defined[tag],
+      // les cartes du fork étendent des cartes du cœur (définies dans le fichier principal, absent de ce bac à sable) :
+      // une classe factice avec les méthodes internes attendues suffit à les définir, pour en relever les balises
+      get: (tag) => defined[tag] || (currentChunk.startsWith("forked-") && /^appliance-[a-z0-9-]+-card$/.test(tag) && !/-forked-card$/.test(tag) && !tagToChunk[tag] ? FORK_BASE : undefined),
       whenDefined: () => Promise.resolve(),
     },
     document: { documentElement: { lang: "en" }, querySelector: () => null, createElement: () => new DummyEl() },
