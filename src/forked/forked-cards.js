@@ -723,6 +723,35 @@
       try { const s = Number(localStorage.getItem(this._tmKey())); if (s > 0) v = s; } catch (e) { /* stockage indisponible */ }
       return Math.min(max, Math.max(min, v));
     }
+    // minutes restantes du minuteur en cours (arrondies au-dessus) : calculées depuis timer_finishes_at pour rester à jour entre deux
+    // mises à jour du capteur ; en pause, attribut timer_remaining (secondes) ; null si aucun minuteur n'est en cours
+    _tmRemaining() {
+      const c = this._cfg(), st = c.timer && this._hass && this._hass.states[c.timer], at = st && st.attributes;
+      if (!at) return null;
+      if (at.timer_state === "active") {
+        const d = at.timer_finishes_at ? new Date(at.timer_finishes_at).getTime() : NaN;
+        if (Number.isFinite(d)) return d > Date.now() ? Math.ceil((d - Date.now()) / 60000) : null;
+      }
+      if (at.timer_state === "paused" && Number(at.timer_remaining) > 0) return Math.ceil(Number(at.timer_remaining) / 60);
+      return null;
+    }
+    // curseur : durée restante si un minuteur tourne (la plage s'étend au besoin), sinon durée mémorisée / par défaut
+    _tmSync() {
+      const a = this._tmSlTile, sl = a && a.querySelector("#tmsl");
+      if (!sl || this._tmDrag) return;
+      const c = this._cfg(), rem = this._tmRemaining();
+      sl.min = c.timer_min ?? 5; sl.step = c.timer_step ?? 1;
+      sl.max = Math.max(Number(c.timer_max ?? 240), rem || 0);
+      sl.value = rem != null ? Math.max(Number(sl.min), rem) : this._tmDuration();
+      a.querySelector("#tmval").textContent = `${sl.value} min`;
+      this._tmPct();
+    }
+    // rafraîchit le curseur toutes les 5 s tant qu'un minuteur tourne (le capteur ne change pas à chaque minute)
+    _tmTimer(on) {
+      if (on && !this._tmIv) this._tmIv = setInterval(() => this._tmSync(), 5000);
+      else if (!on && this._tmIv) { clearInterval(this._tmIv); this._tmIv = null; }
+    }
+    disconnectedCallback() { this._tmTimer(false); if (super.disconnectedCallback) super.disconnectedCallback(); }
     // deux tuiles persistantes (le curseur garde sa position quand la carte d'origine reconstruit la zone des tuiles) : durée et heure d'arrêt
     _forkBuilt(root) {
       if (this._tmSlTile) return;
@@ -731,9 +760,13 @@
       this._tmSlTile.addEventListener("click", (ev) => ev.stopPropagation());
       const sl = this._tmSlTile.querySelector("#tmsl"), val = this._tmSlTile.querySelector("#tmval");
       const pct = () => sl.style.setProperty("--pct", `${((sl.value - sl.min) / ((sl.max - sl.min) || 1)) * 100}%`);
+      sl.addEventListener("pointerdown", () => { this._tmDrag = true; });
+      const endDrag = () => { this._tmDrag = false; };
+      sl.addEventListener("pointerup", endDrag); sl.addEventListener("pointercancel", endDrag);
       sl.addEventListener("input", () => { val.textContent = `${sl.value} min`; pct(); });
       this._tmPct = pct;
       sl.addEventListener("change", () => {
+        this._tmDrag = false;
         const c = this._cfg(), v = Number(sl.value);
         try { localStorage.setItem(this._tmKey(), String(v)); } catch (e) { /* ignore */ }
         // comme la carte officielle de l'intégration : entry_id (attribut du capteur Runtime) + durée et unité ; à défaut, entity_id
@@ -747,11 +780,10 @@
       if (!a || !stats) return;
       // prise éteinte : la durée mémorisée est oubliée, le curseur repart sur timer_default à la prochaine mise sous tension
       if (c.timer && m.status === "off") { try { localStorage.removeItem(this._tmKey()); } catch (e) { /* ignore */ } }
-      if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); return; }
-      const sl = a.querySelector("#tmsl");
+      if (!(st && ["powered", "standby"].includes(m.status))) { a.remove(); this._tmTimer(false); return; }
       a.querySelector("#tmlbl").textContent = tt(hass, "timer_duration");
-      sl.min = c.timer_min ?? 5; sl.max = c.timer_max ?? 240; sl.step = c.timer_step ?? 1;
-      if (root.activeElement !== sl) { sl.value = this._tmDuration(); a.querySelector("#tmval").textContent = `${sl.value} min`; this._tmPct(); }
+      this._tmSync();
+      this._tmTimer(this._tmRemaining() != null);
       // curseur de durée : toujours la première tuile
       if (stats.firstChild !== a) stats.insertBefore(a, stats.firstChild);
       stats.style.display = "";
