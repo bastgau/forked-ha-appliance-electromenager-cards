@@ -38,6 +38,8 @@ const SEL = {
   switch_shower: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   presence: { entity: { domain: ["binary_sensor", "input_boolean"] } },
   low_water: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
+  // détecteur de fuite posé à côté de l'appareil (Aqara…) : binary_sensor d'humidité
+  leak: { entity: { filter: [{ domain: "binary_sensor", device_class: "moisture" }, { domain: ["binary_sensor", "input_boolean"] }] } },
   // bouilloire : défaut signalé par l'appareil (ESPHome…) : binary_sensor ou capteur texte
   error: { entity: { domain: ["binary_sensor", "sensor", "input_boolean"] } },
   // climate / water_heater acceptés : la carte lit alors current_temperature / temperature (pas l'état, qui est un mode)
@@ -62,6 +64,8 @@ const SEL = {
   keg_level: { entity: { domain: ["sensor", "number", "input_number"] } },
   // chauffe-eau : eau chaude restante, en % ou en litres (avec tank_volume)
   hot_water_level: { entity: { domain: ["sensor", "number", "input_number"] } },
+  // chauffe-eau : deuxième sonde, température de l'eau chaude en sortie (temperature = sonde de chauffe, sur le cadran)
+  outlet_temperature: { entity: { domain: ["sensor", "input_number"] } },
   hot_water_volume: { entity: { domain: ["sensor", "number", "input_number"] } },
   pouring: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
   bed_temperature: { entity: { domain: ["sensor"], device_class: "temperature" } },
@@ -126,6 +130,7 @@ function buildForm(kind) {
           ...(["chest_freezer", "drawer_freezer"].includes(kind) ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
+            { name: "freezer_min_temperature", selector: { number: { min: -60, max: 32, step: 0.5, mode: "box" } } },
           ] : []),
           ...(kind === "wine_cooler" ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
@@ -142,20 +147,26 @@ function buildForm(kind) {
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             // bornes larges : les seuils sont saisis dans l'unité choisie (°C ou °F)
             { name: "max_temperature", selector: { number: { min: 0, max: 60, step: 0.5, mode: "box" } } },
+            { name: "min_temperature", selector: { number: { min: -30, max: 60, step: 0.5, mode: "box" } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
+            { name: "freezer_min_temperature", selector: { number: { min: -60, max: 32, step: 0.5, mode: "box" } } },
             { name: "flex_max_temperature", selector: { number: { min: -30, max: 60, step: 0.5, mode: "box" } } },
           ] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
             { name: "last_cycle", selector: { boolean: {} } },
             { name: "estimate", selector: { boolean: {} } },
+            { name: "typical_duration", selector: { number: { min: 1, max: 720, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
           ...(d.fields.includes("progress") || ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
             { name: "progress_reverse", selector: { boolean: {} } },
+            { name: "progress_position", selector: { select: { mode: "dropdown", options: [
+              { value: "bottom", label: tr(null, "progress_pos_bottom") }, { value: "top", label: tr(null, "progress_pos_top") }] } } },
           ] : []),
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           ...(kind === "kettle" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Dessin / Drawing" }, { value: "proficook", label: "ProfiCook PC-WKS 1167G (photo)" }] } } }] : []),
           ...(kind === "oven" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "cavities", selector: { number: { min: 1, max: 2, step: 1, mode: "box" } } }] : []),
-          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } },
+          ...(kind === "water_heater" ? [{ name: "last_cycle", selector: { boolean: {} } }, { name: "show_outlet_temperature", selector: { boolean: {} }, default: true }, { name: "show_leak", selector: { boolean: {} }, default: true },
+            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, { value: "hajdu", label: "Hajdu, ballon à serpentin / coil tank (photo)" }, { value: "tall_tank", label: "Cuve haute / Tall tank (40-80 gal)" }] } } },
             { name: "tank_volume", selector: { number: { min: 0, max: 1000, step: 1, mode: "box", unit_of_measurement: "L" } } }] : []),
           ...(["washer", "washer_dryer", "dryer", "dishwasher", "water_heater", "oven"].includes(kind) ? [
             { name: "cycle_gap", selector: { number: { min: 0, max: 240, step: 1, mode: "box", unit_of_measurement: "min" } } },
@@ -169,7 +180,7 @@ function buildForm(kind) {
           ...(d.fields.includes("cost") ? [{ name: "cost_tile_period", selector: { select: { mode: "dropdown", options: [
             { value: "", label: tr(null, "cost") }, ...TILE_PERIODS.map((value) => ({ value, label: tr(null, `cost_${value}`) }))] } } }] : []),
           ...(d.fields.includes("energy") || ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) ? [
-            { name: "price_per_kwh", selector: { number: { min: 0, max: 2, step: 0.0001, mode: "box" } } },
+            { name: "price_per_kwh", selector: { text: {} } },
             { name: "display", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "kWh + €" }, { value: "both", label: tr(null, "display_both") }, { value: "energy", label: "kWh" }, { value: "cost", label: "€" }] } } },
           ] : []),
@@ -186,7 +197,7 @@ function buildForm(kind) {
           { name: "animations", selector: { boolean: {} }, default: true },
           { name: "hide_when_inactive", selector: { boolean: {} } },
           { name: "hide_delay", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
-          ...(kind === "generic" ? [{ name: "image", selector: { text: {} } }, { name: "image_off", selector: { image: { original: true } } }, { name: "image_on", selector: { image: { original: true } } }, { name: "images", selector: { object: {} } }, { name: "ring_light", selector: { entity: { domain: "light" } } }, { name: "ring_style", selector: { select: { mode: "dropdown", options: [{ value: "halo", label: tr(null, "ring_halo") }, { value: "ring", label: tr(null, "ring_ring") }] } } }, { name: "ring_x", selector: { number: { min: 0, max: 100, step: 1, mode: "slider", unit_of_measurement: "%" } } }, { name: "ring_y", selector: { number: { min: 0, max: 100, step: 1, mode: "slider", unit_of_measurement: "%" } } }, { name: "ring_size", selector: { number: { min: 10, max: 150, step: 1, mode: "slider", unit_of_measurement: "%" } } }] : []),
+          ...(kind === "generic" ? [{ name: "image", selector: { text: {} } }, { name: "dim_when_off", selector: { boolean: {} }, default: true }, { name: "image_off", selector: { image: { original: true } } }, { name: "image_on", selector: { image: { original: true } } }, { name: "images", selector: { object: {} } }, { name: "ring_light", selector: { entity: { domain: "light" } } }, { name: "ring_style", selector: { select: { mode: "dropdown", options: [{ value: "halo", label: tr(null, "ring_halo") }, { value: "ring", label: tr(null, "ring_ring") }] } } }, { name: "ring_x", selector: { number: { min: 0, max: 100, step: 1, mode: "slider", unit_of_measurement: "%" } } }, { name: "ring_y", selector: { number: { min: 0, max: 100, step: 1, mode: "slider", unit_of_measurement: "%" } } }, { name: "ring_size", selector: { number: { min: 10, max: 150, step: 1, mode: "slider", unit_of_measurement: "%" } } }] : []),
           ...(kind === "printer_3d" ? [
             // model : photo de l'imprimante (vide = dessin d'origine)
             { name: "model", selector: { select: { mode: "dropdown", options: [
@@ -225,6 +236,12 @@ function buildForm(kind) {
             { name: "pm25_max", selector: { number: { min: 5, max: 500, step: 1, mode: "box", unit_of_measurement: "µg/m³" } } },
             { name: "filter_alert", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
+          ...(["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) ? [
+            // linge à étendre / vaisselle à ranger (#967) : interrupteur allumé en fin de cycle, éteint par un appui sur la carte
+            { name: "unload_entity", selector: { entity: { domain: ["input_boolean", "switch", "binary_sensor"] } } },
+            { name: "unload_label", selector: { text: {} } },
+            { name: "unload_tap", selector: { boolean: {} }, default: true },
+          ] : []),
           ...(kind === "tool_charger" ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
@@ -244,6 +261,7 @@ function buildForm(kind) {
               { value: "echo_show_5", label: "Amazon Echo Show 5" }, { value: "echo_show_8", label: "Amazon Echo Show 8" },
               { value: "echo_show_10", label: "Amazon Echo Show 10" }, { value: "echo_show_11", label: "Amazon Echo Show 11" },
               { value: "echo_show_15", label: "Amazon Echo Show 15" }, { value: "echo_spot", label: "Amazon Echo Spot" },
+              { value: "fire_tv_cube", label: "Amazon Fire TV Cube (3e gén. / 3rd gen)" }, { value: "fire_tv_cube_2", label: "Amazon Fire TV Cube (2e gén. / 2nd gen)" },
               { value: "nest_mini", label: "Google Nest Mini" }, { value: "nest_audio", label: "Google Nest Audio" },
               { value: "nest_hub", label: "Google Nest Hub (7\")" }, { value: "nest_hub_2", label: "Google Nest Hub (2e gén. / 2nd gen)" },
               { value: "nest_hub_max", label: "Google Nest Hub Max" },
@@ -258,10 +276,10 @@ function buildForm(kind) {
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
               { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" }] } } },
-            // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 5 couleurs ; Nest Mini : craie / charbon / corail / ciel)
+            // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
               { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
-              { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" },
+              { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
               { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
@@ -290,9 +308,10 @@ function buildForm(kind) {
             { name: "show_temperature", selector: { boolean: {} }, default: true },
             { name: "volume_step", selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: "box" } } },
           ] : []),
-          ...(kind === "ps5" || kind === "switch2" ? [
+          ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }] } } }] : []),
+          ...(["ps5", "switch2", "xbox_one"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
-            { name: "gaming_threshold", selector: { number: { min: 30, max: 400, step: 5, mode: "box", unit_of_measurement: "W" } } },
+            { name: "gaming_threshold", selector: { number: { min: 5, max: 400, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "desktop_pc" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
@@ -326,7 +345,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }] } } },
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "cookeo" ? [
@@ -425,7 +444,7 @@ function buildForm(kind) {
             { name: "ignition_threshold", selector: { number: { min: 50, max: 1000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "pellet_alert", selector: { number: { min: 0, max: 50, step: 1, mode: "box", unit_of_measurement: "%" } } },
           ] : []),
-          ...(["washer", "washer_dryer", "dryer", "dishwasher", "pellet_stove", "printer_3d", "chest_freezer", "drawer_freezer", "desktop_pc", "server_rack", "ps5", "switch2", "thermomix", "cookeo"].includes(kind) ? [{ name: "confirm_off", selector: { boolean: {} }, default: true }] : []),
+          ...(["washer", "washer_dryer", "dryer", "dishwasher", "pellet_stove", "printer_3d", "chest_freezer", "drawer_freezer", "desktop_pc", "server_rack", "ps5", "switch2", "xbox_one", "thermomix", "cookeo"].includes(kind) ? [{ name: "confirm_off", selector: { boolean: {} }, default: true }] : []),
           // case à cocher : 2e clic obligatoire dès que la prise est allumée, quel que soit l'appareil
           ...(d.fields.includes("switch") || kind === "power_strip" ? [{ name: "confirm_always", selector: { boolean: {} } }] : []),
           { name: "tap_action", selector: { ui_action: { actions: ["more-info", "toggle", "navigate", "url", "perform-action", "none"] } } },
@@ -433,10 +452,13 @@ function buildForm(kind) {
           { name: "confirm_action", selector: { boolean: {} } },
           { name: "confirm_text", selector: { text: {} } },
           { name: "color", selector: { text: {} } },
+          ...(d.fields.includes("switch") || kind === "power_strip" ? [{ name: "toggle_color", selector: { text: {} } }] : []),
+          { name: "show_state", selector: { boolean: {} }, default: true },
+          { name: "state_labels", selector: { object: {} } },
         ],
       },
     ],
-    computeLabel: (s) => (s.name ? edLabel(kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : kind === "ps5" && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
+    computeLabel: (s) => (s.name ? edLabel(kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
   };
 }
 
@@ -456,7 +478,7 @@ function stubFor(kind, hass) {
   const cost = pick((i) => i.startsWith("sensor.") && /(cout|cost|prix)/.test(i) && /(jour|daily|today|day)/.test(i))
     || pick((i, st) => i.startsWith("sensor.") && dc(st) === "monetary");
   const sw = pick((i) => i.startsWith("switch.") && !/(child_lock|lock|led|indicator)/.test(i));
-  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : kind === "projector_screen" ? pick((i) => i.startsWith("cover.")) : null;
+  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "xbox_one", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : kind === "projector_screen" ? pick((i) => i.startsWith("cover.")) : null;
   const temp = pick((i, st) => i.startsWith("sensor.") && dc(st) === "temperature");
   const flag = ["washer", "washer_dryer", "dryer", "dishwasher", "microwave"].includes(kind)
     ? pick((i) => /^(input_boolean|binary_sensor)\./.test(i) && /(running|en_cours|marche|cycle)/.test(i)) : null;
@@ -471,7 +493,7 @@ function stubFor(kind, hass) {
   }
   if (energy) cfg.energy = energy;
   if (cost) cfg.cost = cost;
-  if (sw && ["water_heater", "oven", "microwave", "pool_pump", "dosing_pump", "elliptical", "exercise_bike", "rowing_machine", "treadmill", "air_fryer", "coffee_maker", "thermomix", "cookeo", "tv", "range_hood", "ac_split", "heat_pump", "towel_dryer", "server_rack", "desktop_pc", "ps5", "switch2", "laptop", "monitor", "kettle", "toaster", "iron", "steam_station", "infrared_panel", "power_strip", "smart_plug", "printer", "phone_charger", "piano", "garland", "wine_cooler", "beer_tap", "av_receiver", "fan", "tool_charger", "ceiling_fan", "dehumidifier", "air_purifier", "airbowl"].includes(kind)) cfg.switch = sw;
+  if (sw && ["water_heater", "oven", "microwave", "pool_pump", "dosing_pump", "elliptical", "exercise_bike", "rowing_machine", "treadmill", "air_fryer", "coffee_maker", "thermomix", "cookeo", "tv", "range_hood", "ac_split", "heat_pump", "towel_dryer", "server_rack", "desktop_pc", "ps5", "switch2", "xbox_one", "laptop", "monitor", "kettle", "toaster", "iron", "steam_station", "infrared_panel", "power_strip", "smart_plug", "printer", "phone_charger", "piano", "garland", "wine_cooler", "beer_tap", "av_receiver", "fan", "tool_charger", "ceiling_fan", "dehumidifier", "air_purifier", "airbowl"].includes(kind)) cfg.switch = sw;
   else if (sw && !cfg.entity) cfg.entity = sw;
   const clim = kind === "radiator" ? pick((i) => i.startsWith("climate.")) : null;
   if (clim) cfg.entity = clim;

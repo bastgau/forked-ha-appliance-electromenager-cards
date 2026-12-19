@@ -14,7 +14,7 @@ Este projeto é gratuito e de código aberto, desenvolvido nos tempos livres do 
 
 <p align="center"><img src="https://raw.githubusercontent.com/skyrotter/ha-appliance-electromenager-cards/main/docs/overview-social-en.png" width="560" alt="141 cartões animados de eletrodomésticos para o Home Assistant"></p>
 
-**Cartões Lovelace para eletrodomésticos**, cada um com uma ilustração animada realista: o tambor de uma máquina de lavar roupa a rodar, a chama de uma salamandra a pellets, um aquecedor a gasóleo com a sua coroa azul, uma banheira de hidromassagem com jatos, um robô aspirador, um contador Linky, uma bateria doméstica… Mostram o estado em tempo real, a potência, a energia e o custo, acompanham o tema do Home Assistant (claro/escuro) e estão disponíveis em inglês, francês, alemão, norueguês, neerlandês, romeno, russo, sérvio, italiano, espanhol, checo, dinamarquês, húngaro, polaco e português (Portugal e Brasil).
+**Cartões Lovelace para eletrodomésticos**, cada um com uma ilustração animada realista: o tambor de uma máquina de lavar roupa a rodar, a chama de uma salamandra a pellets, um aquecedor a gasóleo com a sua coroa azul, uma banheira de hidromassagem com jatos, um robô aspirador, um contador Linky, uma bateria doméstica… Mostram o estado em tempo real, a potência, a energia e o custo, acompanham o tema do Home Assistant (claro/escuro) e estão disponíveis em inglês, francês, alemão, norueguês, sueco, neerlandês, romeno, russo, sérvio, italiano, espanhol, checo, dinamarquês, húngaro, polaco e português (Portugal e Brasil).
 
 Basta uma tomada inteligente com um sensor de potência. Os aparelhos conectados podem acrescentar programa, tempo restante, progresso, estado da porta, temperaturas…
 
@@ -130,6 +130,8 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Termoacumulador (com gestão de excedentes solares)](docs/cards/water-heater.md) | `custom:appliance-water-heater-card` |
 | [Aquecedor de água termodinâmico](docs/cards/thermo-heater.md) | `custom:appliance-thermo-heater-card` |
 | [Termoventilador (elétrico compacto)](docs/cards/fan-heater.md) | `custom:appliance-fan-heater-card` |
+| [Manta elétrica (aquecida)](docs/cards/heated-blanket.md) | `custom:appliance-heated-blanket-card` |
+| [Massajador de pés (shiatsu)](docs/cards/foot-massager.md) | `custom:appliance-foot-massager-card` |
 | [Painel de aquecimento por infravermelhos](docs/cards/infrared-panel.md) | `custom:appliance-infrared-panel-card` |
 | [Piso radiante (água ou elétrico)](docs/cards/underfloor-heating.md) | `custom:appliance-underfloor-heating-card` |
 | [Radiador elétrico](docs/cards/radiator.md) | `custom:appliance-radiator-card` |
@@ -138,6 +140,10 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Caldeira a pellets](docs/cards/pellet-boiler.md) | `custom:appliance-pellet-boiler-card` |
 | [Caldeira a gás](docs/cards/gas-boiler.md) | `custom:appliance-gas-boiler-card` |
 | [Aquecedor a gasóleo](docs/cards/diesel-heater.md) | `custom:appliance-diesel-heater-card` |
+| [Caldeira a gasóleo](docs/cards/oil-furnace.md) | `custom:appliance-oil-furnace-card` |
+| [Recuperador de calor a água](docs/cards/hydro-fireplace.md) | `custom:appliance-hydro-fireplace-card` |
+| [Salamandra a lenha](docs/cards/wood-stove.md) | `custom:appliance-wood-stove-card` |
+| [Esquentador elétrico instantâneo](docs/cards/tankless-water-heater.md) | `custom:appliance-tankless-water-heater-card` |
 | [Bomba de calor água-água / geotérmica](docs/cards/water-heat-pump.md) | `custom:appliance-water-heat-pump-card` |
 | [Ar condicionado, unidade interior split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
 | [Bomba de calor, unidade exterior](docs/cards/air-conditioning.md) | `custom:appliance-heat-pump-card` |
@@ -154,11 +160,15 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Painéis solares](docs/cards/solar.md) | `custom:appliance-solar-card` |
 | [Casa solar (fluxo de energia)](docs/cards/solar-house.md) | `custom:appliance-solar-house-card` |
 | [Bateria doméstica](docs/cards/battery.md) | `custom:appliance-battery-card` |
+| [Bateria solar Anker Solix (Solarbank 2 / 3 / 4 + Power Dock)](docs/cards/solarbank.md) | `custom:appliance-solarbank-card` |
 | [Carregador de veículo elétrico (wallbox + carro)](docs/cards/ev-charger.md) | `custom:appliance-ev-charger-card` |
+| [Tesla (carro elétrico)](docs/cards/tesla.md) | `custom:appliance-tesla-card` |
 | [Contador de eletricidade Linky](docs/cards/linky.md) | `custom:appliance-linky-card` |
 | [Contador de água](docs/cards/water-meter.md) | `custom:appliance-water-meter-card` |
 | [Contador de energia térmica (aquecimento urbano)](docs/cards/heat-meter.md) | `custom:appliance-heat-meter-card` |
 | [Contador de gás](docs/cards/gas-meter.md) | `custom:appliance-gas-meter-card` |
+| [Botija de gás (GPL / propano)](docs/cards/gas-cylinder.md) | `custom:appliance-gas-cylinder-card` |
+| [Termómetro de churrasco (sonda)](docs/cards/bbq-thermometer.md) | `custom:appliance-bbq-thermometer-card` |
 | [Contador elétrico (genérico)](docs/cards/electric-meter.md) | `custom:appliance-electric-meter-card` |
 | [Válvula termostática de radiador (TRV)](docs/cards/trv.md) | `custom:appliance-trv-card` |
 | [Bomba da piscina](docs/cards/pool-pump.md) | `custom:appliance-pool-pump-card` |
@@ -167,7 +177,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Bomba de água (jardim, poço, água da chuva)](docs/cards/pumps.md) | `custom:appliance-water-pump-card` |
 | [Bomba industrial](docs/cards/pumps.md) | `custom:appliance-industrial-pump-card` |
 | [Bomba de drenagem](docs/cards/pumps.md) | `custom:appliance-sump-pump-card` |
-| [Depósito de água da chuva + grupo de pressurização](docs/cards/pumps.md) | `custom:appliance-rainwater-tank-card` |
+| [Depósito de água da chuva + grupo de pressurização, recuperador de água da chuva](docs/cards/pumps.md) | `custom:appliance-rainwater-tank-card` |
 | [Banheira de hidromassagem (jacuzzi)](docs/cards/jacuzzi.md) | `custom:appliance-jacuzzi-card` |
 | [Aquário](docs/cards/aquarium.md) | `custom:appliance-aquarium-card` |
 | [Aquário de recife (água salgada: luminárias LED, corais, parâmetros da água)](docs/cards/reef-aquarium.md) | `custom:appliance-reef-aquarium-card` |
@@ -216,6 +226,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Candeeiro de pé](docs/cards/lights.md) | `custom:appliance-floor-lamp-card` |
 | [Lustre](docs/cards/lights.md) | `custom:appliance-chandelier-card` |
 | [Foco de jardim](docs/cards/lights.md) | `custom:appliance-garden-spotlight-card` |
+| [Focos de piscina](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/lights.md) | `custom:appliance-pool-spot-card` |
 | [Focos embutidos](docs/cards/lights.md) | `custom:appliance-ceiling-spot-card` |
 | [Candeeiro de teto globo](docs/cards/lights.md) | `custom:appliance-ceiling-globe-card` |
 | [Árvore de Natal](docs/cards/lights.md) | `custom:appliance-christmas-tree-card` |
@@ -246,7 +257,8 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |
 | [Coluna inteligente (Echo, Nest, Sonos, Devialet, HomePod)](docs/cards/smart-speaker.md) | `custom:appliance-smart-speaker-card` |
 | [PlayStation 5](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
-| [Nintendo Switch 2](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
+| [Xbox One](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
+| [Nintendo Switch 2 / Switch](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
 | [Bicicleta elíptica](docs/cards/fitness.md) | `custom:appliance-elliptical-card` |
 | [Bicicleta estática](docs/cards/fitness.md) | `custom:appliance-exercise-bike-card` |
 | [Máquina de remo](docs/cards/fitness.md) | `custom:appliance-rowing-machine-card` |
@@ -259,8 +271,10 @@ Clique num cartão para consultar as opções e os exemplos.
 | [NAS (fotografia Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
 | [Box de TV (Freebox Player Pop, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
 | [Router de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
+| [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
 | [Alimentador de animais (Aqara C1)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
+| [Galinheiro](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/chicken-coop.md) | `custom:appliance-chicken-coop-card` |
 | [Caixa de areia automática (PETKIT Pura Max)](docs/cards/litter-box.md) | `custom:appliance-litter-box-card` |
 | [Caixote do lixo (dias de recolha)](docs/cards/poubelle.md) | `custom:appliance-poubelle-card` |
 | [Computador de secretária](docs/cards/towel-rack-pc-laptop.md) | `custom:appliance-desktop-pc-card` |
@@ -268,6 +282,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Computador portátil](docs/cards/towel-rack-pc-laptop.md) | `custom:appliance-laptop-card` |
 | [Extensão elétrica](docs/cards/plugs-piano-garland.md) | `custom:appliance-power-strip-card` |
 | [Tomada inteligente](docs/cards/plugs-piano-garland.md) | `custom:appliance-smart-plug-card` |
+| [Interruptor simples (estilo interruptor de luz)](docs/cards/simple-switch.md) | `custom:appliance-simple-switch-card` |
 | [Impressora / scanner](docs/cards/printer.md) | `custom:appliance-printer-card` |
 | [Carregador de telemóvel](docs/cards/plugs-piano-garland.md) | `custom:appliance-phone-charger-card` |
 | [Piano digital](docs/cards/plugs-piano-garland.md) | `custom:appliance-piano-card` |
@@ -284,6 +299,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Ventoinha de teto](docs/cards/ceiling-fan.md) | `custom:appliance-ceiling-fan-card` |
 | [Carregador de baterias de ferramentas](docs/cards/tool-charger.md) | `custom:appliance-tool-charger-card` |
 | [Balança inteligente (fotografia Withings)](docs/cards/scale.md) | `custom:appliance-scale-card` |
+| [Escova de dentes elétrica (Oral-B)](docs/cards/toothbrush.md) | `custom:appliance-toothbrush-card` |
 | [Torneira inteligente (válvula de jardim Zigbee)](docs/cards/smart-tap.md) | `custom:appliance-smart-tap-card` |
 | [Válvula de água motorizada (atuador de válvula de esfera)](docs/cards/water-valve.md) | `custom:appliance-water-valve-card` |
 | [Descalcificador de água (Culligan ou genérico: depósito de resina, depósito de salmoura)](docs/cards/water-softener.md) | `custom:appliance-water-softener-card` |

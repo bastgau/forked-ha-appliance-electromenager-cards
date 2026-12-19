@@ -39,8 +39,8 @@
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--rf-ok:var(--appliance-ok-color,#43a047);--rf-warn:var(--appliance-warn-color,#ffa000);--rf-alert:var(--appliance-alert-color,#db4437);
   --lc:#7d74ff;--b:1;--slow:1;transition:box-shadow .5s}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .day .badge{background:color-mix(in srgb,var(--lc) 26%,transparent);color:color-mix(in srgb,var(--lc) 70%,var(--primary-text-color))}
 .feed .badge{background:color-mix(in srgb,var(--rf-warn) 24%,transparent);color:var(--rf-warn)}
@@ -302,7 +302,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       bl.classList.toggle('sel', lightOn && lights.length > 0); bf.classList.toggle('fsel', feeding);
       bl.querySelector('span').textContent = this._l('light'); bf.querySelector('span').textContent = this._l('feed_btn');
       // tuiles
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const k = el.dataset.k, [id, val, unit, cls] = V[k];
         el.className = `tile${!id || c[`show_${k}`] === false ? ' hide' : ''}${cls ? ' ' + cls : ''}`;
         el.querySelector('.lbl').textContent = this._l(k);
@@ -334,6 +334,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_light', ['light', 'switch', 'input_boolean'], true), { name: 'color', selector: { color_rgb: {} } },
         ent('entity_feed', ['switch', 'input_boolean', 'script', 'button', 'input_button']),
         ...PARAMS.map(([, , ek]) => ent(ek, 'sensor')),

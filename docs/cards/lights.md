@@ -1,6 +1,6 @@
 # Lights
 
-`custom:appliance-light-bulb-card · custom:appliance-color-bulb-card · custom:appliance-filament-bulb-card · custom:appliance-pendant-light-card · custom:appliance-pendant-cluster-card · custom:appliance-desk-lamp-card · custom:appliance-floor-lamp-card · custom:appliance-chandelier-card · custom:appliance-garden-spotlight-card · custom:appliance-christmas-tree-card · custom:appliance-ceiling-spot-card · custom:appliance-ceiling-globe-card`
+`custom:appliance-light-bulb-card · custom:appliance-color-bulb-card · custom:appliance-filament-bulb-card · custom:appliance-pendant-light-card · custom:appliance-pendant-cluster-card · custom:appliance-desk-lamp-card · custom:appliance-floor-lamp-card · custom:appliance-chandelier-card · custom:appliance-garden-spotlight-card · custom:appliance-pool-spot-card · custom:appliance-christmas-tree-card · custom:appliance-ceiling-spot-card · custom:appliance-ceiling-globe-card`
 
 <p align="center"><img src="../lights.gif" width="600" alt="Animated light cards"></p>
 
@@ -17,6 +17,7 @@ Eleven animated light fittings. Off, they show the bare fitting; on, they glow i
 | Floor lamp (`floor-lamp`) | tripod lamp, the fabric shade glows, light falls up and down |
 | Chandelier (`chandelier`) | brass chandelier, flickering candle bulbs, sparkling crystals |
 | Garden spotlight (`garden-spotlight`) | ground spike spotlight, beam rising with floating dust |
+| Pool spots (`pool-spot`, see the animation below) | the tiled pool wall seen from inside the pool, with the underwater spots set in it (white flange, stainless ring, lens and crown of LEDs): when lit they glow in the colour of the light and light up the tiles, water reflections drift across the wall, the surface ripples and bubbles rise. `spot_count` (1 to 4, default 3) sets how many spots are drawn. Like the colour bulb, it has a **Colour** button (preset colours, `color_cycle: true` or a light effect to cycle the hues) and follows the `rgb_color` / brightness of the `light` entity |
 | Christmas tree (`christmas-tree`) | lights twinkling in sequence, glowing star; one colour with `multicolor: false` |
 | Recessed spotlights (`ceiling-spot`) | ceiling spots seen from below: white bezel, the diffuser lights up evenly with a halo on the ceiling. `spot_count: 1` to `4` draws several spots driven by the same entity (one dimmer, several spots); they switch on in cascade |
 | Ceiling globe light (`ceiling-globe`) | an opal globe under a brushed-steel canopy (cut-out photo, no drawing): it lights up in the colour and brightness of the bulb, with a glow around it. Same options as the custom `image` (`image_min`, `image_max`, `glow_max`) |
@@ -31,7 +32,9 @@ With a `light` entity the card shows **On / Off** (and **Colour** on the colour 
 
 - `entity` (light, switch or input_boolean)
 - `entity_power`, `entity_energy`
+- `entity_bulb` (optional, a `light`): **two devices on one card**. `entity` (a relay, a switch or a light) keeps the on / off buttons, the status, the tap action and the power / energy tiles, while `entity_bulb` (the smart bulb behind it) provides the **brightness** (slider and tile), the **colour** (glow, colour button and palette) and receives the brightness and colour commands. Without it, everything comes from `entity`
 - `image` (URL of your own photo, e.g. `/local/my-lamp.png`, ideally a cut-out PNG with a transparent background): replaces the drawing. It is dimmed when off, lit according to the light brightness when on, with a glow in the bulb colour
+- `illustration_background: none` (or the **Transparent drawing background** checkbox, `illustration_transparent: true`): removes the dark rounded background behind the drawing so the light sits directly on the dashboard (default: dark background, as before). The glow is drawn for dark backgrounds, so it is softer on a light dashboard
 - `image_off` / `image_on`: two distinct photos instead of one. The "on" photo fades in with the brightness over the "off" photo. In the visual editor they are an **upload picker** (from your phone or computer). If only one is set, `image` is used for the other
 - `image_background` (default false): keeps the dark rounded background of the card behind your photo (same look as the drawn bulbs); the glow then stays inside it
 - `image_min` (0-100, default 0): minimum lighting of the photo, **also when the light is off**, so a dark photo stays recognisable (0 = very dark when off, as before); when on, it is the floor at a very low dimmer
@@ -86,5 +89,9 @@ entity: light.dining_room
 follow_light_color: false
 color: [255, 190, 110]
 ```
+
+### Pool spots
+
+<p align="center"><img src="../pool-spot.gif" width="360" alt="Pool spots card: off, white, blue, green, violet and orange light"></p>
 
 [← All cards](../../README.md#the-cards)

@@ -16,12 +16,15 @@
   const WET_WORDS = ['wet', 'leak', 'water', 'mouillé', 'mouille', 'fuite', 'eau', 'nass', 'wasser', 'leck', 'bagnato', 'perdita', 'acqua', 'våt', 'lekk', 'vann', 'nat', 'lek', 'ud', 'scurgere', 'apă', 'мокро', 'протечка', 'вода', 'curenje', 'цурење', 'mokro'];
   const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : String(v).split(',')).map((s) => String(s).trim()).filter(Boolean);
 
+  // card-helpers périmé (cache du navigateur) : la carte s'affiche sans le bandeau « hors ligne » au lieu de planter (#990)
+  const isOffline = (hass, id) => !!window.applianceIsOffline && window.applianceIsOffline(hass, id);
+
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lk-ok:var(--appliance-ok-color,#43a047);--lk-alert:var(--appliance-alert-color,#db4437);
   --lk-warn:var(--appliance-warn-color,#ffa000);--lk-cold:var(--appliance-cold-color,#2b9af9);transition:box-shadow .5s}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .dry .badge{background:color-mix(in srgb,var(--lk-ok) 20%,transparent);color:var(--lk-ok)}
 .leak .badge{background:color-mix(in srgb,var(--lk-alert) 22%,transparent);color:var(--lk-alert)}
@@ -72,7 +75,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 @keyframes lkwave{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
 @keyframes lkrip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.1)}}
 @keyframes lkdrop{0%{opacity:0;transform:translateY(0)}10%{opacity:1}90%{opacity:1;transform:translateY(62px)}100%{opacity:0;transform:translateY(66px)}}
-`;
+` + (window.applianceOfflineCss || '');
 
   // modèles photo (option model) : photos détourées (webp transparent) d'appareils Zigbee posés au sol, à la place du palet.
   // ikea = IKEA BADRING (E2202) : boîtier ajouré à plat ; sonoff = Sonoff SNZB-05P : base à deux plots dorés ; x, y, w, h = place dans le dessin (le bas de l'appareil est dans la flaque), led = position du voyant d'état
@@ -130,7 +133,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { battery_low: 20, freeze_temp: 3, show_status: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c };
+      this._c = { battery_low: 20, freeze_temp: 3, show_status: true, show_offline_time: true, show_since: true, show_probes: true, show_battery: true, show_temperature: true, show_humidity: true, show_buttons: true, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -176,8 +179,10 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       // freeze_temp est en °C (doc) : on compare la mesure ramenée en °C, quelle que soit l'unité d'affichage
       const tempC = tc && tc.toC ? tc.toC(temp) : temp;
       const freeze = !isNaN(temp) && c.freeze_temp !== '' && c.freeze_temp != null && tempC <= Number(c.freeze_temp);
-      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : low ? 'low_battery' : 'dry';
-      return { st, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc };
+      // hors ligne : toutes les sondes muettes, ou une partie seulement (« Sec » ne vaudrait que pour les autres)
+      const off = usable.length ? probes.filter((i) => isOffline(this._hass, i)) : probes, partial = usable.length > 0 && off.length > 0;
+      const st = !usable.length ? 'unavailable' : wet.length ? 'leak' : freeze ? 'freeze' : partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+      return { st, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
     _build() {
@@ -189,7 +194,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, probes } = this._compute(); this._more(wet[0] || probes[0]); });
+      window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
       root.getElementById('lkvalve').addEventListener('click', () => {
         const id = this._c.entity_valve; if (!this._hass || !id) return;
         const dom = id.split('.')[0];
@@ -214,8 +219,9 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc } = this._compute();
-      card.className = `${st}${valveClosed ? ' valve_closed' : ''}${c.animations === false ? ' noanim' : ''}`;
+      const { st, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const offline = st === 'unavailable' && off.length > 0;
+      card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${c.animations === false ? ' noanim' : ''}`;
       r.getElementById('lktitle').textContent = c.name || this._t('name');
       const badge = r.getElementById('lkbadge');
       badge.textContent = st === 'leak' && valveClosed ? this._t('leak_valve_closed') : this._t(st);
@@ -226,6 +232,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ? (probes.length > 1 ? this._t('leak_where').replace('{names}', wet.map((i) => this._name(i)).join(', ')) : this._t('leak_at').replace('{t}', this._time(last)))
           + (valveClosed ? ` · ${this._t('water_off')}` : '')
         : st === 'freeze' ? this._t('freeze_alert') : '';
+      if (offline && window.applianceOfflineAlert) window.applianceOfflineAlert(al, this._hass, off, { t: (k) => this._l(k), lang: this._lang(), names: partial, time: c.show_offline_time });
       al.classList.toggle('on', !!al.textContent);
 
       const bv = r.getElementById('lkvalve'), bs = r.getElementById('lksiren');
@@ -283,6 +290,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }] } } },
         ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
         ent('entity_valve', ['valve', 'switch', 'input_boolean']),
@@ -295,7 +303,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ent('entity_humidity', 'sensor'),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_offline_time'), bool('show_since'), bool('show_probes'), bool('show_battery'), bool('show_temperature'), bool('show_humidity'), bool('show_buttons'), bool('animations')] },
       ].filter(Boolean);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }

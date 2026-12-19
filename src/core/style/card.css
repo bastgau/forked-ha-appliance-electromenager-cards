@@ -10,6 +10,13 @@
 /* carte plus haute que son contenu (grille en sections) : contenu centré verticalement ; « safe » garde le haut visible si ça déborde */
 ha-card { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; cursor: pointer; overflow: hidden; container-type: inline-size; }
 :host([valign-center]) ha-card { justify-content: safe center; }
+/* linge à étendre / vaisselle à ranger (#967) : contour rouge et badge rouge */
+ha-card.ac-unload { outline: 2px solid var(--ac-alert, #e5484d); outline-offset: -2px; }
+.wrap.unload .status .dot { background: var(--ac-alert, #e5484d); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-alert, #e5484d) 25%, transparent); animation: ac-unload-pulse 1.6s ease-in-out infinite; }
+.wrap.unload .status > span:not(.dot) { color: #fff; background: var(--ac-alert, #e5484d); padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+@keyframes ac-unload-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ac-alert, #e5484d) 10%, transparent); } }
+/* show_tiles: false : titre, état et dessin seulement (#967) */
+:host([no-tiles]) .stats { display: none !important; }
 .wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 12px; --c: var(--ac-accent, var(--ac-active)); }
 .wrap.accent-heat { --c: var(--ac-accent, var(--ac-heat)); }
 .wrap.accent-cold { --c: var(--ac-accent, var(--ac-cold)); }
@@ -42,7 +49,7 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
   width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; flex: none;
   color: var(--secondary-text-color); background: rgba(127,127,127,.14); transition: background .2s, color .2s;
 }
-.toggle.on { color: var(--text-primary-color, #fff); background: var(--c); }
+.toggle.on { color: var(--text-primary-color, #fff); background: var(--ac-toggle, var(--c)); }
 .toggle.confirm { color: #fff; background: var(--ac-alert); animation: ac-pulse 1s ease-in-out infinite; }
 .actions { position: relative; }
 .confirm-tip {
@@ -74,6 +81,8 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tile:hover { background: var(--ac-tile-bg, rgba(127,127,127,.16)); filter: brightness(.96); }
 .val { font-size: 14px; font-weight: 600; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lbl { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* « Hier x kWh » : passe à la ligne sur une tuile étroite au lieu de couper l'unité */
+.wrap:not(.layout-split) .tile.yday .lbl { white-space: normal; }
 .lbl ha-icon { --mdc-icon-size: 13px; flex: none; }
 .tile.warn .val, .tile.warn .lbl { color: var(--ac-alert); }
 @container (max-width: 400px) {
@@ -321,5 +330,30 @@ svg { width: 100%; height: 100%; display: block; overflow: visible; }
 :host([tiles-pos="top"]) .wrap:not(.layout-split) .stats, :host([tiles-pos="bottom"]) .wrap:not(.layout-split) .stats { justify-self: stretch; width: 100%; }
 :host([tiles-pos="left"]) .wrap:not(.layout-split) .stats, :host([tiles-pos="right"]) .wrap:not(.layout-split) .stats { grid-template-columns: minmax(0, 1fr); align-self: center; justify-self: stretch; }
 :host([tiles-pos="left"]) .wrap:not(.layout-split) .illus, :host([tiles-pos="right"]) .wrap:not(.layout-split) .illus { justify-self: center; }
+
+/* progress_position: top (#994) : barre de progression juste au-dessus des tuiles. Attribut progress-top posé par render.js quand la barre est visible. */
+:host([progress-top]) .wrap:not(.layout-split) .bar { grid-area: bar; justify-self: stretch; align-self: center; width: 100%; }
+:host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus head" "illus bar" "illus stats"; }
+:host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "illus stats"; }
+@container (max-width: 400px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus head" "bar bar" "stats stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "illus illus" "bar bar" "stats stats"; }
+}
+@container (max-width: 320px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])[illus-big]) .wrap:not(.layout-split) .top { grid-template-areas: "illus" "head" "bar" "stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])[illus-big]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+}
+@container (max-width: 280px) {
+  :host([progress-top]:not([tiles-pos]):not([illus-pos])) .wrap:not(.layout-split) .top { grid-template-areas: "illus" "head" "bar" "stats"; }
+  :host([progress-top]:not([tiles-pos]):not([illus-pos]):not([title-layout="stacked"])) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+}
+:host([progress-top][tiles-pos="bottom"]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "illus" "bar" "stats"; }
+:host([progress-top][tiles-pos="top"]) .wrap:not(.layout-split) .top { grid-template-areas: "head" "bar" "stats" "illus"; }
+:host([progress-top][tiles-pos="right"]) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "illus stats"; }
+:host([progress-top][tiles-pos="left"]) .wrap:not(.layout-split) .top { grid-template-areas: "head head" "bar bar" "stats illus"; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .bar { grid-area: auto; grid-column: 1 / -1; grid-row: 2; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .illus { grid-row: 3 / span 2; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(1) { grid-row: 3; }
+:host([progress-top][illus-pos]) .wrap:not(.layout-split) .stats .tile:nth-child(2) { grid-row: 4; }
 
 :host([offscreen]) *, :host([offscreen]) svg * { animation-play-state: paused !important; }

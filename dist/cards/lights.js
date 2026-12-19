@@ -1,6 +1,6 @@
-/* Cartes « Lumières » — douze luminaires animés qui partagent ce fichier
+/* Cartes « Lumières » — treize luminaires animés qui partagent ce fichier
  * custom:appliance-light-bulb-card, -color-bulb-, -filament-bulb-, -pendant-light-, -pendant-cluster-,
- * -desk-lamp-, -floor-lamp-, -chandelier-, -garden-spotlight-, -christmas-tree-, -ceiling-spot-, -ceiling-globe-card.
+ * -desk-lamp-, -floor-lamp-, -chandelier-, -garden-spotlight-, -pool-spot-, -christmas-tree-, -ceiling-spot-, -ceiling-globe-card.
  * Spots encastrés (#213) : 1 à 4 spots (option spot_count) pilotés par la même entité, allumage en cascade.
  * La couleur de la lumière (--lc) vient de l'ampoule dans Home Assistant (rgb_color, sinon température
  * de blanc en kelvins) ou de l'option `color` ; l'intensité de la lueur (--b) suit la luminosité.
@@ -9,14 +9,14 @@
 (() => {
   if ((window.__acHasReal||customElements.get.bind(customElements))('appliance-light-bulb-card')) return;
 
-  const T = {"en":{"white_warm":"Warm white","white_neutral":"Neutral white","white_cold":"Cold white","light_bulb":"Bulb","color_bulb":"Colour bulb","filament_bulb":"Filament bulb","pendant_light":"Pendant light","pendant_cluster":"Pendant cluster","desk_lamp":"Desk lamp","floor_lamp":"Floor lamp","chandelier":"Chandelier","garden_spotlight":"Garden spotlight","christmas_tree":"Christmas tree","on":"On","off":"Off","unavailable":"Unavailable","turn_on":"On","turn_off":"Off","color":"Colour","brightness":"Brightness","power":"Power","energy":"Energy","ceiling_spot":"Recessed spotlights","ceiling_globe":"Ceiling globe light","slider_bottom":"Below the bulb","slider_left":"Left","slider_right":"Right"},"cs":{"ceiling_globe":"Stropní svítidlo koule","light_bulb":"Žárovka","color_bulb":"Barevná žárovka","filament_bulb":"Filamentová žárovka","pendant_light":"Závěsné svítidlo","pendant_cluster":"Závěsný lustr (shluk)","desk_lamp":"Stolní lampa","floor_lamp":"Stojací lampa","chandelier":"Lustr","garden_spotlight":"Zahradní reflektor","christmas_tree":"Vánoční stromek","on":"Zapnuto","off":"Vypnuto","unavailable":"Nedostupné","turn_on":"Zap","turn_off":"Vyp","color":"Barva","brightness":"Jas","power":"Výkon","energy":"Energie","ceiling_spot":"Zápustné bodovky"},"da":{"ceiling_globe":"Loftlampe kugle","light_bulb":"Pære","color_bulb":"Farvepære","filament_bulb":"Filamentpære","pendant_light":"Pendel","pendant_cluster":"Pendelklynge","desk_lamp":"Skrivebordslampe","floor_lamp":"Gulvlampe","chandelier":"Lysekrone","garden_spotlight":"Havespot","christmas_tree":"Juletræ","on":"Tændt","off":"Slukket","unavailable":"Utilgængelig","turn_on":"Tænd","turn_off":"Sluk","color":"Farve","brightness":"Lysstyrke","power":"Effekt","energy":"Energi","ceiling_spot":"Indbygningsspots"},"de":{"ceiling_globe":"Deckenleuchte Kugel","light_bulb":"Glühbirne","color_bulb":"Farbige Glühbirne","filament_bulb":"Filament-Glühbirne","pendant_light":"Pendelleuchte","pendant_cluster":"Pendelleuchten-Gruppe","desk_lamp":"Schreibtischlampe","floor_lamp":"Stehlampe","chandelier":"Kronleuchter","garden_spotlight":"Gartenstrahler","christmas_tree":"Weihnachtsbaum","on":"An","off":"Aus","unavailable":"Nicht verfügbar","turn_on":"Ein","turn_off":"Aus","color":"Farbe","brightness":"Helligkeit","power":"Leistung","energy":"Energie","ceiling_spot":"Einbaustrahler","slider_bottom":"Unter der Glühbirne","slider_left":"Links","slider_right":"Rechts"},"es":{"ceiling_globe":"Plafón globo","white_warm":"Blanco cálido","white_neutral":"Blanco neutro","white_cold":"Blanco frío","light_bulb":"Bombilla","color_bulb":"Bombilla de color","filament_bulb":"Bombilla de filamento","pendant_light":"Lámpara colgante","pendant_cluster":"Conjunto de colgantes","desk_lamp":"Lámpara de escritorio","floor_lamp":"Lámpara de pie","chandelier":"Lámpara de araña","garden_spotlight":"Foco de jardín","christmas_tree":"Árbol de Navidad","on":"Encendida","off":"Apagada","unavailable":"No disponible","turn_on":"Encender","turn_off":"Apagar","color":"Color","brightness":"Brillo","power":"Potencia","energy":"Energía","ceiling_spot":"Focos empotrados","slider_bottom":"Debajo de la bombilla","slider_left":"Izquierda","slider_right":"Derecha"},"fr":{"white_warm":"Blanc chaud","white_neutral":"Blanc neutre","white_cold":"Blanc froid","light_bulb":"Ampoule","color_bulb":"Ampoule couleur","filament_bulb":"Ampoule à filament","pendant_light":"Suspension","pendant_cluster":"Suspensions en grappe","desk_lamp":"Lampe de bureau","floor_lamp":"Lampadaire","chandelier":"Lustre","garden_spotlight":"Spot de jardin","christmas_tree":"Sapin de Noël","on":"Allumée","off":"Éteinte","unavailable":"Indisponible","turn_on":"Allumer","turn_off":"Éteindre","color":"Couleur","brightness":"Luminosité","power":"Puissance","energy":"Énergie","ceiling_spot":"Spots encastrés","ceiling_globe":"Plafonnier globe","slider_bottom":"Sous l'ampoule","slider_left":"Gauche","slider_right":"Droite"},"hu":{"ceiling_globe":"Mennyezeti gömblámpa","light_bulb":"Izzó","color_bulb":"Színes izzó","filament_bulb":"Filament izzó","pendant_light":"Függesztett lámpa","pendant_cluster":"Függesztett csoport","desk_lamp":"Asztali lámpa","floor_lamp":"Állólámpa","chandelier":"Csillár","garden_spotlight":"Kerti spotlámpa","christmas_tree":"Karácsonyfa","on":"Be","off":"Ki","unavailable":"Nem elérhető","turn_on":"Be","turn_off":"Ki","color":"Szín","brightness":"Fényerő","power":"Teljesítmény","energy":"Energia","ceiling_spot":"Süllyesztett spotok"},"it":{"ceiling_globe":"Plafoniera globo","light_bulb":"Lampadina","color_bulb":"Lampadina a colori","filament_bulb":"Lampadina a filamento","pendant_light":"Lampada a sospensione","pendant_cluster":"Sospensioni a grappolo","desk_lamp":"Lampada da scrivania","floor_lamp":"Lampada da terra","chandelier":"Lampadario","garden_spotlight":"Faretto da giardino","christmas_tree":"Albero di Natale","on":"Accesa","off":"Spenta","unavailable":"Non disponibile","turn_on":"Accendi","turn_off":"Spegni","color":"Colore","brightness":"Luminosità","power":"Potenza","energy":"Energia","ceiling_spot":"Faretti a incasso"},"nb":{"ceiling_globe":"Taklampe kule","light_bulb":"Lyspære","color_bulb":"Fargepære","filament_bulb":"Glødetrådpære","pendant_light":"Taklampe","pendant_cluster":"Taklampeklynge","desk_lamp":"Skrivebordslampe","floor_lamp":"Gulvlampe","chandelier":"Lysekrone","garden_spotlight":"Hagespot","christmas_tree":"Juletre","on":"På","off":"Av","unavailable":"Utilgjengelig","turn_on":"På","turn_off":"Av","color":"Farge","brightness":"Lysstyrke","power":"Effekt","energy":"Energi","ceiling_spot":"Innfelte spotter"},"nl":{"ceiling_globe":"Plafondlamp bol","light_bulb":"Lamp","color_bulb":"Kleurenlamp","filament_bulb":"Filamentlamp","pendant_light":"Hanglamp","pendant_cluster":"Hanglampen-cluster","desk_lamp":"Bureaulamp","floor_lamp":"Staande lamp","chandelier":"Kroonluchter","garden_spotlight":"Tuinspot","christmas_tree":"Kerstboom","on":"Aan","off":"Uit","unavailable":"Niet beschikbaar","turn_on":"Aan","turn_off":"Uit","color":"Kleur","brightness":"Helderheid","power":"Vermogen","energy":"Energie","ceiling_spot":"Inbouwspots"},"pl":{"ceiling_globe":"Plafon kula","light_bulb":"Żarówka","color_bulb":"Żarówka kolorowa","filament_bulb":"Żarówka żarnikowa","pendant_light":"Lampa wisząca","pendant_cluster":"Zespół lamp wiszących","desk_lamp":"Lampka biurkowa","floor_lamp":"Lampa podłogowa","chandelier":"Żyrandol","garden_spotlight":"Reflektor ogrodowy","christmas_tree":"Choinka","on":"Wł.","off":"Wył.","unavailable":"Niedostępny","turn_on":"Wł.","turn_off":"Wył.","color":"Kolor","brightness":"Jasność","power":"Moc","energy":"Energia","ceiling_spot":"Oprawy wpuszczane"},"pt-BR":{"ceiling_globe":"Plafon globo","white_warm":"Branco quente","white_neutral":"Branco neutro","white_cold":"Branco frio","light_bulb":"Lâmpada","color_bulb":"Lâmpada de cor","filament_bulb":"Lâmpada de filamento","pendant_light":"Luminária pendente","pendant_cluster":"Conjunto de luminárias pendentes","desk_lamp":"Luminária de mesa","floor_lamp":"Luminária de piso","chandelier":"Lustre","garden_spotlight":"Spot de jardim","christmas_tree":"Árvore de Natal","on":"Ligado","off":"Desligado","unavailable":"Indisponível","turn_on":"Ligado","turn_off":"Desligado","color":"Cor","brightness":"Brilho","power":"Potência","energy":"Energia","ceiling_spot":"Spots embutidos","slider_bottom":"Por baixo da lâmpada","slider_left":"Esquerda","slider_right":"Direita"},"pt-PT":{"ceiling_globe":"Candeeiro de teto globo","white_warm":"Branco quente","white_neutral":"Branco neutro","white_cold":"Branco frio","light_bulb":"Lâmpada","color_bulb":"Lâmpada de cor","filament_bulb":"Lâmpada de filamento","pendant_light":"Candeeiro suspenso","pendant_cluster":"Conjunto de candeeiros suspensos","desk_lamp":"Candeeiro de secretária","floor_lamp":"Candeeiro de pé","chandelier":"Lustre","garden_spotlight":"Foco de jardim","christmas_tree":"Árvore de Natal","on":"Ligado","off":"Desligado","unavailable":"Indisponível","turn_on":"Ligado","turn_off":"Desligado","color":"Cor","brightness":"Brilho","power":"Potência","energy":"Energia","ceiling_spot":"Focos embutidos","slider_bottom":"Por baixo da lâmpada","slider_left":"Esquerda","slider_right":"Direita"},"ro":{"ceiling_globe":"Plafonieră glob","light_bulb":"Bec","color_bulb":"Bec color","filament_bulb":"Bec cu filament","pendant_light":"Pendul","pendant_cluster":"Grup de pendule","desk_lamp":"Lampă de birou","floor_lamp":"Lampadar","chandelier":"Candelabru","garden_spotlight":"Spot de grădină","christmas_tree":"Brad de Crăciun","on":"Aprins","off":"Stins","unavailable":"Indisponibil","turn_on":"Aprinde","turn_off":"Stinge","color":"Culoare","brightness":"Luminozitate","power":"Putere","energy":"Energie","ceiling_spot":"Spoturi încastrate"},"ru":{"white_warm":"Тёплый белый","white_neutral":"Нейтральный белый","white_cold":"Холодный белый","light_bulb":"Лампа","color_bulb":"Цветная лампа","filament_bulb":"Филаментная лампа","pendant_light":"Подвесной светильник","pendant_cluster":"Группа подвесов","desk_lamp":"Настольная лампа","floor_lamp":"Торшер","chandelier":"Люстра","garden_spotlight":"Садовый прожектор","christmas_tree":"Ёлка","on":"Вкл.","off":"Выкл.","unavailable":"Недоступно","turn_on":"Вкл.","turn_off":"Выкл.","color":"Цвет","brightness":"Яркость","power":"Мощность","energy":"Энергия","ceiling_spot":"Встраиваемые светильники","ceiling_globe":"Потолочный светильник-шар","slider_bottom":"Под лампой","slider_left":"Слева","slider_right":"Справа"},"sr":{"ceiling_globe":"Плафоњера лопта","light_bulb":"Сијалица","color_bulb":"RGB сијалица","filament_bulb":"Едисон (Филамент) сијалица","pendant_light":"Висећи лустер","pendant_cluster":"Група висећих светиљки","desk_lamp":"Стона лампа","floor_lamp":"Подна лампа","chandelier":"Лустер","garden_spotlight":"Баштенски рефлектор","christmas_tree":"Новогодишња јелка","on":"Укључено","off":"Искључено","unavailable":"Недоступно","turn_on":"Укључено","turn_off":"Искључено","color":"Боја","brightness":"Осветљеност","power":"Снага","energy":"Енергија","ceiling_spot":"Уградни спотови"},"sr-Latn":{"ceiling_globe":"Plafonjera lopta","light_bulb":"Sijalica","color_bulb":"RGB sijalica","filament_bulb":"Edison (Filament) sijalica","pendant_light":"Viseći luster","pendant_cluster":"Grupa visećih svetiljki","desk_lamp":"Stona lampa","floor_lamp":"Podna lampa","chandelier":"Luster","garden_spotlight":"Baštenski reflektor","christmas_tree":"Novogodišnja jelka","on":"Uključeno","off":"Isključeno","unavailable":"Nedostupno","turn_on":"Uključeno","turn_off":"Isključeno","color":"Boja","brightness":"Osvetljenost","power":"Snaga","energy":"Energija","ceiling_spot":"Ugradni spotovi"},"uk":{"ceiling_globe":"Стельовий світильник-куля","white_warm":"Теплий білий","white_neutral":"Нейтральний білий","white_cold":"Холодний білий","light_bulb":"Лампочка","color_bulb":"Кольорова лампочка","filament_bulb":"Філаментна лампочка","pendant_light":"Підвісний світильник","pendant_cluster":"Група підвісних світильників","desk_lamp":"Настільна лампа","floor_lamp":"Торшер","chandelier":"Люстра","garden_spotlight":"Садовий прожектор","christmas_tree":"Ялинка","on":"Увімк.","off":"Вимк.","unavailable":"Недоступно","turn_on":"Увімк.","turn_off":"Вимк.","color":"Колір","brightness":"Яскравість","power":"Потужність","energy":"Енергія","ceiling_spot":"Вбудовані світильники","slider_bottom":"Під лампочкою","slider_left":"Ліворуч","slider_right":"Праворуч"}};
+  const T = {"en":{"white_warm":"Warm white","white_neutral":"Neutral white","white_cold":"Cold white","light_bulb":"Bulb","color_bulb":"Colour bulb","filament_bulb":"Filament bulb","pendant_light":"Pendant light","pendant_cluster":"Pendant cluster","desk_lamp":"Desk lamp","floor_lamp":"Floor lamp","chandelier":"Chandelier","garden_spotlight":"Garden spotlight","pool_spot":"Pool spots","christmas_tree":"Christmas tree","on":"On","off":"Off","unavailable":"Unavailable","turn_on":"On","turn_off":"Off","color":"Colour","brightness":"Brightness","power":"Power","energy":"Energy","ceiling_spot":"Recessed spotlights","ceiling_globe":"Ceiling globe light","slider_bottom":"Below the bulb","slider_left":"Left","slider_right":"Right"},"cs":{"ceiling_globe":"Stropní svítidlo koule","light_bulb":"Žárovka","color_bulb":"Barevná žárovka","filament_bulb":"Filamentová žárovka","pendant_light":"Závěsné svítidlo","pendant_cluster":"Závěsný lustr (shluk)","desk_lamp":"Stolní lampa","floor_lamp":"Stojací lampa","chandelier":"Lustr","garden_spotlight":"Zahradní reflektor","pool_spot":"Bazénová světla","christmas_tree":"Vánoční stromek","on":"Zapnuto","off":"Vypnuto","unavailable":"Nedostupné","turn_on":"Zap","turn_off":"Vyp","color":"Barva","brightness":"Jas","power":"Výkon","energy":"Energie","ceiling_spot":"Zápustné bodovky"},"da":{"ceiling_globe":"Loftlampe kugle","light_bulb":"Pære","color_bulb":"Farvepære","filament_bulb":"Filamentpære","pendant_light":"Pendel","pendant_cluster":"Pendelklynge","desk_lamp":"Skrivebordslampe","floor_lamp":"Gulvlampe","chandelier":"Lysekrone","garden_spotlight":"Havespot","pool_spot":"Poolspots","christmas_tree":"Juletræ","on":"Tændt","off":"Slukket","unavailable":"Utilgængelig","turn_on":"Tænd","turn_off":"Sluk","color":"Farve","brightness":"Lysstyrke","power":"Effekt","energy":"Energi","ceiling_spot":"Indbygningsspots"},"de":{"ceiling_globe":"Deckenleuchte Kugel","light_bulb":"Glühbirne","color_bulb":"Farbige Glühbirne","filament_bulb":"Filament-Glühbirne","pendant_light":"Pendelleuchte","pendant_cluster":"Pendelleuchten-Gruppe","desk_lamp":"Schreibtischlampe","floor_lamp":"Stehlampe","chandelier":"Kronleuchter","garden_spotlight":"Gartenstrahler","pool_spot":"Poolscheinwerfer","christmas_tree":"Weihnachtsbaum","on":"An","off":"Aus","unavailable":"Nicht verfügbar","turn_on":"Ein","turn_off":"Aus","color":"Farbe","brightness":"Helligkeit","power":"Leistung","energy":"Energie","ceiling_spot":"Einbaustrahler","slider_bottom":"Unter der Glühbirne","slider_left":"Links","slider_right":"Rechts"},"es":{"ceiling_globe":"Plafón globo","white_warm":"Blanco cálido","white_neutral":"Blanco neutro","white_cold":"Blanco frío","light_bulb":"Bombilla","color_bulb":"Bombilla de color","filament_bulb":"Bombilla de filamento","pendant_light":"Lámpara colgante","pendant_cluster":"Conjunto de colgantes","desk_lamp":"Lámpara de escritorio","floor_lamp":"Lámpara de pie","chandelier":"Lámpara de araña","garden_spotlight":"Foco de jardín","pool_spot":"Focos de piscina","christmas_tree":"Árbol de Navidad","on":"Encendida","off":"Apagada","unavailable":"No disponible","turn_on":"Encender","turn_off":"Apagar","color":"Color","brightness":"Brillo","power":"Potencia","energy":"Energía","ceiling_spot":"Focos empotrados","slider_bottom":"Debajo de la bombilla","slider_left":"Izquierda","slider_right":"Derecha"},"fr":{"white_warm":"Blanc chaud","white_neutral":"Blanc neutre","white_cold":"Blanc froid","light_bulb":"Ampoule","color_bulb":"Ampoule couleur","filament_bulb":"Ampoule à filament","pendant_light":"Suspension","pendant_cluster":"Suspensions en grappe","desk_lamp":"Lampe de bureau","floor_lamp":"Lampadaire","chandelier":"Lustre","garden_spotlight":"Spot de jardin","pool_spot":"Spots de piscine","christmas_tree":"Sapin de Noël","on":"Allumée","off":"Éteinte","unavailable":"Indisponible","turn_on":"Allumer","turn_off":"Éteindre","color":"Couleur","brightness":"Luminosité","power":"Puissance","energy":"Énergie","ceiling_spot":"Spots encastrés","ceiling_globe":"Plafonnier globe","slider_bottom":"Sous l'ampoule","slider_left":"Gauche","slider_right":"Droite"},"hu":{"ceiling_globe":"Mennyezeti gömblámpa","light_bulb":"Izzó","color_bulb":"Színes izzó","filament_bulb":"Filament izzó","pendant_light":"Függesztett lámpa","pendant_cluster":"Függesztett csoport","desk_lamp":"Asztali lámpa","floor_lamp":"Állólámpa","chandelier":"Csillár","garden_spotlight":"Kerti spotlámpa","pool_spot":"Medencevilágítás","christmas_tree":"Karácsonyfa","on":"Be","off":"Ki","unavailable":"Nem elérhető","turn_on":"Be","turn_off":"Ki","color":"Szín","brightness":"Fényerő","power":"Teljesítmény","energy":"Energia","ceiling_spot":"Süllyesztett spotok"},"it":{"ceiling_globe":"Plafoniera globo","light_bulb":"Lampadina","color_bulb":"Lampadina a colori","filament_bulb":"Lampadina a filamento","pendant_light":"Lampada a sospensione","pendant_cluster":"Sospensioni a grappolo","desk_lamp":"Lampada da scrivania","floor_lamp":"Lampada da terra","chandelier":"Lampadario","garden_spotlight":"Faretto da giardino","pool_spot":"Faretti piscina","christmas_tree":"Albero di Natale","on":"Accesa","off":"Spenta","unavailable":"Non disponibile","turn_on":"Accendi","turn_off":"Spegni","color":"Colore","brightness":"Luminosità","power":"Potenza","energy":"Energia","ceiling_spot":"Faretti a incasso"},"nb":{"ceiling_globe":"Taklampe kule","light_bulb":"Lyspære","color_bulb":"Fargepære","filament_bulb":"Glødetrådpære","pendant_light":"Taklampe","pendant_cluster":"Taklampeklynge","desk_lamp":"Skrivebordslampe","floor_lamp":"Gulvlampe","chandelier":"Lysekrone","garden_spotlight":"Hagespot","pool_spot":"Bassenglys","christmas_tree":"Juletre","on":"På","off":"Av","unavailable":"Utilgjengelig","turn_on":"På","turn_off":"Av","color":"Farge","brightness":"Lysstyrke","power":"Effekt","energy":"Energi","ceiling_spot":"Innfelte spotter"},"nl":{"ceiling_globe":"Plafondlamp bol","light_bulb":"Lamp","color_bulb":"Kleurenlamp","filament_bulb":"Filamentlamp","pendant_light":"Hanglamp","pendant_cluster":"Hanglampen-cluster","desk_lamp":"Bureaulamp","floor_lamp":"Staande lamp","chandelier":"Kroonluchter","garden_spotlight":"Tuinspot","pool_spot":"Zwembadspots","christmas_tree":"Kerstboom","on":"Aan","off":"Uit","unavailable":"Niet beschikbaar","turn_on":"Aan","turn_off":"Uit","color":"Kleur","brightness":"Helderheid","power":"Vermogen","energy":"Energie","ceiling_spot":"Inbouwspots"},"pl":{"ceiling_globe":"Plafon kula","light_bulb":"Żarówka","color_bulb":"Żarówka kolorowa","filament_bulb":"Żarówka żarnikowa","pendant_light":"Lampa wisząca","pendant_cluster":"Zespół lamp wiszących","desk_lamp":"Lampka biurkowa","floor_lamp":"Lampa podłogowa","chandelier":"Żyrandol","garden_spotlight":"Reflektor ogrodowy","pool_spot":"Oświetlenie basenu","christmas_tree":"Choinka","on":"Wł.","off":"Wył.","unavailable":"Niedostępny","turn_on":"Wł.","turn_off":"Wył.","color":"Kolor","brightness":"Jasność","power":"Moc","energy":"Energia","ceiling_spot":"Oprawy wpuszczane"},"pt-BR":{"ceiling_globe":"Plafon globo","white_warm":"Branco quente","white_neutral":"Branco neutro","white_cold":"Branco frio","light_bulb":"Lâmpada","color_bulb":"Lâmpada de cor","filament_bulb":"Lâmpada de filamento","pendant_light":"Luminária pendente","pendant_cluster":"Conjunto de luminárias pendentes","desk_lamp":"Luminária de mesa","floor_lamp":"Luminária de piso","chandelier":"Lustre","garden_spotlight":"Spot de jardim","pool_spot":"Spots de piscina","christmas_tree":"Árvore de Natal","on":"Ligado","off":"Desligado","unavailable":"Indisponível","turn_on":"Ligado","turn_off":"Desligado","color":"Cor","brightness":"Brilho","power":"Potência","energy":"Energia","ceiling_spot":"Spots embutidos","slider_bottom":"Por baixo da lâmpada","slider_left":"Esquerda","slider_right":"Direita"},"pt-PT":{"ceiling_globe":"Candeeiro de teto globo","white_warm":"Branco quente","white_neutral":"Branco neutro","white_cold":"Branco frio","light_bulb":"Lâmpada","color_bulb":"Lâmpada de cor","filament_bulb":"Lâmpada de filamento","pendant_light":"Candeeiro suspenso","pendant_cluster":"Conjunto de candeeiros suspensos","desk_lamp":"Candeeiro de secretária","floor_lamp":"Candeeiro de pé","chandelier":"Lustre","garden_spotlight":"Foco de jardim","pool_spot":"Focos de piscina","christmas_tree":"Árvore de Natal","on":"Ligado","off":"Desligado","unavailable":"Indisponível","turn_on":"Ligado","turn_off":"Desligado","color":"Cor","brightness":"Brilho","power":"Potência","energy":"Energia","ceiling_spot":"Focos embutidos","slider_bottom":"Por baixo da lâmpada","slider_left":"Esquerda","slider_right":"Direita"},"ro":{"ceiling_globe":"Plafonieră glob","light_bulb":"Bec","color_bulb":"Bec color","filament_bulb":"Bec cu filament","pendant_light":"Pendul","pendant_cluster":"Grup de pendule","desk_lamp":"Lampă de birou","floor_lamp":"Lampadar","chandelier":"Candelabru","garden_spotlight":"Spot de grădină","pool_spot":"Spoturi piscină","christmas_tree":"Brad de Crăciun","on":"Aprins","off":"Stins","unavailable":"Indisponibil","turn_on":"Aprinde","turn_off":"Stinge","color":"Culoare","brightness":"Luminozitate","power":"Putere","energy":"Energie","ceiling_spot":"Spoturi încastrate"},"ru":{"white_warm":"Тёплый белый","white_neutral":"Нейтральный белый","white_cold":"Холодный белый","light_bulb":"Лампа","color_bulb":"Цветная лампа","filament_bulb":"Филаментная лампа","pendant_light":"Подвесной светильник","pendant_cluster":"Группа подвесов","desk_lamp":"Настольная лампа","floor_lamp":"Торшер","chandelier":"Люстра","garden_spotlight":"Садовый прожектор","pool_spot":"Подсветка бассейна","christmas_tree":"Ёлка","on":"Вкл.","off":"Выкл.","unavailable":"Недоступно","turn_on":"Вкл.","turn_off":"Выкл.","color":"Цвет","brightness":"Яркость","power":"Мощность","energy":"Энергия","ceiling_spot":"Встраиваемые светильники","ceiling_globe":"Потолочный светильник-шар","slider_bottom":"Под лампой","slider_left":"Слева","slider_right":"Справа"},"sr":{"white_warm":"Топло бела","white_neutral":"Неутрално бела","white_cold":"Хладно бела","light_bulb":"Сијалица","color_bulb":"Сијалица у боји","filament_bulb":"Филамент сијалица","pendant_light":"Висећа светиљка","pendant_cluster":"Грозд висећих светиљки","desk_lamp":"Стона лампа","floor_lamp":"Подна лампа","chandelier":"Лустер","garden_spotlight":"Баштенски рефлектор","pool_spot":"Базенски рефлектори","christmas_tree":"Новогодишња јелка","on":"Укључено","off":"Искључено","unavailable":"Недоступно","turn_on":"Укључи","turn_off":"Искључи","color":"Боја","brightness":"Осветљеност","power":"Снага","energy":"Енергија","ceiling_spot":"Уградни рефлектори","ceiling_globe":"Плафонска кугла","slider_bottom":"Испод сијалице","slider_left":"Лево","slider_right":"Десно"},"sr-Latn":{"white_warm":"Toplo bela","white_neutral":"Neutralno bela","white_cold":"Hladno bela","light_bulb":"Sijalica","color_bulb":"Sijalica u boji","filament_bulb":"Filament sijalica","pendant_light":"Viseća svetiljka","pendant_cluster":"Grozd visećih svetiljki","desk_lamp":"Stona lampa","floor_lamp":"Podna lampa","chandelier":"Luster","garden_spotlight":"Baštenski reflektor","pool_spot":"Bazenski reflektori","christmas_tree":"Novogodišnja jelka","on":"Uključeno","off":"Isključeno","unavailable":"Nedostupno","turn_on":"Uključi","turn_off":"Isključi","color":"Boja","brightness":"Osvetljenost","power":"Snaga","energy":"Energija","ceiling_spot":"Ugradni reflektori","ceiling_globe":"Plafonska kugla","slider_bottom":"Ispod sijalice","slider_left":"Levo","slider_right":"Desno"},"sv":{"white_warm":"Varmvit","white_neutral":"Neutralvit","white_cold":"Kallvit","light_bulb":"Glödlampa","color_bulb":"Färgglödlampa","filament_bulb":"Glödtrådslampa","pendant_light":"Pendel","pendant_cluster":"Pendelgrupp","desk_lamp":"Skrivbordslampa","floor_lamp":"Golvlampa","chandelier":"Ljuskrona","garden_spotlight":"Trädgårdsspotlight","pool_spot":"Poolspotlights","christmas_tree":"Julgran","on":"På","off":"Av","unavailable":"Otillgänglig","turn_on":"På","turn_off":"Av","color":"Färg","brightness":"Ljusstyrka","power":"Effekt","energy":"Energi","ceiling_spot":"Infällda spotlights","ceiling_globe":"Takglob","slider_bottom":"Under glödlampan","slider_left":"Vänster","slider_right":"Höger"},"uk":{"ceiling_globe":"Стельовий світильник-куля","white_warm":"Теплий білий","white_neutral":"Нейтральний білий","white_cold":"Холодний білий","light_bulb":"Лампочка","color_bulb":"Кольорова лампочка","filament_bulb":"Філаментна лампочка","pendant_light":"Підвісний світильник","pendant_cluster":"Група підвісних світильників","desk_lamp":"Настільна лампа","floor_lamp":"Торшер","chandelier":"Люстра","garden_spotlight":"Садовий прожектор","pool_spot":"Підсвітка басейну","christmas_tree":"Ялинка","on":"Увімк.","off":"Вимк.","unavailable":"Недоступно","turn_on":"Увімк.","turn_off":"Вимк.","color":"Колір","brightness":"Яскравість","power":"Потужність","energy":"Енергія","ceiling_spot":"Вбудовані світильники","slider_bottom":"Під лампочкою","slider_left":"Ліворуч","slider_right":"Праворуч"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lc:#ffb347;--b:1;--lt-ok:#f5c45e}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .on .badge{background:color-mix(in srgb,var(--lc) 26%,transparent);color:color-mix(in srgb,var(--lc) 75%,var(--primary-text-color))}
 .stage.ph{background:none;border-radius:0}
@@ -42,8 +42,8 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--lc:#ffb347;--b:1;
 .hw .hf,.hw .hh{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;transition:opacity .4s}
 .hw .hf{-webkit-mask:var(--f) center/100% 100% no-repeat;mask:var(--f) center/100% 100% no-repeat;background:#fffdf0;opacity:var(--b,0)}
 .hw .hh{-webkit-mask:var(--h) center/100% 100% no-repeat;mask:var(--h) center/100% 100% no-repeat;background:var(--lc,#ffd98a);opacity:calc(var(--b,0) * .85)}
-.stage.ceil{background:radial-gradient(ellipse at 50% 45%,#4a5058,#2c3137 80%)}
-.stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;margin:4px auto 0;max-width:calc(240px * var(--illus-scale,1));border-radius:14px;background:radial-gradient(ellipse at 50% 55%,#1d232b,#12161b 75%);overflow:hidden;cursor:pointer}
+.stage.ceil{background:var(--ac-illus-bg,radial-gradient(ellipse at 50% 45%,#4a5058,#2c3137 80%))}
+.stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;margin:4px auto 0;max-width:calc(240px * var(--illus-scale,1));border-radius:14px;background:var(--ac-illus-bg,radial-gradient(ellipse at 50% 55%,#1d232b,#12161b 75%));overflow:hidden;cursor:pointer}
 svg{display:block;width:100%;height:auto;overflow:visible}
 .ctl{display:flex;justify-content:center;gap:6px;margin-top:8px}
 .ctl.hide,.ctl button.hide{display:none}
@@ -117,6 +117,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .sway.s2{animation-delay:-2s!important}.sway.s3{animation-delay:-4s!important}
 @keyframes ltbeam{0%,100%{opacity:calc(var(--b) * var(--k,1))}50%{opacity:calc(var(--b) * var(--k,1) * .7)}}
 .on .beam{animation:ltbeam 3.5s ease-in-out infinite}
+.wave{animation:ltwave 5s linear infinite}@keyframes ltwave{to{transform:translateX(-40px)}}
+.caus{opacity:.16;mix-blend-mode:screen}.on .caus{opacity:.34}.caus .c1{animation:ltcaus 7s linear infinite}.caus .c2{animation:ltcaus 9s linear infinite reverse}
+@keyframes ltcaus{to{transform:translateX(56px)}}
+.noanim .wave,.noanim .caus path{animation:none}
+.bub{fill:#fff;opacity:0}.on .bub{animation:ltbub 4s ease-in infinite}
+@keyframes ltbub{0%{opacity:0;transform:translateY(0)}15%{opacity:.75}100%{opacity:0;transform:translateY(-110px)}}
 .mote{fill:#fff;opacity:0}
 .on .mote{animation:ltmote 5s linear infinite}
 .mote:nth-of-type(2){animation-delay:-1.2s!important}.mote:nth-of-type(3){animation-delay:-2.6s!important}.mote:nth-of-type(4){animation-delay:-3.8s!important}
@@ -151,6 +157,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
    <radialGradient id="ltceil" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#4a5058"/><stop offset="1" stop-color="#2c3137"/></radialGradient>
    <radialGradient id="ltbezel" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e9ecef"/><stop offset="1" stop-color="#c9ced4"/></radialGradient>
    <radialGradient id="ltdiff" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#d4d8dd"/></radialGradient>
+   <linearGradient id="ltconeh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--lc)" stop-opacity=".85"/><stop offset=".6" stop-color="var(--lc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></linearGradient>
+   <linearGradient id="ltwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb7e4"/><stop offset=".35" stop-color="#2b86bb"/><stop offset="1" stop-color="#0f4d78"/></linearGradient>
+   <linearGradient id="ltsurf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f1ff"/><stop offset="1" stop-color="#7cc4ec"/></linearGradient>
+   <radialGradient id="ltflange" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3e8ec"/><stop offset="1" stop-color="#b7c0c7"/></radialGradient>
+   <linearGradient id="ltsteel2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".5" stop-color="#9aa2aa"/><stop offset="1" stop-color="#d9dde1"/></linearGradient>
    <linearGradient id="ltup" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--lc)" stop-opacity=".8"/><stop offset="1" stop-color="var(--lc)" stop-opacity="0"/></linearGradient>
   </defs>`;
   const screw = (x, y, w) => `<g><rect x="${x}" y="${y}" width="${w}" height="22" rx="3" fill="url(#ltsteel)"/>
@@ -249,6 +260,29 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       ${[[61, 122], [80, 112], [100, 132], [120, 112], [139, 122]].map(([x, y]) => `<path d="M${x} ${y - 8} V${y}" stroke="#d9c79a" stroke-width=".6"/>${crystal(x, y)}`).join('')}
       ${candles.map(candle).join('')}${sparks}`;
     },
+    // spots de piscine, vus de dans le bassin : paroi carrelée, projecteurs encastrés (collerette blanche, anneau inox, lentille et couronne de LED),
+    // halo de la couleur de la lumière qui éclaire le carrelage, reflets d'eau qui ondulent (caustiques), surface en haut, bulles
+    pool_spot: (c) => {
+      const n = Math.max(1, Math.min(4, Math.round(Number(c && c.spot_count) || 3))), pos = { 1: [[100, 104]], 2: [[64, 104], [136, 104]], 3: [[46, 106], [100, 106], [154, 106]], 4: [[36, 82], [164, 82], [36, 134], [164, 134]] }[n];
+      const leds = (x, y) => Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle class="lit" cx="${(x + Math.cos(a) * 9).toFixed(1)}" cy="${(y + Math.sin(a) * 9).toFixed(1)}" r="1.5" fill="#fff" style="--k:1"/>`; }).join('');
+      const spot = ([x, y]) => `<circle class="lit halo lcf" cx="${x}" cy="${y}" r="58" style="--k:.62" filter="url(#ltblur)"/><circle class="lit lcf" cx="${x}" cy="${y}" r="26" style="--k:.5" filter="url(#ltsoft)"/>
+        <circle cx="${x}" cy="${y}" r="20" fill="url(#ltflange)" stroke="#aeb7bf" stroke-width="1"/>
+        ${[45, 135, 225, 315].map((d) => `<circle cx="${(x + Math.cos(d * Math.PI / 180) * 16.5).toFixed(1)}" cy="${(y + Math.sin(d * Math.PI / 180) * 16.5).toFixed(1)}" r="1.5" fill="#8d969e"/>`).join('')}
+        <circle cx="${x}" cy="${y}" r="14" fill="url(#ltsteel2)" stroke="#6f767e" stroke-width="1"/><circle cx="${x}" cy="${y}" r="11.5" fill="#1d2126"/>
+        <circle class="lit" cx="${x}" cy="${y}" r="11.5" fill="url(#ltspot)" style="--k:1"/>${leds(x, y)}
+        <circle class="lit" cx="${x}" cy="${y}" r="3.2" fill="#fff" style="--k:1"/><path d="M${x - 8} ${y - 6} A10 10 0 0 1 ${x + 2} ${y - 11}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>`;
+      const tiles = Array.from({ length: 11 }, (_, i) => `<path d="M0 ${44 + i * 14} H200"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${i * 14} 44 V180"/>`).join('');
+      return `<rect x="0" y="0" width="200" height="180" fill="url(#ltwall)"/>
+      <g stroke="#0b3d63" stroke-opacity=".35" stroke-width="1" fill="none">${tiles}</g>
+      <rect class="lit" x="0" y="44" width="200" height="136" fill="var(--lc)" style="--k:.22"/>
+      <g class="caus" fill="none" stroke="#fff" stroke-linecap="round">
+        <path class="c1" d="M-20 70 q14 -10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="2.2"/><path class="c2" d="M-20 100 q14 10 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="1.8"/>
+        <path class="c1" d="M-20 132 q14 -9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="2"/><path class="c2" d="M-20 160 q14 9 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke-width="1.6"/></g>
+      ${pos.map(spot).join('')}
+      <g>${[[24, 168, 0], [70, 172, 1.5], [128, 170, 2.6], [176, 169, .8], [102, 173, 3.2]].map(([x, y, d]) => `<circle class="bub" cx="${x}" cy="${y}" r="1.7" style="animation-delay:${-d}s"/>`).join('')}</g>
+      <rect x="0" y="0" width="200" height="44" fill="url(#ltsurf)"/><g class="wavew"><path class="wave" d="M-20 44 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V30 H-20 Z" fill="#dff3ff" fill-opacity=".85"/></g>
+      <rect x="0" y="0" width="200" height="14" fill="#f2efe8"/><rect x="0" y="12" width="200" height="3" fill="#cfc9ba"/>`;
+    },
     // spot de jardin planté dans la pelouse : la lentille s'allume et un faisceau monte vers le ciel
     garden_spotlight: () => `<path class="lit beam" d="M86 60 L40 0 L160 0 L114 60 Z" fill="url(#ltup)" style="--k:.8"/>
       <g><circle class="mote" cx="92" cy="50" r="1.4"/><circle class="mote" cx="108" cy="46" r="1.1"/><circle class="mote" cx="100" cy="54" r="1.6"/><circle class="mote" cx="96" cy="40" r="1"/></g>
@@ -319,6 +353,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     desk_lamp: { color: '#ffd8a0', re: /bureau|desk|lampe|lamp/i, icon: 'mdi:desk-lamp' },
     floor_lamp: { color: '#ffc46b', re: /lampadaire|floor|lampe|lamp|salon/i, icon: 'mdi:floor-lamp' },
     chandelier: { color: '#ffb44d', re: /lustre|chandelier/i, icon: 'mdi:chandelier' },
+    pool_spot: { color: '#4fc3ff', re: /piscine|pool|spot|projecteur|underwater|bassin/i, icon: 'mdi:pool' },
     garden_spotlight: { color: '#fff1c9', re: /jardin|garden|spot|exterieur|outdoor/i, icon: 'mdi:spotlight-beam' },
     christmas_tree: { color: '#ffd54f', re: /sapin|noel|noël|christmas|xmas|guirlande/i, icon: 'mdi:pine-tree' },
     ceiling_spot: { color: '#ffd9a0', re: /spot|encastr|downlight|recessed|plafond|ceiling/i, icon: 'mdi:light-recessed' },
@@ -365,6 +400,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
+    // entity_bulb : ampoule qui règle la luminosité et la couleur quand `entity` (relais, interrupteur) allume et éteint
+    _lt() { return this._c.entity_bulb || this._c.entity; }
     _num(id) { return window.applianceNum(this._st(id)); }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
@@ -400,26 +437,26 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         this._held = false;
         if (!this._c.hold_action || (ev.button != null && ev.button > 0)) return;
         stop();
-        this._holdTimer = setTimeout(() => { this._held = true; this._run(this._c.hold_action); }, 500);
+        this._holdTimer = setTimeout(() => { this._held = true; window.__acOnRelease(ev, () => this._run(this._c.hold_action)); }, 500);
       });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => stage.addEventListener(t, stop));
       stage.addEventListener('contextmenu', (ev) => { if (this._c.hold_action) ev.preventDefault(); });
       root.querySelectorAll('.ctl button').forEach((b) => b.addEventListener('click', () => this._action(b.dataset.a)));
       root.getElementById('ltpal').addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._c.entity) return;
-        const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._c.entity };
+        const b = e.target.closest('button[data-sw]'); if (!b || !this._hass || !this._lt()) return;
+        const [kind, v] = b.dataset.sw.split(':'), data = { entity_id: this._lt() };
         if (kind === 'k') data.color_temp_kelvin = Number(v); else data.rgb_color = v.split(',').map(Number);
         this._hass.callService('light', 'turn_on', data);
         this._palOpen = false; this._render();
       });
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const k = el.dataset.k; this._more(k === 'brightness' ? this._c.entity : this._c[`entity_${k}`]);
+        const k = el.dataset.k; this._more(k === 'brightness' ? this._lt() : this._c[`entity_${k}`]);
       }));
       // curseur de luminosité : la valeur suit le doigt, l'appel part au relâchement (0 = éteindre)
       const bs = root.getElementById('ltbs');
       bs.addEventListener('input', () => { this._sliding = true; root.getElementById('ltsv').textContent = `${bs.value} %`; });
       bs.addEventListener('change', () => {
-        const v = Number(bs.value), h = this._hass, id = this._c.entity;
+        const v = Number(bs.value), h = this._hass, id = this._lt();
         this._sliding = false;
         if (!h || !id) return;
         h.callService('light', v > 0 ? 'turn_on' : 'turn_off', v > 0 ? { entity_id: id, brightness_pct: v } : { entity_id: id });
@@ -458,7 +495,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         // couleur suivante de la liste (presets en configuration, sinon une palette de six teintes)
         const list = presetsOf(c);
         this._preset = ((this._preset ?? -1) + 1) % list.length;
-        h.callService('light', 'turn_on', { entity_id: c.entity, rgb_color: list[this._preset] });
+        h.callService('light', 'turn_on', { entity_id: this._lt(), rgb_color: list[this._preset] });
         return;
       }
       if (d === 'light') {
@@ -473,6 +510,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, K = KINDS[this.kind];
       const s = this._st(c.entity), a = (s && s.attributes) || {};
+      // couleur, luminosité et modes viennent de l'ampoule (entity_bulb) si elle est configurée, sinon de l'entité principale
+      const bs0 = c.entity_bulb && this._st(c.entity_bulb), la = bs0 ? bs0.attributes || {} : a, dl = (this._lt() || '').split('.')[0];
       const raw = s ? String(s.state) : '';
       const pw = this._num(c.entity_power);
       let st;
@@ -485,18 +524,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (c.follow_light_color !== false) {
         // kelvins / mireds à null (lampe éteinte) : Number(null) = 0 donnerait un rouge-orangé pendant le fondu
         const pos = (v) => v != null && v !== '' && isFinite(Number(v)) && Number(v) > 0;
-        const rgb = rgb3(a.rgb_color);
+        const rgb = rgb3(la.rgb_color);
         if (rgb) col = `rgb(${rgb.join(',')})`;
-        else if (pos(a.color_temp_kelvin)) col = kelvin(Number(a.color_temp_kelvin));
-        else if (pos(a.color_temp)) col = kelvin(1e6 / Number(a.color_temp));
+        else if (pos(la.color_temp_kelvin)) col = kelvin(Number(la.color_temp_kelvin));
+        else if (pos(la.color_temp)) col = kelvin(1e6 / Number(la.color_temp));
         // éteinte : on garde la dernière couleur connue de l'ampoule pour le fondu
         if (col) this._lastLc = col; else if (st !== 'on') col = this._lastLc || '';
       }
       col = col || cfgColor(c.color) || K.color;
       // luminosité réelle (tuile) ; plancher de 15 % seulement pour la lueur, pour qu'une lampe très tamisée reste visible
-      const briReal = a.brightness != null && isFinite(Number(a.brightness)) ? Number(a.brightness) / 255 : 1;
+      const briReal = la.brightness != null && isFinite(Number(la.brightness)) ? Number(la.brightness) / 255 : 1;
       const bri = Math.max(0.15, briReal);
-      const cycle = this.kind === 'color_bulb' && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(a.effect || '')));
+      const cycle = (this.kind === 'color_bulb' || this.kind === 'pool_spot') && st === 'on' && (c.color_cycle === true || /loop|rainbow|cycle|colou?r/i.test(String(la.effect || '')));
       card.className = `${st}${cycle ? ' cycle' : ''} ${c.animations === false ? 'noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--lc', col);
       card.style.setProperty('--b', (st === 'on' ? bri : 0).toFixed(3));
@@ -531,21 +570,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         if (icoOnly) b.setAttribute('aria-label', txt); else b.removeAttribute('aria-label');
         b.classList.toggle('sel', k === 'on' ? st === 'on' && !cycle : k === 'off' ? st !== 'on' : cycle);
         if (k === 'color') {
-          const m = modesOf(a), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || a.min_color_temp_kelvin != null;
+          const m = modesOf(la), can = m.some((x) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww', 'color_temp'].includes(x)) || la.min_color_temp_kelvin != null;
           // bouton Couleur : ampoule couleur (défilement des teintes) ou, avec color_palette, toute lumière qui gère la couleur / le blanc réglable
-          b.classList.toggle('hide', d !== 'light' || !(c.color_palette === true ? can : this.kind === 'color_bulb'));
+          b.classList.toggle('hide', dl !== 'light' || !(c.color_palette === true ? can : (this.kind === 'color_bulb' || this.kind === 'pool_spot')));
           if (c.color_palette === true) b.classList.toggle('sel', !!this._palOpen);
         }
       });
 
       // palette de couleurs (option color_palette) : seulement pour une entité light qui gère la couleur ou le blanc réglable
       const pal = r.getElementById('ltpal');
-      const rgbOk = modesOf(a).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(a).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || a.min_color_temp_kelvin != null;
-      const showPal = c.color_palette === true && d === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
+      const rgbOk = modesOf(la).some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), ctOk = modesOf(la).some((m) => ['color_temp', 'rgbw', 'rgbww'].includes(m)) || la.min_color_temp_kelvin != null;
+      const showPal = c.color_palette === true && dl === 'light' && st !== 'unavailable' && (rgbOk || ctOk) && !!this._palOpen;
       pal.classList.toggle('on', showPal);
       if (showPal) {
         const list = presetsOf(c);
-        const lo = Number(a.min_color_temp_kelvin) || 2000, hi = Number(a.max_color_temp_kelvin) || 6500;
+        const lo = Number(la.min_color_temp_kelvin) || 2000, hi = Number(la.max_color_temp_kelvin) || 6500;
         const WHITES = [[Math.max(lo, 2700), 'warm', 'rgb(255,167,87)'], [Math.min(Math.max(lo, 4000), hi), 'neutral', 'rgb(255,228,206)'], [Math.min(hi, 6500), 'cold', 'rgb(206,224,255)']];
         const html = (ctOk ? WHITES.map(([k, n, col]) => `<button type="button" style="--sw:${col}" data-sw="k:${k}" title="${esc(this._l('white_' + n))}" aria-label="${esc(this._l('white_' + n))}"></button>`).join('') : '')
           + (ctOk && rgbOk ? '<span class="sep"></span>' : '')
@@ -554,12 +593,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const energy = this._num(c.entity_energy);
       // curseur : option brightness_slider (par défaut sur les spots encastrés), entité light réglable en intensité
-      const modes = Array.isArray(a.supported_color_modes) ? a.supported_color_modes : [];
-      const dimmable = d === 'light' && st !== 'unavailable' && (modes.some((m) => m !== 'onoff') || a.brightness != null);
+      const modes = Array.isArray(la.supported_color_modes) ? la.supported_color_modes : [];
+      const dimmable = dl === 'light' && st !== 'unavailable' && (modes.some((m) => m !== 'onoff') || la.brightness != null);
       const slider = dimmable && (c.brightness_slider ?? this.kind === 'ceiling_spot') !== false;
-      const pct = st === 'on' && isFinite(Number(a.brightness)) ? Math.max(1, Math.round(Number(a.brightness) / 2.55)) : 0;
+      const pct = st === 'on' && isFinite(Number(la.brightness)) ? Math.max(1, Math.round(Number(la.brightness) / 2.55)) : 0;
       const V = {
-        brightness: [!slider && st === 'on' && isFinite(Number(a.brightness)), Math.round(briReal * 100), '%', 'show_brightness'],
+        brightness: [!slider && st === 'on' && isFinite(Number(la.brightness)), Math.round(briReal * 100), '%', 'show_brightness'],
         power: [c.entity_power, this._fmt(pw, pw < 10 ? 1 : 0), this._unit(c.entity_power, 'W'), 'show_power'],
         energy: [c.entity_energy, this._fmt(energy, 2), this._unit(c.entity_energy, 'kWh'), 'show_energy'],
       };
@@ -570,7 +609,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       r.getElementById('ltsb').classList.toggle('dim', st !== 'on');
       if (slider && !this._sliding) { bs.value = String(pct); r.getElementById('ltsv').textContent = `${pct} %`; }
       bs.setAttribute('aria-label', this._l('brightness'));
-      r.querySelectorAll('.tile').forEach((el) => {
+      r.querySelectorAll('.tile:not(.extra)').forEach((el) => {
         const [show, val, unit, opt] = V[el.dataset.k];
         el.classList.toggle('hide', !show || c[opt] === false);
         el.querySelector('.lbl').textContent = this._l(el.dataset.k);
@@ -613,7 +652,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
-        ent('entity'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
+        { name: 'extra_tiles', selector: { object: {} } },
+        ent('entity'), ent('entity_bulb', 'light'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
         { name: 'tap_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'hold_action', selector: { ui_action: { actions: ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'] } } },
         { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } },
@@ -623,10 +663,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           bool('follow_light_color'),
           bool('color_palette', false),
           bool('brightness_slider', this.kind === 'ceiling_spot'),
-          ...(this.kind === 'color_bulb' ? [bool('color_cycle', false)] : []),
+          ...(['color_bulb', 'pool_spot'].includes(this.kind) ? [bool('color_cycle', false)] : []),
           ...(this.kind === 'christmas_tree' ? [bool('multicolor')] : []),
         ] },
         // spots encastrés : nombre de spots pilotés par la même entité
+        ...(this.kind === 'pool_spot' ? [{ name: 'spot_count', default: 3, selector: { number: { min: 1, max: 4, step: 1, mode: 'slider' } } }] : []),
         ...(this.kind === 'ceiling_spot' ? [{ name: 'spot_count', default: 1, selector: { number: { min: 1, max: 4, step: 1, mode: 'slider' } } }] : []),
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [

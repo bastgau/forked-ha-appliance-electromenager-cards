@@ -4,6 +4,7 @@
 
 <p align="center"><img src="../home-tech.gif" width="720" alt="Mini PC, NAS, TV box and smart scale cards"></p>
 <p align="center"><img src="../mini-pc-lenovo.gif" width="640" alt="Mini PC card: Lenovo ThinkCentre M720s SFF and M920q Tiny models"></p>
+<p align="center"><img src="../995-dell-optiplex.gif" width="636" alt="Mini PC card: Dell OptiPlex 7060 Micro, running and overheating"></p>
 
 **Mini PC** (cut-out photo of the BMAX B9 Max): a home server running Home Assistant, Proxmox, Jellyfin… monitored with **Glances** or **System Monitor**. The power button breathes in blue, a light sweep runs across the case, warm air leaves the side vents (faster with the CPU load), heat rises above the lid when busy (red when overheating), network packets go up and down the cable to the globe (download in blue, upload in green, speed and brightness follow the throughput), and three neon gauges show CPU, RAM and disk.
 
@@ -11,7 +12,7 @@ States: off, idle (CPU below 8 %), running, busy (CPU above `cpu_busy`), overhea
 
 ## Options
 
-- `model`: `bmax_b9` (default, BMAX B9 Max), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
+- `model`: `bmax_b9` (default, BMAX B9 Max), `dell_optiplex_7060_micro` (Dell OptiPlex 7060 Micro, 1-litre PC standing up, three-quarter photo, round power button at the top that glows white when on, drive LED below), `home_assistant_green`, `intel_nuc` (Intel NUC 7, square box seen from three quarters, square power button at the front that glows blue when on), `minisforum_x1` (Minisforum X1, photo with the blue power button at the front), `lenovo_m715q` (Lenovo ThinkCentre M715q Tiny, three-quarter photo, round power button at the top that glows blue when on), `lenovo_m720s` (Lenovo ThinkCentre M720s SFF, slim tower, round power button at the top of the front), `lenovo_m920q` (Lenovo ThinkCentre M920q Tiny, 1-litre PC), `hp_prodesk_600_g3` (HP ProDesk 600 G3 Desktop Mini, front view, power button at the right and drive LED next to it) or `mac_mini` (Mac mini, front view: only the status LED, no button) (Home Assistant Green: translucent case on a finned heat sink, no button, a small LED at the front corner lights up when it runs). Same entities and tiles for both.
 
 Every value tile can be hidden with its `show_…` option, and `language: fr|en|de|it|es|nb|nl|pl|ro|ru|sr|sr-Latn` forces the language.
 

@@ -25,12 +25,14 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `power` | Power sensor (W or kW) |
 | `current`, `voltage` | Smart plug only: current (A) and voltage (V) sensors, shown as two extra tiles after the power. Units come from the entity (A, mA, V…) |
 | `energy` | Energy sensor (Wh, kWh or MWh, shown in kWh) — e.g. today's consumption |
-| `cost` | Cost sensor (any currency) |
+| `cost` | Cost sensor (any currency). Displayed as is, not calculated: a plain number with its unit, or a text with its currency (`A$12.34`, `12,34 €`, `$1,234.56`). To compute the cost from the energy, use `price_per_kwh` |
+| `leak` | Water heater: leak sensor next to the tank (`binary_sensor`, class `moisture`, e.g. Aqara). Its puck is drawn next to the tank; on a leak, puddle, red **Water leak!** alert and red **Leak** tile (`show_leak: false` hides the tile) |
 | `energy_period` | `day`, `week` or `month` (calendar: since midnight, Monday, the 1st), or `24h`, `7d`, `30d` (rolling: last 24 hours, 7 days, 30 days): show the energy used in that period instead of the raw counter, computed by Home Assistant from the long-term statistics of `energy` (like the Energy dashboard), so a cumulative smart-plug counter works without a Utility Meter. Needs a sensor with statistics (`state_class: total_increasing`); otherwise the counter is shown. **Without an `energy` sensor**, with only `power` (a plug that reports watts), the energy of the period is computed from the long-term statistics of `power` (hourly means) and, with `price_per_kwh`, its cost is shown too, e.g. `energy_period: month` for the oven or the fridge (`power` needs `state_class: measurement`). `none` hides the energy tile (the `energy` sensor still feeds the last cycle) |
 | `energy_tile_period`, `cost_tile_period` | `day`, `week`, `month`, `year`, `total`, `24h`, `7d` or `30d`: period named in the header of the energy / cost tile when the value comes from **your own** `energy` / `cost` sensor (e.g. a Utility Meter), so the tile reads "Cost this month" instead of just "Cost". Nothing is computed, it only chooses the header text (translated). A custom text in `labels.energy` / `labels.cost` wins over it. With a `labels.energy` or `energy_tile_period`, the energy tile no longer switches to "Yesterday x kWh" when the sensor has a `last_period` attribute. Not used when `energy_period` computes the value (its header already names the period) |
 | `cavities`, `status_2`, `temperature_2`, `target_temperature_2`, `remaining_2` | Oven with two cavities (Samsung Dual Cook…): `cavities: 2` splits the door into two cavities (cavity 1 on top = the main oven entities, cavity 2 below). `status_2` (state sensor: *running*, *cooking*, *heating*, *preheating*, *on*… light the lamp and the heating element; *ready*, *off* and *enabled* do not), `temperature_2`, `target_temperature_2` and `remaining_2` fill the second half of the display and add tiles. Without `status_2`, the cavity counts as cooking above 50 °C |
 | `last_cycle` | Washer, dryer, dishwasher, oven, water heater: `true` shows, between cycles, the last cycle start → end, duration, energy and cost, read from the history of `power` (last 4 days; water heater: `power` + `power_solar`, and `energy` + `energy_solar` for the energy). `cycle_gap` (min, default 15): drops below `threshold` shorter than this stay in the same cycle |
 | `estimate` | Washer, dryer, dishwasher: `true` estimates the remaining time and progress during a cycle from the median duration of the last 7 cycles (history of `power`, 10 days): "≈ 1 h 30", "Estimated end", then "Almost done". A `remaining` / `progress` sensor wins |
+| `typical_duration` | Washer, dryer, dishwasher, with `estimate: true`: usual cycle duration in minutes. Replaces the history median and works without a power sensor (the start of the cycle comes from the state of `entity`) |
 | `price_per_kwh` | Price of a kWh (number or tariff entity, e.g. `sensor.tarif_kwh_actuel` that changes between peak and off-peak hours): adds a **cost tile** = energy of the counter × price (without a `cost` sensor), and gives the last cycle cost and, with `display: cost`, the period cost |
 | `display` | How consumption is shown when `price_per_kwh` is set: `energy` (kWh only, hides the cycle cost), `cost` (money only: hides the cycle energy and, with `energy_period`, shows the cost of the period instead of its kWh), `both` (with `energy_period`: the period's kWh **and** a second tile with its cost, kWh × `price_per_kwh`). Default: kWh and the cycle cost |
 | `switch` | Switch controlled by the power button (button hidden if unset) |
@@ -39,15 +41,18 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `spin_power` | Washer: power draw threshold (W) above which the cycle phase is inferred as `spin` (default: `200`) |
 | `layout` | Layout mode: `default` (vertical on narrow viewports) or `split` (compact horizontal side-by-side layout, keeps illustration beside telemetry even in narrow columns) |
 | `name` | Custom name |
-| `color` | Accent color (any CSS color) |
+| `color` | Accent color (any CSS color). Also colours the power button when it is on, unless `toggle_color` is set |
+| `toggle_color` | Colour of the power button when the plug is on (any CSS color). Default: the accent colour of the appliance (`color`, otherwise the theme colour of its kind: blue for a fridge, primary colour for a dryer or a laptop…) |
 | `show_toggle` | `false` to hide the power button |
+| `show_state` | `false` hides the state next to the title (dot and text). The fridge / freezer temperature pill stays |
+| `state_labels` | Renames the state shown next to the title. Give the state and your text, see [Custom state labels](#custom-state-labels) |
 | `tap_action` / `hold_action` | All cards: standard Home Assistant action when tapping / holding (0.5 s) the illustration: `more-info`, `toggle`, `navigate`, `url`, `perform-action`, `none`. On the standalone cards (gas boiler, battery…), `toggle` acts on the main `entity`; on the core cards it switches the `switch` plug, with the same safety confirmation as the power button (`confirm_off`). Default: tap opens more-info, hold does nothing. The tiles keep opening the more-info of their own entity |
 | `usage_time`, `show_usage_time` | TV, monitor, PS5, desktop PC, laptop: **Usage today** tile (time switched on since midnight). Read from `usage_time` (a sensor such as `history_stats`, in h, min or `h:mm`) if set; otherwise computed by the card from the Home Assistant history since midnight — `power` above `threshold`, or the `entity` on / playing / idle. `show_usage_time: false` hides it. Shown by default |
 | `show_power` | `false` to hide the power chip (e.g. when `power` is an estimated sensor used only to detect the running state) |
 | `show_energy` / `show_cost` | `false` to hide the energy / cost tiles (checkboxes in the visual editor, on by default) |
 | `show_toggle` | `false` to hide the on/off button of the `switch` (checkbox in the visual editor, on by default) |
 | `hide_zero_power` | power tiles are hidden while they read 0 (under 1 W) and appear when the appliance draws power (water heater: grid and solar surplus tiles too). On by default; `false` always shows them |
-| `hide_when_inactive` | `true` hides the card while the appliance is not working (off, idle, standby, finished) and has no alert: it appears when a cycle starts, like a `conditional` card but using the card's own state. In the card editor and in dashboard edit mode the card stays visible, faded |
+| `hide_when_inactive` | `true` hides the card while the appliance is not working (off, idle, standby, finished) and has no alert (washer, dryer, dishwasher: nor laundry to hang out / dishes to put away, `unload_entity`): it appears when a cycle starts, like a `conditional` card but using the card's own state. In the card editor and in dashboard edit mode the card stays visible, faded |
 | `hide_delay` | with `hide_when_inactive`: minutes the card stays visible after the activity ends, e.g. `30` to still see "Finished" (default `0`) |
 | `animations` | `false` to disable animations. By default the cards follow the "reduce animations" setting of the device (Windows: Accessibility → Visual effects → Animation effects; Android: Remove animations; iOS / macOS: Reduce motion); `true` keeps the core cards animated even when it is on |
 | `illustration_size` | Size of the drawing in % (30–300, default 100), on every card. In a sections dashboard, every card can also be resized with the mouse, from 3 columns wide and in height |
@@ -55,20 +60,52 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `tile_background` | `transparent` (default, light translucent tint), `theme` (secondary background colour of the Home Assistant theme) or `none` (no background at all): background of the tiles, so appliance and heating cards look the same side by side |
 | `view` | `front` (default) or `side`: draws the appliance seen slightly from the side, in perspective, with all its animations (drum, doors that open, drawers, lights, display). Available on washer, dryer, dishwasher, oven (one or two cavities), refrigerator (all `style` values and finishes), drawer freezer and wine cooler. The chest freezer is already drawn at an angle. In the visual editor: "View" |
 | `illustration_background` | `default` (soft frame behind the drawing) or `none`: removes the frame behind the drawing on the standard cards. With `transparent: true` and `tile_background: none`, the card is fully transparent |
+| `tile_transparent` / `illustration_transparent` | `true`: checkboxes in the editor that make the tiles / the frame behind the drawing transparent (same as `tile_background: none` / `illustration_background: none`; `tile_background` and `tile_color` take priority) |
+| `tile_color` | Free background colour of the tiles: CSS name, `#hex`, `rgb()` / `rgba()` / `hsl()`, `var(--x)` or `transparent` (takes priority over `tile_background`) |
+| `text_color` / `label_color` | Colour of the title and values / of the tile labels (names such as Power, Voltage…), same syntax as `tile_color` |
 | theme variables `--ac-tile-bg`, `--ac-illus-bg` | Set them in a Home Assistant theme (`ac-tile-bg: transparent`, `ac-illus-bg: transparent`) to remove the tile backgrounds and the drawing frame on **every** card at once; an option set on a card overrides it |
 | `title_size`, `title_bold` | title font size in px (default `14`, like the newer cards) and bold title (default off). Standard cards only; useful for long names such as « Lave-vaisselle » |
 | `illustration_position` | `center` (default): drawing above the tiles on narrow cards; `left` or `right`: compact layout, the drawing sits beside the first two tiles (stacked) and the other tiles go below on two columns, which saves a row on phones. Standard cards only, ignored with `layout: split` |
 | `title_layout` | `inline` (default): title on the left and status on the right on one row above the drawing, like the newer cards; `stacked`: the former layout (title, then status below). Standard cards only; on narrow cards (under 280 px) the drawing stays above, the title and status stay on one row (the status drops below a long title) |
 | `vertical_align` | `top` (default) or `center`: position of the content when the card sits in a cell taller than itself (sections view with a fixed height). Standard cards only; top matches the newer cards so a row of mixed cards lines up |
+| `tile_sort` | Ordered list of the tiles to put **first**, in that order: the tile names **as displayed** (`Power`, `Energy`…, case ignored), the internal key, or the entity id of an `extra_tiles` entry. Unlisted tiles keep their place after them. Works for every card, including `extra_tiles`. Example: `tile_sort: [Energy, Power, sensor.garage_temperature]` (in the editor, a list field) |
 | `tile_order` | `name` (name above, value below) or `value` (value above, name below): order inside the tiles. Not set = each card keeps its historical order (appliance cards: value first, heating cards: name first) |
 | `tiles_position` | `bottom` (default), `top`, `left` or `right`: where the tiles sit relative to the drawing, on all cards. `left` / `right` put them beside the drawing, stacked in one column (best on wide cards). On the appliance cards it replaces `illustration_position` when both are set. |
+| `progress_position` | `bottom` (default): progress bar below the tiles; `top`: above the tiles. Standard cards with a progress bar (washer, dryer, dishwasher, 3D printer…), ignored with `layout: split` |
+| `extra_tiles` | A list of `{ entity, name, icon }` (or plain entity ids) shown as extra tiles after the card's own tiles, in the same style, on every card that has tiles: `extra_tiles: [{ entity: sensor.cpu_temperature, name: CPU temp., icon: mdi:thermometer }]`. `name` and `icon` are optional (default: the friendly name and the icon of the entity). An unavailable entity is hidden, and a tap opens the entity. Also in the visual editor. |
 | `confirm_action` / `confirm_text` | tick **Ask for confirmation before the action** in the editor (off by default) to get an "Cancel / OK" pop-up before the `tap_action` / `hold_action` of the drawing (not for `more-info` / `none`); `confirm_text` is the optional message. The standard Home Assistant option also works in YAML: `tap_action: { action: toggle, confirmation: true }` or `confirmation: { text: "Are you sure?", exemptions: [{ user: <user id> }] }` (users in `exemptions` are not asked). |
 | `lcd_value` | Radiator, towel dryer and AC split cards: `target` (default, setpoint) or `current` (current temperature) shown on the display drawn on the appliance. The heat pump display shows the current power, the air purifier display the PM2.5 value, the thermodynamic water heater display the water temperature |
 | `lcd_big` | Radiator, towel dryer, AC split and thermodynamic water heater cards: `true` puts a **large readable value** on the drawing (icon + temperature, thermometer for `current`, target for `target`), since the small display is easy to miss. Default `false` |
 | `illustration_only` | Core cards (washer, fridge, AC split…): `true` shows only the animated drawing, hiding the name, status, tiles and buttons. Handy to put the animation above another card that already shows the data, e.g. an `ac-split` over a `thermostat`. Combine with `transparent` and `illustration_size` |
+| `show_tiles` | `false` hides all the tiles (`extra_tiles` included) and keeps the title, the status and the drawing, on all cards that have a tile block (checkbox *Show the tiles* in the editor). |
 | `temperature_unit` | `C` or `F`: temperature unit of the aquarium, battery, pellet boiler, gas boiler, diesel heater, hot tub, pump, pool robot, sauna, underfloor heating and water heat pump cards, and of the refrigerator, wine cooler and freezers (values are converted from each sensor's unit; `max_temperature`, `max_temperature_2`, `freezer_max_temperature` are then entered in this unit). Default: the unit of Home Assistant. Sensors are converted from their own unit, and temperature thresholds are entered in this unit |
 | `confirm_off` | Washer, dryer, dishwasher, pellet stove, 3D printer, freezers, desktop PC, server rack: `false` to turn off the safety confirmation (default `true`, see below) |
 | `confirm_always` | Any card with a `switch` (or power strip `outlets`): `true` to always ask for a second click before cutting the plug while it is on, even on appliances without a cycle (e.g. a computer on a smart plug). Checkbox in the visual editor. `confirm_off: always` does the same |
+
+### Custom state labels
+
+`state_labels` replaces the text of a state next to the title, in any language. Give the state key (in English, as below) and your text; states you leave out keep the built-in translation. For washers, dryers and dishwashers, a cycle phase (`wash`, `rinse`, `spin`, `dry`, `cool`) can be renamed too. In the visual editor, the **Custom state labels** field takes the same `state: text` lines.
+
+```yaml
+type: custom:appliance-laptop-card
+name: Lenovo Dock
+switch: switch.zen15
+power: sensor.zen15_power
+state_labels:
+  off: Device off
+  standby: Device asleep
+  screen_on: Device on
+```
+
+Common keys: `off`, `idle`, `standby`, `running`, `finished`, `heating`, `ready`, `cooling`, `unavailable`. Some kinds have their own states (e.g. `screen_on` for a TV, monitor or PC, `charging` / `charged` for a charger, `powered` for a smart plug). The key of a state is the `st-…` class of the card (browser inspector), or its name in `src/i18n/en.json`.
+
+**Idle or Standby?** The two states do not mean the same thing:
+
+- **Standby**: the `switch` (or a `switch` entity) is **on** but the appliance draws less than `threshold`. The plug gives power, the appliance is not working.
+- **Idle**: the appliance is at rest and the card has no plug that is on to look at: power sensor only, an `input_boolean` / `binary_sensor` that is off, or an entity reporting `idle`, `ready`, `paused`…
+- **Off**: the plug is off, or (TV, monitor, PC, laptop, consoles…) the appliance draws less than `standby_threshold`, even when the plug is on: the state describes the appliance, the power button describes the plug. Raise or lower `standby_threshold` to move the line between Off and Standby.
+
+To show the same text for both, give them the same label (`idle: Ready`, `standby: Ready`).
 
 ### Custom tile labels
 
@@ -85,7 +122,7 @@ labels:
 
 | Card | Tile keys |
 |---|---|
-| Washer, dryer, fridge, oven… (all appliance cards) | `power`, `energy`, `cost`, `remaining`, `temperature`, `target`, `fridge_temp`, `freezer_temp`, `zone_top`, `zone_bottom`, `humidity`, `level`, `pellets`, `keg`, `battery`, `water`, `today`, `speed`, `progress`, `nozzle`, `bed`; water heater: `grid`, `energy_grid`, `solar_surplus`, `energy_solar`; washer, dryer, dishwasher, water heater: `last_cycle`, `cycle_duration`, `cycle_energy`, `cycle_cost`; wet & dry vacuum: `clean_water`, `dirty_water`; solar: `production`, `today`, `savings`, `of_peak` |
+| Washer, dryer, fridge, oven… (all appliance cards) | `power`, `energy`, `yday` ("Yesterday x kWh" of the energy tile), `cost`, `remaining`, `temperature`, `target`, `fridge_temp`, `freezer_temp`, `zone_top`, `zone_bottom`, `humidity`, `level`, `pellets`, `keg`, `battery`, `water`, `today`, `speed`, `progress`, `nozzle`, `bed`; water heater: `grid`, `energy_grid`, `solar_surplus`, `energy_solar`; washer, dryer, dishwasher, water heater: `last_cycle`, `cycle_duration`, `cycle_energy`, `cycle_cost`; wet & dry vacuum: `clean_water`, `dirty_water`; solar: `production`, `today`, `savings`, `of_peak` |
 | Aquarium | `power`, `energy`, `temp`, `cost` |
 | Linky | `power`, `active`, `hp`, `hc`, `injection`, `injection_power`, `tariff`, `cost` |
 | Battery | `power`, `energy`, `temp` |
@@ -131,13 +168,13 @@ icons:
 | `temperature` (water), `runtime` (filtration time today), `speed` (rpm or %), `max_power` | pool pump |
 | `flex_temperature`, `flex_max_temperature` | Fridge: third compartment (flex / convertible zone) temperature sensor, shown as a Flex zone tile and on the lower right door (`four_door`) or top drawer (`french`); optional alert threshold |
 | `progress`, `remaining`, `program` (job name), `temperature` (nozzle), `nozzle_temperatures` (list of 2–4 nozzle sensors, shown as T0, T1…), `bed_temperature`, `filament_color` | 3D printer |
-| `temperature`, `door`, `freezer_max_temperature` (default −12 °C) | chest freezer, drawer freezer |
+| `temperature`, `door`, `freezer_max_temperature` (default −12 °C), `freezer_min_temperature` (optional) | chest freezer, drawer freezer |
 | `power` (production), `energy` (today), `cost` (savings), `max_power` (peak Wp, default 3000), `sun_entity` (default `sun.sun`) | solar panels |
 | `speed` (select/sensor: text, level or %), `humidity`, `high_threshold` (default 35 W), `humidity_max` (default 70 %) | extractor fan (VMC) |
 | `humidity` (sensor, shown as a tile), `humidity_max` (optional alert threshold, no default) | wine cooler |
 | `zone_1`…`zone_4` (level 0–9, W or %), `zone_power` (default 1500 W), `residual_minutes` (default 10) | cooktop |
 | `mode` (pilot wire / select: comfort, comfort -1, comfort -2, eco, frost, off), `window`, `temperature`, `target_temperature`, `humidity`, `max_power` (default 1500 W) | electric radiator (`humidity` also on the heated towel rail; otherwise `current_humidity` of a `climate` entity) |
-| `max_temperature` (default 8), `freezer_max_temperature` (default −12) | fridge alerts |
+| `max_temperature` (default 8), `freezer_max_temperature` (default −12), `min_temperature`, `freezer_min_temperature` (optional, **too cold** alert) | fridge alerts; with `freezer_temperature` the display and a second corner pill also show the freezer |
 | `style`: `top` (default), `bottom`, `bottom_door`, `french`, `four_door`, `american` | fridge layout |
 | `zone2_temperature`, `max_temperature_2` (default = `max_temperature`) | dual-zone wine cooler |
 

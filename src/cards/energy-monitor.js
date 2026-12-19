@@ -20,8 +20,8 @@
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--em-c0:var(--appliance-ok-color,#43a047);--em-c1:#f9a825;--em-c2:var(--appliance-alert-color,#e53935);--em-c:var(--em-c0)}
 ha-card.lv1{--em-c:var(--em-c1)}ha-card.lv2{--em-c:var(--em-c2)}ha-card.na{--em-c:#8a929a}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--em-c) 22%,transparent);color:var(--em-c)}
 .hero{display:flex;justify-content:center;margin-top:4px}
 svg.gauge{display:block;width:100%;max-width:calc(260px * var(--illus-scale,1));height:auto;cursor:pointer;overflow:visible}
@@ -277,12 +277,13 @@ svg.gauge{display:block;width:100%;max-width:calc(260px * var(--illus-scale,1));
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
         ent('entity_power'), ent('entity_energy'), ent('entity_cost'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { name: 'currency', selector: { text: {} } },
         { name: 'thresholds', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_graph'), bool('show_base'), bool('show_cost')] },

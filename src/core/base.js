@@ -4,6 +4,14 @@
 let SEQ = 0;
 
 // energy_period : périodes calendaires, puis glissantes (durée en jours)
+// appui long (hold_action) : au doigt, l'action part au bout de 0,5 s ; à la souris / au stylet, elle attend le relâchement du bouton,
+// sinon le relâchement hors de la fenêtre de confirmation (dialog modal) la referme aussitôt dans Chrome ;
+// setTimeout : la fenêtre s'ouvre après le clic qui suit le relâchement, qui la fermerait lui aussi
+window.__acOnRelease = (down, run) => {
+  if (down && down.pointerType === "touch") { run(); return; }
+  const end = (e) => { window.removeEventListener("pointerup", end, true); window.removeEventListener("pointercancel", end, true); if (e.type === "pointerup") setTimeout(run, 0); };
+  window.addEventListener("pointerup", end, true); window.addEventListener("pointercancel", end, true);
+};
 const ROLLING = { "24h": 1, "7d": 7, "30d": 30 };
 const PERIODS = ["day", "week", "month", ...Object.keys(ROLLING)];
 // energy_tile_period / cost_tile_period : période d'un capteur fourni par l'utilisateur (texte de l'en-tête seulement, rien n'est calculé)
@@ -11,14 +19,14 @@ const TILE_PERIODS = [...PERIODS, "year", "total"];
 // cartes avec la tuile « durée d'utilisation du jour » (capteur usage_time, sinon calcul depuis l'historique)
 // fitness (vélo elliptique, vélo d'appartement, rameur) : allure de l'animation et tuiles de séance
 const FIT_KINDS = ["elliptical", "exercise_bike", "rowing_machine", "treadmill"];
-const USAGE_KINDS = ["tv", "monitor", "ps5", "switch2", "desktop_pc", "laptop", "air_compressor", ...FIT_KINDS];
+const USAGE_KINDS = ["tv", "monitor", "ps5", "switch2", "xbox_one", "desktop_pc", "laptop", "air_compressor", ...FIT_KINDS];
 const USAGE_ON = ["on", "playing", "paused", "idle", "buffering", "home"];
 
 // piscine : équipements commandables [option, icône, clé de libellé]
 const POOL_CTL = [["switch_ph_plus", "mdi:plus-circle-outline", "pool_ph_plus"], ["switch_ph_minus", "mdi:minus-circle-outline", "pool_ph_minus"],
   ["switch_electrolysis", "mdi:flash", "electrolysis"], ["switch_heat_pump", "mdi:heat-pump", "pool_heat_pump"], ["switch_shower", "mdi:shower-head", "shower"]];
 // appareils larges et plats dont la zone d'illustration s'ajuste au dessin : sélecteur des calques d'effets animés
-const AUTOFIT = { ac_split: ".ac-warm,.ac-waves,.ac-air,.ac-drops", av_receiver: ".av-waves,.av-notes,.av-ring", switch2: ".sw-air,.sw-amb" };
+const AUTOFIT = { ac_split: ".ac-warm,.ac-waves,.ac-air,.ac-drops", av_receiver: ".av-waves,.av-notes,.av-ring", switch2: ".sw-air,.sw-amb", xbox_one: ".xb-air,.xb-amb" };
 // température ramenée en °C d'après son unité (°F → °C), pour la comparer aux seuils écrits en °C
 const toDegC = (v, unit) => (v == null || !Number.isFinite(v) ? v : /^\s*°?\s*F\s*$/i.test(String(unit || "")) ? (v - 32) / 1.8 : v);
 // price_per_kwh : entité (sensor.tarif, input_number.prix…) ou nombre, éventuellement en texte (« 0.25 », « 0,25 »)
@@ -82,6 +90,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._kind = this.constructor.kind;
     this._def = DEF[this._kind];
+    if (this._kind === "switch2" && isSwitch1(this._config)) this._def = { ...this._def, threshold: 3 }; // première Switch : consomme moins
     this._lastKey = null;
     this._fitBox = null;
     this._build();
@@ -150,10 +159,10 @@ class ApplianceCardBase extends HTMLElement {
   _ids() {
     const c = this._config;
     return ["entity", "error", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "door", "switch",
-      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "pm25", "filter",
+      "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
-      "status_message", "counter", "button_on", "button_off", "sun_entity"].map((k) => c[k])
+      "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(typeof c.ring_light === "string" && c.ring_light ? [c.ring_light] : [])
       .concat(Array.isArray(c.images) ? c.images.map((i) => i && typeof i.entity === "string" && i.entity).filter(Boolean) : [])
@@ -222,6 +231,8 @@ class ApplianceCardBase extends HTMLElement {
           <div class="bar" id="bar"><div class="bar-fill" id="barfill"></div></div>
         </div>
       </ha-card>`;
+    // progress_position: top (#994) : barre de progression entre le dessin et les tuiles (placée par card.css) ; sans effet en layout: split
+    if (this._config.progress_position === "top" && this._config.layout !== "split") this.shadowRoot.querySelector(".head").after(this.shadowRoot.getElementById("bar"));
     // illustration_only: only the animated drawing, without name, status, tiles or buttons
     // (e.g. above another card that already shows them)
     if (this._config.illustration_only) {
@@ -233,6 +244,11 @@ class ApplianceCardBase extends HTMLElement {
       const path = ev.composedPath();
       if (path.some((n) => n.classList && (n.classList.contains("toggle") || n.classList.contains("mode-btn")))) return;
       const c = this._config;
+      // linge à étendre (#967) : un appui éteint l'interrupteur (input_boolean / switch) ; unload_tap: false garde le comportement habituel
+      if (this._unload && c.unload_tap !== false && this._hass) {
+        const d = String(c.unload_entity).split(".")[0];
+        if (["input_boolean", "switch"].includes(d)) { this._hass.callService(d, "turn_off", { entity_id: c.unload_entity }); return; }
+      }
       // illustration : tap_action / hold_action (le clic qui suit un appui long est ignoré)
       if (path.some((n) => n.classList && n.classList.contains("illus"))) {
         if (this._held) { this._held = false; return; }
@@ -249,13 +265,16 @@ class ApplianceCardBase extends HTMLElement {
       this._held = false;
       if (!this._config.hold_action || (ev.button != null && ev.button > 0)) return;
       stop();
-      this._holdTimer = setTimeout(() => { this._held = true; this._action(this._config.hold_action); }, 500);
+      this._holdTimer = setTimeout(() => { this._held = true; window.__acOnRelease(ev, () => this._action(this._config.hold_action)); }, 500);
     });
     ["pointerup", "pointerleave", "pointercancel"].forEach((t) => il.addEventListener(t, stop));
     il.addEventListener("contextmenu", (ev) => { if (this._config.hold_action) ev.preventDefault(); });
     // iOS ignore preventDefault sur « contextmenu » pour les images : sans ces propriétés (héritées), un appui long sur une photo ouvre le menu Partager / Enregistrer / Copier
     il.style.webkitTouchCallout = "none"; il.style.webkitUserSelect = "none"; il.style.userSelect = "none";
     if (this._config.color) this.style.setProperty("--ac-accent", this._config.color);
+    // toggle_color : couleur du bouton marche / arrêt allumé, indépendante de l'accent
+    if (this._config.toggle_color) this.style.setProperty("--ac-toggle", this._config.toggle_color);
+    else this.style.removeProperty("--ac-toggle");
     if (typeof window.__acHydrateRoot === "function") window.__acHydrateRoot(this.shadowRoot);
   }
 
@@ -350,18 +369,32 @@ class ApplianceCardBase extends HTMLElement {
   _fetchCycle(active) {
     const c = this._config, hass = this._hass, wash = ["washer", "washer_dryer", "dryer", "dishwasher"].includes(this._kind), wh = this._kind === "water_heater" || this._kind === "oven";
     const est = !!c.estimate && wash;
-    if (!(c.last_cycle || est) || !(wash || wh) || !c.power || !hass || typeof hass.callWS !== "function") return;
     const was = this._cycActive, gap = (c.cycle_gap ?? 15) * 60000;
-    this._cycActive = active;
-    // départ vu en direct ; une reprise après un creux plus court que cycle_gap reste dans le même cycle
-    if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
-    if (!active && was === true) this._offAt = Date.now();
+    // suivi du départ du cycle, sans historique ni capteur de puissance (estimate avec typical_duration, ou état seul)
+    if (est && hass) {
+      this._cycActive = active;
+      if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
+      if (!active && was === true) this._offAt = Date.now();
+      // carte chargée en plein cycle : le départ est le dernier changement d'état de l'entité (relu ensuite dans l'historique si possible)
+      if (active && was === undefined && !this._runStart) {
+        const lc = hass.states[c.entity] && Date.parse(hass.states[c.entity].last_changed);
+        this._runStart = lc && Date.now() - lc < 12 * 3600000 ? lc : Date.now();
+        queueMicrotask(() => { if (this._hass) this._render(this._compute()); }); // la mesure vient d'arriver après le calcul de ce rendu
+      }
+    }
+    if (!(c.last_cycle || est) || !(wash || wh) || !c.power || !hass || typeof hass.callWS !== "function") return;
+    if (!est) {
+      this._cycActive = active;
+      // départ vu en direct ; une reprise après un creux plus court que cycle_gap reste dans le même cycle
+      if (active && was === false && !(this._runStart && this._offAt && Date.now() - this._offAt < gap)) this._runStart = Date.now();
+      if (!active && was === true) this._offAt = Date.now();
+    }
     const first = !this._cycAt, ended = was === true && !active;
     if (this._cycBusy || !(first || ended) || (first && active && !est)) return;
     this._cycBusy = true; this._cycAt = Date.now();
     clearTimeout(this._cycTimer);
     const tok = this._fetchTok, cur = () => this._fetchTok === tok; // résultat d'une config plus ancienne : ignoré
-    const delay = was === true ? 20000 : 0;
+    const delay = ended ? 20000 : 0;
     const run = () => {
       this._cycResume = null;
       if (!cur()) return;
@@ -428,7 +461,7 @@ class ApplianceCardBase extends HTMLElement {
     if (!c || !h || !h.states) return { powerIds: [], tempIds: [], all: [] };
     const mainTemp = ["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null;
     const powerIds = [c.power, c.power_solar].filter((id, idx, arr) => id && arr.indexOf(id) === idx);
-    const tempIds = [c.temperature || mainTemp, c.freezer_temperature, c.flex_temperature, c.zone2_temperature, c.temperature_2, c.bed_temperature, ...this._nozzles()]
+    const tempIds = [c.temperature || mainTemp, c.outlet_temperature, c.freezer_temperature, c.flex_temperature, c.zone2_temperature, c.temperature_2, c.bed_temperature, ...this._nozzles()]
       .filter((id, idx, arr) => id && arr.indexOf(id) === idx);
     const all = powerIds.concat(tempIds).filter((id, idx, arr) => arr.indexOf(id) === idx && h.states[id]);
     return { powerIds, tempIds, all };

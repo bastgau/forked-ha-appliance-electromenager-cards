@@ -4,12 +4,15 @@ ApplianceCardBase.prototype._render = function (m) {
   const $ = (i) => this.shadowRoot.getElementById(i);
   const active = ["screen_open", "screen_opening", "screen_closing", "iron_heating", "iron_ready", "steaming", "grilling", "grill_ready", "fryer_heating", "fryer_ready", "running", "heating", "preheating", "cooling", "ignition", "filtering", "dosing", "in_use", "printing", "scanning", "producing", "low", "speed1", "speed2", "cooking", "brewing", "keep_warm", "screen_on", "online", "ac_dry", "ac_fan", "defrost", "pouring", "playing", "muted", "fan_1", "fan_2", "fan_3", "charging", "drying", "boiling", "toasting", "powered", "lit", "wv_cleaning", "wv_selfclean", "wv_drying", "ps_gaming", "mixing", "turbo"].includes(m.status);
   this._fetchCycle(active);
-  const hideWouldApply = this._applyHide(active, m.alerts.length > 0);
+  // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
+  // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
+  const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
+  const hideWouldApply = this._applyHide(active, m.alerts.length > 0 || unload);
   this._fit(active);
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, `accent-${m.accent || this._def.accent}`,
-    active ? "active" : "", m.dual ? "dual" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
-    m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", isOn(m.fdoor) ? "fz-open" : "",
+    active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
+    m.alerts.length ? "alert" : "", isOn(m.door) ? "door-open" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "",
   ].filter(Boolean).join(" ");
 
@@ -133,6 +136,16 @@ ApplianceCardBase.prototype._render = function (m) {
         : `<g fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"><circle r="3.4"/><circle r=".8" fill="#fff"/><path d="M0 -5.4V-3.6M0 3.6V5.4M-5.4 0H-3.6M3.6 0H5.4"/></g>`;
       const slot = num ? 14 : 0, w = txt.length * 8.6 + slot, x0 = cx - w / 2;
       bg.innerHTML = `${num ? `<g transform="translate(${(x0 + 5.5).toFixed(1)} ${cy}) scale(1.25)">${ico}</g>` : ""}<text x="${(x0 + slot + (w - slot) / 2).toFixed(1)}" y="${cy}">${esc(txt)}</text>`;
+    }
+  }
+  // frigo avec capteur congélateur : l'écran affiche frigo / congélateur sur deux lignes
+  if (kind === "fridge") {
+    const fz = sr.querySelector(".fr-ftemp"), fr = sr.querySelector(".fr-temp");
+    if (fz && fr) {
+      const two = !!m.ftemp && m.status !== "unavailable";
+      fz.textContent = two ? (m.ftempVal != null ? `${fmtNum(hass, m.ftempVal, 0)}°` : "--°") : "";
+      fr.classList.toggle("two", two);
+      fr.setAttribute("y", String(Number(fr.dataset.y || (fr.dataset.y = fr.getAttribute("y"))) - (two ? 5.5 : 0)));
     }
   }
   const lcd3 = sr.querySelector(".lcd3");
@@ -264,15 +277,28 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "water_heater") {
     const t = m.tempVal;
     const ang = t == null ? -135 : -135 + Math.max(0, Math.min(1, (toDegC(t, m.tempUnit) - 10) / 70)) * 270; // cadran de 10 à 80 °C
-    sr.querySelector(".needle").setAttribute("transform", `rotate(${ang.toFixed(1)} 60 76)`);
-    sr.querySelector(".gauge-txt").textContent = t == null ? "--°" : `${Math.round(t)}°`;
+    const needle = sr.querySelector(".needle"), gtxt = sr.querySelector(".gauge-txt");
+    if (needle) needle.setAttribute("transform", `rotate(${ang.toFixed(1)} 60 76)`);
+    if (gtxt) gtxt.textContent = t == null ? "--°" : `${Math.round(t)}°`;
+    // photo (model: hajdu) : sans capteur de niveau, la part d'eau chaude suit la température (15 °C = 0 %, 65 °C = 100 %) ;
+    // le bouton du thermostat suit la consigne (ou la température)
+    const ph = sr.querySelector(".hw-photo");
+    let hotPct = m.hotPct;
+    if (ph) {
+      const tc = t == null ? null : toDegC(t, m.tempUnit), set = m.targetVal != null ? toDegC(m.targetVal, m.tempUnit) : tc;
+      if (hotPct == null) hotPct = tc == null ? 50 : Math.max(0, Math.min(100, (tc - 15) * 2));
+      ph.style.setProperty("--hwk", `${set == null ? -120 : (-120 + Math.max(0, Math.min(1, (set - 30) / 45)) * 240).toFixed(1)}deg`);
+    }
     // niveau d'eau chaude : l'eau chaude occupe le haut du ballon, l'eau froide (bleue) le bas
     const hot = sr.querySelector(".hw-hot");
-    if (hot) hot.style.transform = `scaleY(${((m.hotPct ?? 0) / 100).toFixed(3)})`;
+    if (hot) hot.style.transform = `scaleY(${((hotPct ?? 0) / 100).toFixed(3)})`;
+    // sonde de sortie : étiquette à côté du tuyau d'eau chaude (rouge)
+    const out = sr.querySelector(".hw-out");
+    if (out) out.textContent = m.outletVal == null ? "--°" : `${Math.round(m.outletVal)}°`;
   }
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind);
+  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? "switch1" : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -281,6 +307,16 @@ ApplianceCardBase.prototype._render = function (m) {
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
+  // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
+  const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;
+  if (sl) {
+    const k = m.phase && sl[m.phase] != null && sl[m.phase] !== "" ? m.phase : m.status;
+    if (sl[k] != null && sl[k] !== "") statusTxt = String(sl[k]);
+  }
+  this._unload = unload;
+  if (unload) statusTxt = c.unload_label ? String(c.unload_label) : tr(hass, `unload_${kind}`);
+  $("wrap").classList.toggle("unload", unload);
+  const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
@@ -289,7 +325,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const a = m.main.attributes || {}, what = a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
-  if (kind === "ps5" && m.game) statusTxt += ` · ${m.game}`;
+  if ((kind === "ps5" || kind === "xbox_one") && m.game) statusTxt += ` · ${m.game}`;
   const spOn = kind === "smart_speaker" && ["playing", "paused", "muted"].includes(m.status);
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
@@ -307,31 +343,41 @@ ApplianceCardBase.prototype._render = function (m) {
   }
   const alertTxt = m.alerts.map((a) => (a === "kettle_error" && m.kettleErr ? `${tr(hass, a)} : ${m.kettleErr}` : tr(hass, a))).join(" · ");
   let frPill = "";
-  if (kind === "fridge" && m.tempVal != null) {
-    const tv = m.T ? m.T.toC(m.tempVal) : m.tempVal; // seuils de couleur en °C
-    let tCol = "color: #4caf50; border-color: rgba(76, 175, 80, 0.45); background: rgba(76, 175, 80, 0.15); box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);";
-    if (tv >= 10) {
-      tCol = "color: #ff5252; border-color: rgba(244, 67, 54, 0.5); background: rgba(244, 67, 54, 0.18); box-shadow: 0 0 8px rgba(244, 67, 54, 0.3);";
-    } else if (tv >= 8) {
-      tCol = "color: #ff9800; border-color: rgba(255, 152, 0, 0.5); background: rgba(255, 152, 0, 0.18); box-shadow: 0 0 8px rgba(255, 152, 0, 0.25);";
-    } else if (tv >= 6) {
-      tCol = "color: #ffeb3b; border-color: rgba(255, 235, 59, 0.45); background: rgba(255, 235, 59, 0.15); box-shadow: 0 0 8px rgba(255, 235, 59, 0.2);";
-    }
-    frPill = `<span class="fr-pill" style="${tCol}"><ha-icon icon="mdi:thermometer" style="color: inherit;"></ha-icon>${fmtNum(hass, m.tempVal, 1)} ${esc(m.tempUnit)}</span>`;
+  if (["fridge", "chest_freezer", "drawer_freezer"].includes(kind)) {
+    // pastille de température : bleu = sous le min, vert = ok, jaune / orange / rouge = à 2 °C, au niveau et 2 °C au-dessus du max
+    const step = m.T ? m.T.c(2) - m.T.c(0) : 2;
+    const pill = (val, icon, max, min) => {
+      if (val == null) return "";
+      let tCol = "color: #4caf50; border-color: rgba(76, 175, 80, 0.45); background: rgba(76, 175, 80, 0.15); box-shadow: 0 0 8px rgba(76, 175, 80, 0.2);";
+      if (min != null && val < min) {
+        tCol = "color: #64b5f6; border-color: rgba(100, 181, 246, 0.5); background: rgba(100, 181, 246, 0.18); box-shadow: 0 0 8px rgba(100, 181, 246, 0.25);";
+      } else if (val >= max + step) {
+        tCol = "color: #ff5252; border-color: rgba(244, 67, 54, 0.5); background: rgba(244, 67, 54, 0.18); box-shadow: 0 0 8px rgba(244, 67, 54, 0.3);";
+      } else if (val >= max) {
+        tCol = "color: #ff9800; border-color: rgba(255, 152, 0, 0.5); background: rgba(255, 152, 0, 0.18); box-shadow: 0 0 8px rgba(255, 152, 0, 0.25);";
+      } else if (val >= max - step) {
+        tCol = "color: #ffeb3b; border-color: rgba(255, 235, 59, 0.45); background: rgba(255, 235, 59, 0.15); box-shadow: 0 0 8px rgba(255, 235, 59, 0.2);";
+      }
+      return `<span class="fr-pill" style="${tCol}"><ha-icon icon="${icon}" style="color: inherit;"></ha-icon>${fmtNum(hass, val, 1)} ${esc(m.tempUnit)}</span>`;
+    };
+    if (kind === "fridge") frPill = pill(m.tempVal, "mdi:thermometer", m.maxF, m.minF) + pill(m.ftempVal, "mdi:snowflake", m.maxZ, m.minZ);
+    else frPill = pill(m.tempVal, "mdi:snowflake-thermometer", m.maxZ, m.minZ);
   }
+  // show_state: false masque le point et le texte d'état (la pastille de température du frigo reste)
+  const stHtml = c.show_state === false && !unload ? "" : `<span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>`;
   if (c.layout === "split") {
     $("info").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;">
         <div class="name">${esc(name)}</div>
         ${frPill}
       </div>
-      <div class="status"><span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span></div>
+      ${stHtml ? `<div class="status">${stHtml}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
       ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
   } else {
     $("info").innerHTML = `
       <div class="name">${esc(name)}</div>
-      <div class="status"><span class="dot"></span><span>${esc(statusTxt)}${prog && prog !== statusTxt ? ` · ${esc(prog)}` : ""}</span>${frPill}</div>
+      ${stHtml || frPill ? `<div class="status">${stHtml}${frPill}</div>` : ""}
       ${alertTxt ? `<div class="alert-line"><ha-icon icon="mdi:alert-circle-outline"></ha-icon>${esc(alertTxt)}</div>` : ""}
       ${sub ? `<div class="sub${subMute ? " sub-mute" : ""}">${esc(sub)}</div>` : ""}`;
   }
@@ -357,8 +403,8 @@ ApplianceCardBase.prototype._render = function (m) {
     const freezer = ["chest_freezer", "drawer_freezer"].includes(kind);
     // PC fixe / baie serveur : couper la prise d'une machine allumée ou en veille = arrêt brutal
     const computer = ["desktop_pc", "server_rack"].includes(kind) && ["screen_on", "online", "standby"].includes(m.status);
-    // PS5 : couper la prise allumée ou en mode repos (téléchargements, mises à jour) peut abîmer les données
-    const console_ = (kind === "ps5" || kind === "switch2") && ["screen_on", "ps_gaming", "ps_rest", "sw_sleep"].includes(m.status);
+    // PS5, Switch, Xbox : couper la prise allumée ou en mode repos (téléchargements, mises à jour) peut abîmer les données
+    const console_ = ["ps5", "switch2", "xbox_one"].includes(kind) && ["screen_on", "ps_gaming", "ps_rest", "sw_sleep"].includes(m.status);
     // confirm_always: true (ou confirm_off: always) : 2e clic dès que la prise est allumée ;
     // sinon confirm_off : true (défaut, protection selon l'appareil) / false (jamais)
     const always = c.confirm_always === true || c.confirm_off === "always";
@@ -393,6 +439,8 @@ ApplianceCardBase.prototype._render = function (m) {
     $("bar").style.display = "";
     $("barfill").style.width = `${pct}%`;
   } else $("bar").style.display = "none";
+  // la ligne de la barre n'existe dans la grille que si la barre est affichée (sinon un écart vide resterait)
+  this.toggleAttribute("progress-top", c.progress_position === "top" && c.layout !== "split" && $("bar").style.display !== "none");
 
   // boutons de mode (confort / confort -1 / confort -2 / éco / hors-gel / arrêt)
   const modesEl = $("modes");
@@ -663,7 +711,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (value == null) return;
     const ic = resolveIcon(k, icon);
     const spk = entity && c.show_sparklines === true ? this._sparkSvg(entity, /\bwarn\b/.test(cls)) : "";
-    tiles.push(`<div class="tile ${cls}" ${entity ? `data-entity="${esc(entity)}"` : ""}>
+    tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
@@ -804,6 +852,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const td = ["oven", "air_fryer", "cookeo"].includes(kind) ? 0 : 1;
     // show_temperature / show_target : masquer la température de la pièce et la consigne (clim : icône seule)
     if (m.tempVal != null && c.show_temperature !== false) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, td, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity);
+    if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
     if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
     if (m.dual) {
       if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.tempUnit}`, lb("temperature_2"), c.temperature_2);
@@ -814,6 +863,8 @@ ApplianceCardBase.prototype._render = function (m) {
     // eau chaude restante : % (tuile « Eau chaude ») et litres (tuile « Volume ») — deux tuiles, sinon le texte est tronqué
     if (kind === "water_heater" && m.hotPct != null) tile("mdi:water-thermometer", `${fmtNum(hass, m.hotPct, 0, 0, c.hot_water_level || c.hot_water_volume)} %`, lb("hot_water"), c.hot_water_level || c.hot_water_volume);
     if (kind === "water_heater" && m.hotL != null) tile("mdi:water", `${fmtNum(hass, m.hotL, 0, 0, c.hot_water_volume || c.hot_water_level)} L`, lb("volume"), c.hot_water_volume || c.hot_water_level);
+    // détecteur de fuite (#989) : Sec / Fuite !, en rouge pendant une fuite
+    if (kind === "water_heater" && c.leak && c.show_leak !== false && hass.states[c.leak]) tile(m.leak ? "mdi:water-alert" : "mdi:water-check-outline", tr(hass, m.leak ? "leak_wet" : "leak_dry"), lb("leak"), c.leak, m.leak ? "warn" : "");
     if (kind === "ac_split" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
   }
@@ -849,7 +900,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const pr = prEnt ? num(hass.states[prEnt]) : typeof c.price_per_kwh === "string" ? (/^\s*-?\d*[.,]?\d+\s*$/.test(c.price_per_kwh) ? Number(c.price_per_kwh.trim().replace(",", ".")) : NaN) : Number(c.price_per_kwh);
   const hasPr = c.price_per_kwh != null && c.price_per_kwh !== "" && Number.isFinite(pr);
   // tarif variable (HC / HP) : prix moyen pondéré par la consommation de la période [t0, t1] (historique de HA), à défaut le prix actuel
-  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = window.appliancePrice(hass, prEnt, this, src, t0, t1); return Number.isFinite(a) ? a : pr; };
+  const avgPr = (src, t0, t1) => { if (!prEnt || !src) return pr; const a = typeof window.appliancePrice === "function" ? window.appliancePrice(hass, prEnt, this, src, t0, t1) : NaN; return Number.isFinite(a) ? a : pr; };
   const perStart = (p) => { const d = new Date(), R = ROLLING[p]; return R ? new Date(Date.now() - R * 86400000) : p === "week" ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)) : p === "month" ? new Date(d.getFullYear(), d.getMonth(), 1) : p === "year" ? new Date(d.getFullYear(), 0, 1) : new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
   // kWh calculés ou convertis : la précision d'affichage d'un capteur ne vaut que pour un compteur déjà en kWh (pas pour la puissance, ni un compteur en Wh)
   const kwhEnt = m.energy && m.energy.attributes && m.energy.attributes.unit_of_measurement === "kWh" ? c.energy : undefined;
@@ -877,8 +928,8 @@ ApplianceCardBase.prototype._render = function (m) {
     // en-tête choisi par l'utilisateur (labels.energy, ou energy_tile_period pour le capteur qu'il fournit) : prioritaire sur « hier »
     const eHdr = c.labels && c.labels.energy ? lb("energy") : !solar && !dual && TILE_PERIODS.includes(c.energy_tile_period) ? tr(hass, `energy_${c.energy_tile_period}`) : null;
     if (eHdr == null && yp !== undefined && yp !== null && !isNaN(parseFloat(yp))) {
-      const ydayStr = parseFloat(yp).toFixed(1);
-      tile("mdi:history", eVal, `${tr(hass, "yday")} ${ydayStr} kWh`, c.energy, "", "energy");
+      const ydayStr = fmtNum(hass, parseFloat(yp), 1, 1);
+      tile("mdi:history", eVal, `${lb("yday")} ${ydayStr}\u00a0kWh`, c.energy, "yday", "energy");
     } else {
       tile("mdi:lightning-bolt-circle", eVal, eHdr ?? lb(solar ? "today" : dual ? "energy_grid" : "energy"), c.energy, "", "energy");
     }
@@ -892,7 +943,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (m.cost && showOpt("show_cost")) {
     // labels.cost (text libre) > cost_tile_period (période du capteur de coût) > « Coût »
     const cHdr = !solar && !(c.labels && c.labels.cost) && TILE_PERIODS.includes(c.cost_tile_period) ? tr(hass, `cost_${c.cost_tile_period}`) : lb(solar ? "savings" : "cost");
-    tile(solar ? "mdi:piggy-bank-outline" : "mdi:cash", fmtUnit(hass, m.cost, 2, 2) ?? "—", cHdr, c.cost, "", "cost");
+    tile(solar ? "mdi:piggy-bank-outline" : "mdi:cash", fmtCost(hass, m.cost) ?? "—", cHdr, c.cost, "", "cost");
   }
   // durée d'utilisation du jour (écrans, consoles, PC) : capteur usage_time, sinon historique (+ temps écoulé depuis la lecture si toujours allumé)
   if (USAGE_KINDS.includes(kind) && c.show_usage_time !== false) {
@@ -923,5 +974,6 @@ ApplianceCardBase.prototype._render = function (m) {
   if (solar && m.status !== "night" && m.frac != null && m.pw && !BAD.includes(String(m.pw.state).toLowerCase())) tile("mdi:white-balance-sunny", `${Math.round(m.frac * 100)} %`, lb("of_peak"), c.power);
   $("stats").innerHTML = tiles.join("");
   if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };

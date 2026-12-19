@@ -19,7 +19,7 @@
   // Shared native language names: adding a translation never requires editing every card.
   const LANGUAGE_NAMES = {
     en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', it: 'Italiano',
-    cs: 'Čeština', da: 'Dansk', hu: 'Magyar', nb: 'Norsk bokmål', nl: 'Nederlands',
+    cs: 'Čeština', da: 'Dansk', sv: 'Svenska', hu: 'Magyar', nb: 'Norsk bokmål', nl: 'Nederlands',
     pl: 'Polski', ro: 'Română', ru: 'Русский', uk: 'Українська', sr: 'Српски', 'sr-Latn': 'Srpski (latinica)',
     'pt-PT': 'Português (Portugal)', 'pt-BR': 'Português (Brasil)',
   };
@@ -79,7 +79,8 @@
       const avg = el && src ? weightedPrice(el, hass, id, src, t0, t1) : NaN;
       return Number.isFinite(avg) ? avg : cur;
     }
-    return Number(v);
+    // le champ de l'éditeur est un texte : « 0,25 » (virgule) accepté
+    return Number(typeof v === 'string' ? v.trim().replace(',', '.') : v);
   };
   const weightedPrice = (el, hass, priceId, src, t0, t1) => {
     if (!hass || typeof hass.callWS !== 'function' || !hass.states[src] || !hass.states[priceId]) return NaN;
@@ -109,12 +110,26 @@
   window.applianceChanged = (el, hass, cfg, ttl = 30000) => {
     const p = el._applianceSeen, now = Date.now();
     if (el && el.hasAttribute && el.hasAttribute('tiles-pos')) Promise.resolve().then(() => window.applianceTilePos && window.applianceTilePos(el)); // tiles_position : réapplique après un rendu
+    if (el && el.hasAttribute && el.hasAttribute('no-tiles')) Promise.resolve().then(() => window.applianceNoTiles && window.applianceNoTiles(el)); // show_tiles: false : réapplique après un rendu
     if (!p || p.cfg !== cfg) el._applianceIds = [...idsOf(cfg)];
     const set = hass ? settings(hass) : '';
     const due = ttl > 0 && p && now - p.at >= ttl;
     const changed = !p || !hass || p.cfg !== cfg || due || p.set !== set || p.hass.entities !== hass.entities
       || el._applianceIds.some((i) => p.hass.states[i] !== hass.states[i]);
     if (changed && hass) el._applianceSeen = { hass, set, cfg, at: now };
+    // extra_tiles pour toutes les cartes autonomes : ajoutées après le rendu de la carte (microtâche) dans sa grille .tiles,
+    // à chaque changement, ou si un rendu complet de la grille les a effacées
+    // (config de la carte : celle passée ici, ou el._c quand la carte passe une liste d'entités suivies à la place)
+    const xc = cfg && Array.isArray(cfg.extra_tiles) ? cfg : el && el._c && Array.isArray(el._c.extra_tiles) ? el._c : null;
+    if (hass && xc && xc.extra_tiles.length && !el._acOwnExtra) {
+      Promise.resolve().then(() => {
+        const box = el.shadowRoot && el.shadowRoot.querySelector('.tiles');
+        if (box && (changed || !box.querySelector('.tile.extra'))) window.applianceExtraTiles(el, box, xc.extra_tiles, el._hass || hass, xc);
+      });
+    }
+    // tile_sort : réordonne les tuiles après leur rendu et l'ajout des extra_tiles (deux microtâches : l'ajout des extra_tiles passe en premier)
+    const sc = cfg && Array.isArray(cfg.tile_sort) ? cfg : el && el._c && Array.isArray(el._c.tile_sort) ? el._c : null;
+    if (hass && sc && !el._acOwnExtra) Promise.resolve().then(() => Promise.resolve().then(() => window.applianceTileSort(el, sc.tile_sort)));
     return changed;
   };
   // extra_tiles : liste { entity, name, icon } rendue comme tuiles supplémentaires à la suite des autres (même style, un clic
@@ -140,9 +155,20 @@
         v.replaceChildren(n.toLocaleString(loc, { maximumFractionDigits: 2 }), small);
       } else v.textContent = hass.formatEntityState ? hass.formatEntityState(st) : String(st.state);
       el.append(l, v);
-      el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); });
+      el.addEventListener('click', (ev) => { ev.stopPropagation(); if (card._more) card._more(id); else if (card._moreInfo) card._moreInfo(id); else card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); });
       container.appendChild(el);
     });
+  };
+  // tile_sort : liste ordonnée de tuiles (nom affiché, clé interne data-k ou entité) ; les tuiles citées passent en premier dans cet ordre
+  // (propriété CSS order, sans toucher au DOM), les autres gardent leur place à la suite. Concerne aussi les extra_tiles.
+  window.applianceTileSort = (el, list) => {
+    const root = el && el.shadowRoot; if (!root || !Array.isArray(list)) return;
+    const norm = (v) => String(v ?? '').trim().toLowerCase(), want = list.map((v) => norm(typeof v === 'object' && v ? v.entity || v.name || v.tile : v)).filter(Boolean);
+    root.querySelectorAll('.tiles, .stats').forEach((box) => box.querySelectorAll(':scope > .tile').forEach((t) => {
+      const lbl = t.querySelector('.lbl'), keys = [t.dataset.k, t.dataset.entity, t.dataset.eid, lbl && lbl.textContent].map(norm).filter(Boolean);
+      const i = want.findIndex((w) => keys.includes(w));
+      t.style.order = i >= 0 ? String(i - want.length) : '';
+    }));
   };
   window.applianceWatts = (s) => {
     const v = window.applianceNum(s); if (isNaN(v)) return NaN;
@@ -158,7 +184,18 @@
     };
   }
   // illustration_size (en %, 30 à 300) : échelle du dessin, lue par chaque carte via --illus-scale
+  // show_tiles: false (#967) : masque toute la zone de tuiles (.tiles, .stats, extra_tiles compris), garde le titre, l'état et le dessin.
+  // Feuille partagée ajoutée au shadow DOM (elle survit aux innerHTML des cartes) ; reposée après chaque rendu par applianceChanged.
+  let NT_SHEET = null;
+  window.applianceNoTiles = (el) => {
+    const root = el && el.shadowRoot;
+    if (!root || !('adoptedStyleSheets' in root) || typeof CSSStyleSheet !== 'function') return;
+    if (!NT_SHEET) { try { NT_SHEET = new CSSStyleSheet(); NT_SHEET.replaceSync(':host([no-tiles]) .tiles,:host([no-tiles]) .stats,:host([no-tiles]) .vtiles{display:none!important}'); } catch (e) { return; } }
+    if (!root.adoptedStyleSheets.includes(NT_SHEET)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, NT_SHEET];
+  };
   window.applianceSize = (el, cfg) => {
+    el.toggleAttribute('no-tiles', !!cfg && cfg.show_tiles === false);
+    if (cfg && cfg.show_tiles === false) { window.applianceNoTiles(el); Promise.resolve().then(() => window.applianceNoTiles(el)); }
     const n = Number(cfg && cfg.illustration_size);
     if (n > 0) el.style.setProperty('--illus-scale', String(Math.max(0.3, Math.min(3, n / 100))));
     else el.style.removeProperty('--illus-scale');
@@ -169,12 +206,19 @@
     for (const [k, v] of Object.entries(T)) { if (cfg && cfg.transparent) el.style.setProperty(k, v); else el.style.removeProperty(k); }
     // tile_background : « transparent » (défaut, léger voile gris) ou « theme » (fond secondaire du thème HA) → --ac-tile-bg, lue par les tuiles
     // « none » : tuiles sans aucun fond (la variable CSS --ac-tile-bg peut aussi être posée dans le thème pour toutes les cartes)
-    if (cfg && cfg.tile_background === 'theme') el.style.setProperty('--ac-tile-bg', 'var(--secondary-background-color, rgba(127,127,127,.12))');
-    else if (cfg && cfg.tile_background === 'none') el.style.setProperty('--ac-tile-bg', 'transparent');
+    // couleur libre (nom CSS, #hex, rgb()/rgba()/hsl(), var(--x), transparent) ; une valeur inconnue est ignorée
+    const col = (v) => { const x = typeof v === 'string' ? v.trim() : ''; return /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/-]+\)|var\(--[\w-]+\))$/i.test(x) ? x : ''; };
+    // priorité : tile_color (couleur libre), puis tile_background (theme / none), puis la case tile_transparent
+    if (cfg && col(cfg.tile_color)) el.style.setProperty('--ac-tile-bg', col(cfg.tile_color));
+    else if (cfg && cfg.tile_background === 'theme') el.style.setProperty('--ac-tile-bg', 'var(--secondary-background-color, rgba(127,127,127,.12))');
+    else if (cfg && (cfg.tile_background === 'none' || cfg.tile_transparent === true)) el.style.setProperty('--ac-tile-bg', 'transparent');
     else el.style.removeProperty('--ac-tile-bg');
-    // illustration_background : « none » retire le cadre sombre derrière le dessin (--ac-illus-bg, aussi posable dans le thème)
-    if (cfg && cfg.illustration_background === 'none') el.style.setProperty('--ac-illus-bg', 'transparent');
+    // illustration_background : « none » (ou la case illustration_transparent) retire le cadre sombre derrière le dessin (--ac-illus-bg, aussi posable dans le thème)
+    if (cfg && (cfg.illustration_background === 'none' || cfg.illustration_transparent === true)) el.style.setProperty('--ac-illus-bg', 'transparent');
     else el.style.removeProperty('--ac-illus-bg');
+    // text_color : titre et valeurs ; label_color : libellés des tuiles (variables du thème, locales à la carte)
+    if (cfg && col(cfg.text_color)) el.style.setProperty('--primary-text-color', col(cfg.text_color)); else el.style.removeProperty('--primary-text-color');
+    if (cfg && col(cfg.label_color)) el.style.setProperty('--secondary-text-color', col(cfg.label_color)); else el.style.removeProperty('--secondary-text-color');
     // tile_order : « name » (nom au-dessus) ou « value » (valeur au-dessus) → attribut tile-order sur la carte ; absent = ordre historique de la carte
     if (cfg && (cfg.tile_order === 'name' || cfg.tile_order === 'value')) el.setAttribute('tile-order', cfg.tile_order);
     else el.removeAttribute('tile-order');
@@ -242,13 +286,20 @@
     if (ill) ill.classList.add('ac-ill');
   };
   window.applianceTileFields = (hass) => [
+    { name: 'show_tiles', selector: { boolean: {} }, default: true },
     { name: 'tile_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'transparent', label: window.applianceEditorLabel('tile_bg_transparent', hass) }, { value: 'theme', label: window.applianceEditorLabel('tile_bg_theme', hass) }, { value: 'none', label: window.applianceEditorLabel('tile_bg_none', hass) }] } } },
+    { name: 'tile_transparent', selector: { boolean: {} } },
+    { name: 'illustration_transparent', selector: { boolean: {} } },
+    { name: 'tile_color', selector: { text: {} } },
+    { name: 'text_color', selector: { text: {} } },
+    { name: 'label_color', selector: { text: {} } },
     { name: 'illustration_background', selector: { select: { mode: 'dropdown', options: [
       { value: 'default', label: window.applianceEditorLabel('illus_bg_default', hass) }, { value: 'none', label: window.applianceEditorLabel('illus_bg_none', hass) }] } } },
     { name: 'tiles_position', selector: { select: { mode: 'dropdown', options: [
       { value: 'bottom', label: window.applianceEditorLabel('tiles_pos_bottom', hass) }, { value: 'top', label: window.applianceEditorLabel('tiles_pos_top', hass) },
       { value: 'left', label: window.applianceEditorLabel('tiles_pos_left', hass) }, { value: 'right', label: window.applianceEditorLabel('tiles_pos_right', hass) }] } } },
+    { name: 'tile_sort', selector: { object: {} } },
     { name: 'tile_order', selector: { select: { mode: 'dropdown', options: [
       { value: 'name', label: window.applianceEditorLabel('tile_order_name', hass) }, { value: 'value', label: window.applianceEditorLabel('tile_order_value', hass) }] } } },
   ];
@@ -262,6 +313,34 @@
     const go = (e) => { const t = e.target.closest && e.target.closest('[data-e]'); if (t && box.contains(t)) { e.stopPropagation(); window.applianceMore(el, t.dataset.e); } };
     box.addEventListener('click', go);
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+  };
+  // Détecteurs de sécurité (fumée, CO, fuite) hors ligne : contour en tirets, badge plein et bandeau avec la durée (#982).
+  // Alarme en cours : contour rouge continu et lumineux, badge rouge plein, toujours plus visible que « hors ligne ».
+  window.applianceOfflineCss = `
+ha-card:is(.alarm,.co,.leak){--ac-al:var(--appliance-alert-color,#db4437);box-shadow:0 0 0 2px var(--ac-al),0 0 24px color-mix(in srgb,var(--ac-al) 50%,transparent)}
+:is(.alarm,.co,.leak) .badge{background:var(--ac-al);color:#fff}
+:is(.alarm,.co,.leak) .alert{color:var(--ac-al);font-size:13px;line-height:17px;font-weight:600}
+ha-card.offline{--ac-off:var(--appliance-warn-color,#ffa000);outline:2px dashed var(--ac-off);outline-offset:-2px}
+.offline .badge{background:var(--ac-off);color:#1f1300}
+.offline .alert.on{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:10px;
+  background:color-mix(in srgb,var(--ac-off) 22%,transparent);color:var(--primary-text-color);font-size:13px;line-height:17px;font-weight:600;text-align:start}
+.offline .alert ha-icon{--mdc-icon-size:22px;flex:none;color:var(--ac-off)}.offline .alert span{min-width:0;overflow-wrap:anywhere}
+.offline.partial svg{filter:none}
+.ctl button:disabled{opacity:.45;cursor:not-allowed}`;
+  // entité absente ou « unavailable » ; « unknown » n'en fait pas partie (bouton jamais pressé, capteur pas encore lu)
+  window.applianceIsOffline = (hass, id) => { const s = hass && hass.states[id]; return !s || String(s.state).toLowerCase() === 'unavailable'; };
+  // bandeau : « Hors ligne depuis 5 jours », précédé des noms quand une partie seulement des capteurs est coupée ; durée = la plus longue coupure
+  window.applianceOfflineAlert = (box, hass, ids, { t, lang, names, time }) => {
+    const ms = Date.now() - Math.min(...ids.map((i) => Date.parse(hass.states[i] && hass.states[i].last_changed)).filter((v) => !isNaN(v)));
+    const [n, unit] = ms >= 864e5 ? [ms / 864e5, 'day'] : ms >= 36e5 ? [ms / 36e5, 'hour'] : [ms / 6e4, 'minute'];
+    let txt = t('offline');
+    if (time !== false && isFinite(n) && n >= 1) {
+      try { txt = t('offline_for').replace('{t}', new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long' }).format(Math.floor(n))); } catch (e) { /* unité non gérée : texte sans durée */ }
+    }
+    if (names) txt = `${ids.map((i) => (hass.states[i] && hass.states[i].attributes && hass.states[i].attributes.friendly_name) || i).join(', ')} · ${txt}`;
+    const ic = document.createElement('ha-icon'), sp = document.createElement('span');
+    ic.setAttribute('icon', 'mdi:lan-disconnect'); sp.textContent = txt;
+    box.replaceChildren(ic, sp);
   };
   const ACT = ['more-info', 'toggle', 'navigate', 'url', 'perform-action', 'none'];
   window.applianceActionFields = [...['tap_action', 'hold_action'].map((name) => ({ name, selector: { ui_action: { actions: ACT } } })), { name: 'confirm_action', selector: { boolean: {} } }, { name: 'confirm_text', selector: { text: {} } }];
@@ -361,7 +440,7 @@
       const c = cfg();
       if (!c.hold_action || (ev.button != null && ev.button > 0)) return;
       stop();
-      timer = setTimeout(() => { held = true; window.applianceRunAction(el, c.hold_action); }, 500);
+      timer = setTimeout(() => { held = true; window.__acOnRelease(ev, () => window.applianceRunAction(el, c.hold_action)); }, 500);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => target.addEventListener(t, stop));
     target.addEventListener('contextmenu', (ev) => { if (cfg().hold_action) ev.preventDefault(); });

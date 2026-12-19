@@ -6,7 +6,7 @@
 
 [![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
 
-**Versione italiana della documentazione.** Il progetto offre 141 card Lovelace per gli elettrodomestici e l'energia domestica, con illustrazioni animate, stato in tempo reale e visualizzazione di potenza, energia e costo. Le card seguono il tema chiaro/scuro di Home Assistant e parlano italiano, inglese, francese, tedesco, norvegese, olandese, rumeno, russo, serbo, spagnolo, ceco, danese, ungherese e polacco.
+**Versione italiana della documentazione.** Il progetto offre 144 card Lovelace per gli elettrodomestici e l'energia domestica, con illustrazioni animate, stato in tempo reale e visualizzazione di potenza, energia e costo. Le card seguono il tema chiaro/scuro di Home Assistant e parlano italiano, inglese, francese, tedesco, norvegese, svedese, olandese, rumeno, russo, serbo, spagnolo, ceco, danese, ungherese e polacco.
 
 [Demo interattiva](https://skyrotter.github.io/ha-appliance-electromenager-cards/docs/demo.html) · [Test automatici](https://skyrotter.github.io/ha-appliance-electromenager-cards/docs/tests.html) · [README originale in inglese/francese](README.md)
 
@@ -45,6 +45,8 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Microonde | `custom:appliance-microwave-card` |
 | Frigorifero | `custom:appliance-fridge-card` |
 | Stufa a pellet | `custom:appliance-pellet-stove-card` |
+| Stufa a legna | `custom:appliance-wood-stove-card` |
+| Scaldabagno istantaneo | `custom:appliance-tankless-water-heater-card` |
 | Pompa per piscina | `custom:appliance-pool-pump-card` |
 | Stampante 3D | `custom:appliance-printer-3d-card` |
 | Congelatore a pozzetto | `custom:appliance-chest-freezer-card` |
@@ -76,6 +78,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Valvola termostatica | `custom:appliance-trv-card` |
 | Batteria domestica | `custom:appliance-battery-card` |
 | Colonnina di ricarica EV | `custom:appliance-ev-charger-card` |
+| Tesla (auto elettrica) | `custom:appliance-tesla-card` |
 | Robot aspirapolvere | `custom:appliance-robot-vacuum-solo-card` |
 | Robot tagliaerba | `custom:appliance-robot-mower-solo-card` |
 | Caldaia a pellet | `custom:appliance-pellet-boiler-card` |

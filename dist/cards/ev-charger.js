@@ -22,8 +22,10 @@ const PHOTO = {
   megane: { img: window.__acImg("ev-charger",5), pw: 560, ph: 306, box: [126, 50, 206, 113], gauge: [.56, .42], port: [0.19, 0.51] },
   green_up_wall: { img: window.__acImg("ev-charger",6), pw: 200, ph: 241, box: [12, 54, 66, 80], hook: [.5, .985], wall: true },
   schneider: { img: window.__acImg("ev-charger",7), pw: 240, ph: 340, box: [16, 60, 58, 82], ring: [.55, .759, .15], hook: [.55, .78], wall: true },
+  tesla_y: { img: window.__acImg("ev-charger",8), pw: 480, ph: 208, box: [122, 77, 216, 94], gauge: [.42, .50], port: [0.08, 0.57] },
+  keba_p30: { img: window.__acImg("ev-charger",9), pw: 240, ph: 313, box: [12, 52, 64, 84], lamp: [.269, .358, .336, .025], hook: [.45, .62], wall: true },
 };
-const I18N_EV = {"en":{"name":"EV charger","power":"Power","energy":"Session","soc":"Battery","status":"Status","duration":"Duration","cost":"Cost","charging":"Charging","plugged":"Plugged in","done":"Complete","disconnected":"Unplugged","climate_pill":"A/C","climate_heat_pill":"Heat","climate":"Climate","climate_heat":"Heating","climate_cool":"Cooling","climate_off":"Off","doors":"Doors","doors_open":"Open","doors_closed":"Closed","charger_image":"Charger image (URL or /local/ file, front view, transparent background)"},"cs":{"name":"Nabíječka EV","power":"Výkon","energy":"Relace","soc":"Baterie","status":"Stav","duration":"Doba","cost":"Cena","charging":"Nabíjí se","plugged":"Připojeno","done":"Dokončeno","disconnected":"Odpojeno"},"da":{"name":"Elbillader","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varighed","cost":"Pris","charging":"Oplader","plugged":"Tilsluttet","done":"Færdig","disconnected":"Frakoblet"},"de":{"name":"Wallbox","power":"Leistung","energy":"Ladevorgang","soc":"Akku","status":"Status","duration":"Dauer","cost":"Kosten","charging":"Lädt","plugged":"Eingesteckt","done":"Fertig","disconnected":"Nicht verbunden"},"es":{"name":"Cargador de coche eléctrico","power":"Potencia","energy":"Sesión","soc":"Batería","status":"Estado","duration":"Duración","cost":"Coste","charging":"Cargando","plugged":"Conectado","done":"Completa","disconnected":"Desconectado","climate_pill":"A/C","climate_heat_pill":"Calor","climate":"Climatización","climate_heat":"Calentando","climate_cool":"Enfriando","climate_off":"Apagada","doors":"Puertas","doors_open":"Abiertas","doors_closed":"Cerradas","charger_image":"Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"},"fr":{"name":"Borne de recharge","power":"Puissance","energy":"Session","soc":"Batterie","status":"Statut","duration":"Durée","cost":"Coût","charging":"En charge","plugged":"Branchée","done":"Terminée","disconnected":"Débranchée","climate_pill":"Clim","climate_heat_pill":"Chauff.","climate":"Clim","climate_heat":"Chauffage","climate_cool":"Clim","climate_off":"Arrêt","doors":"Portes","doors_open":"Ouvertes","doors_closed":"Fermées","charger_image":"Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"},"hu":{"name":"EV töltő","power":"Teljesítmény","energy":"Munkamenet","soc":"Akkumulátor","status":"Állapot","duration":"Időtartam","cost":"Költség","charging":"Töltés","plugged":"Csatlakoztatva","done":"Kész","disconnected":"Leválasztva"},"it":{"name":"Colonnina di ricarica","power":"Potenza","energy":"Sessione","soc":"Batteria","status":"Stato","duration":"Durata","cost":"Costo","charging":"In carica","plugged":"Collegata","done":"Completata","disconnected":"Scollegata"},"nb":{"name":"Elbillader","power":"Effekt","energy":"Økt","soc":"Batteri","status":"Status","duration":"Varighet","cost":"Kostnad","charging":"Lader","plugged":"Tilkoblet","done":"Ferdig","disconnected":"Frakoblet"},"nl":{"name":"Laadpaal","power":"Vermogen","energy":"Sessie","soc":"Batterij","status":"Status","duration":"Duur","cost":"Kost","charging":"Laden","plugged":"Aangesloten","done":"Volgeladen","disconnected":"Niet aangesloten"},"pl":{"name":"Ładowarka EV","power":"Moc","energy":"Sesja","soc":"Bateria","status":"Status","duration":"Czas trwania","cost":"Koszt","charging":"Ładowanie","plugged":"Podłączono","done":"Zakończono","disconnected":"Odłączono","charger_image":"Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"},"pt-BR":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","charging":"Carregando","plugged":"Conectado à tomada","done":"Concluído","disconnected":"Desconectado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Resfriamento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"},"pt-PT":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","charging":"A carregar","plugged":"Ligado à tomada","done":"Concluído","disconnected":"Desligado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Arrefecimento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou ficheiro /local/, vista de frente, fundo transparente)"},"ro":{"name":"Stație de încărcare","power":"Putere","energy":"Sesiune","soc":"Baterie","status":"Stare","duration":"Durată","cost":"Cost","charging":"Se încarcă","plugged":"Conectat","done":"Finalizat","disconnected":"Deconectat"},"ru":{"name":"Зарядка электромобиля","power":"Мощность","energy":"Сессия","soc":"Батарея","status":"Статус","duration":"Длительность","cost":"Стоимость","charging":"Зарядка","plugged":"Подключено","done":"Завершено","disconnected":"Отключено","climate_pill":"Климат","climate_heat_pill":"Обогрев","climate":"Климат","climate_heat":"Обогрев","climate_cool":"Охлаждение","climate_off":"Выкл","doors":"Двери","doors_open":"Открыты","doors_closed":"Закрыты","charger_image":"Изображение зарядной станции (URL или /local/, вид спереди, прозрачный фон)"},"sr":{"name":"Пуњач за ЕВ","power":"Снага","energy":"Сесија","soc":"Батерија","status":"Статус","duration":"Трајање","cost":"Трошак","charging":"Пуњење","plugged":"Прикључен","done":"Завршено","disconnected":"Искључен"},"sr-Latn":{"name":"Punjač za EV","power":"Snaga","energy":"Sesija","soc":"Baterija","status":"Status","duration":"Trajanje","cost":"Trošak","charging":"Punjenje","plugged":"Priključen","done":"Završeno","disconnected":"Isključen"},"uk":{"name":"Зарядна станція для EV","power":"Потужність","energy":"Сесія","soc":"Акумулятор","status":"Стан","duration":"Тривалість","cost":"Вартість","charging":"Заряджається","plugged":"Підключено","done":"Завершено","disconnected":"Відключено","climate_pill":"Кондиціонер","climate_heat_pill":"Обігрів","climate":"Клімат","climate_heat":"Обігрів","climate_cool":"Охолодження","climate_off":"Вимк.","doors":"Двері","doors_open":"Відчинені","doors_closed":"Зачинені","charger_image":"Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)"}};
+const I18N_EV = {"en":{"name":"EV charger","power":"Power","energy":"Session","soc":"Battery","status":"Status","duration":"Duration","cost":"Cost","charging":"Charging","plugged":"Plugged in","done":"Complete","disconnected":"Unplugged","climate_pill":"A/C","climate_heat_pill":"Heat","climate":"Climate","climate_heat":"Heating","climate_cool":"Cooling","climate_off":"Off","doors":"Doors","doors_open":"Open","doors_closed":"Closed","charger_image":"Charger image (URL or /local/ file, front view, transparent background)"},"cs":{"name":"Nabíječka EV","power":"Výkon","energy":"Relace","soc":"Baterie","status":"Stav","duration":"Doba","cost":"Cena","charging":"Nabíjí se","plugged":"Připojeno","done":"Dokončeno","disconnected":"Odpojeno"},"da":{"name":"Elbillader","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varighed","cost":"Pris","charging":"Oplader","plugged":"Tilsluttet","done":"Færdig","disconnected":"Frakoblet"},"de":{"name":"Wallbox","power":"Leistung","energy":"Ladevorgang","soc":"Akku","status":"Status","duration":"Dauer","cost":"Kosten","charging":"Lädt","plugged":"Eingesteckt","done":"Fertig","disconnected":"Nicht verbunden"},"es":{"name":"Cargador de coche eléctrico","power":"Potencia","energy":"Sesión","soc":"Batería","status":"Estado","duration":"Duración","cost":"Coste","charging":"Cargando","plugged":"Conectado","done":"Completa","disconnected":"Desconectado","climate_pill":"A/C","climate_heat_pill":"Calor","climate":"Climatización","climate_heat":"Calentando","climate_cool":"Enfriando","climate_off":"Apagada","doors":"Puertas","doors_open":"Abiertas","doors_closed":"Cerradas","charger_image":"Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"},"fr":{"name":"Borne de recharge","power":"Puissance","energy":"Session","soc":"Batterie","status":"Statut","duration":"Durée","cost":"Coût","charging":"En charge","plugged":"Branchée","done":"Terminée","disconnected":"Débranchée","climate_pill":"Clim","climate_heat_pill":"Chauff.","climate":"Clim","climate_heat":"Chauffage","climate_cool":"Clim","climate_off":"Arrêt","doors":"Portes","doors_open":"Ouvertes","doors_closed":"Fermées","charger_image":"Image de la borne (URL ou fichier /local/, vue de face, fond transparent)"},"hu":{"name":"EV töltő","power":"Teljesítmény","energy":"Munkamenet","soc":"Akkumulátor","status":"Állapot","duration":"Időtartam","cost":"Költség","charging":"Töltés","plugged":"Csatlakoztatva","done":"Kész","disconnected":"Leválasztva"},"it":{"name":"Colonnina di ricarica","power":"Potenza","energy":"Sessione","soc":"Batteria","status":"Stato","duration":"Durata","cost":"Costo","charging":"In carica","plugged":"Collegata","done":"Completata","disconnected":"Scollegata"},"nb":{"name":"Elbillader","power":"Effekt","energy":"Økt","soc":"Batteri","status":"Status","duration":"Varighet","cost":"Kostnad","charging":"Lader","plugged":"Tilkoblet","done":"Ferdig","disconnected":"Frakoblet"},"nl":{"name":"Laadpaal","power":"Vermogen","energy":"Sessie","soc":"Batterij","status":"Status","duration":"Duur","cost":"Kost","charging":"Laden","plugged":"Aangesloten","done":"Volgeladen","disconnected":"Niet aangesloten"},"pl":{"name":"Ładowarka EV","power":"Moc","energy":"Sesja","soc":"Bateria","status":"Status","duration":"Czas trwania","cost":"Koszt","charging":"Ładowanie","plugged":"Podłączono","done":"Zakończono","disconnected":"Odłączono","charger_image":"Obraz ładowarki (URL lub plik /local/, widok z przodu, przezroczyste tło)"},"pt-BR":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","charging":"Carregando","plugged":"Conectado à tomada","done":"Concluído","disconnected":"Desconectado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Resfriamento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou arquivo /local/, vista de frente, fundo transparente)"},"pt-PT":{"name":"Carregador de veículo elétrico","power":"Potência","energy":"Sessão","soc":"Bateria","status":"Estado","duration":"Duração","cost":"Custo","charging":"A carregar","plugged":"Ligado à tomada","done":"Concluído","disconnected":"Desligado da tomada","climate_pill":"A/C","climate_heat_pill":"Aquec.","climate":"Clima","climate_heat":"Aquecimento","climate_cool":"Arrefecimento","climate_off":"Desligado","doors":"Portas","doors_open":"Abertas","doors_closed":"Fechadas","charger_image":"Imagem do carregador (URL ou ficheiro /local/, vista de frente, fundo transparente)"},"ro":{"name":"Stație de încărcare","power":"Putere","energy":"Sesiune","soc":"Baterie","status":"Stare","duration":"Durată","cost":"Cost","charging":"Se încarcă","plugged":"Conectat","done":"Finalizat","disconnected":"Deconectat"},"ru":{"name":"Зарядка электромобиля","power":"Мощность","energy":"Сессия","soc":"Батарея","status":"Статус","duration":"Длительность","cost":"Стоимость","charging":"Зарядка","plugged":"Подключено","done":"Завершено","disconnected":"Отключено","climate_pill":"Климат","climate_heat_pill":"Обогрев","climate":"Климат","climate_heat":"Обогрев","climate_cool":"Охлаждение","climate_off":"Выкл","doors":"Двери","doors_open":"Открыты","doors_closed":"Закрыты","charger_image":"Изображение зарядной станции (URL или /local/, вид спереди, прозрачный фон)"},"sr":{"name":"Пуњач за електрична возила","power":"Снага","energy":"Сесија","soc":"Батерија","status":"Status","duration":"Трајање","cost":"Трошак","charging":"Пуњење","plugged":"Прикључено","done":"Завршено","disconnected":"Искључено","climate_pill":"Клима","climate_heat_pill":"Грејање","climate":"Климатизација","climate_heat":"Грејање","climate_cool":"Хлађење","climate_off":"Искључено","doors":"Врата","doors_open":"Отворена","doors_closed":"Затворена","charger_image":"Слика пуњача (URL или /local/ фајл, поглед спреда, провидна позадина)"},"sr-Latn":{"name":"Punjač za električna vozila","power":"Snaga","energy":"Sesija","soc":"Baterija","status":"Status","duration":"Trajanje","cost":"Trošak","charging":"Punjenje","plugged":"Priključeno","done":"Završeno","disconnected":"Isključeno","climate_pill":"Klima","climate_heat_pill":"Grejanje","climate":"Klimatizacija","climate_heat":"Grejanje","climate_cool":"Hlađenje","climate_off":"Isključeno","doors":"Vrata","doors_open":"Otvorena","doors_closed":"Zatvorena","charger_image":"Slika punjača (URL ili /local/ fajl, pogled spreda, providna pozadina)"},"sv":{"name":"Elbilsladdare","power":"Effekt","energy":"Session","soc":"Batteri","status":"Status","duration":"Varaktighet","cost":"Kostnad","charging":"Laddar","plugged":"Inkopplad","done":"Klar","disconnected":"Urkopplad","climate_pill":"A/C","climate_heat_pill":"Värme","climate":"Klimat","climate_heat":"Värmer","climate_cool":"Kyler","climate_off":"Av","doors":"Dörrar","doors_open":"Öppen","doors_closed":"Stängd","charger_image":"Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"},"uk":{"name":"Зарядна станція для EV","power":"Потужність","energy":"Сесія","soc":"Акумулятор","status":"Стан","duration":"Тривалість","cost":"Вартість","charging":"Заряджається","plugged":"Підключено","done":"Завершено","disconnected":"Відключено","climate_pill":"Кондиціонер","climate_heat_pill":"Обігрів","climate":"Клімат","climate_heat":"Обігрів","climate_cool":"Охолодження","climate_off":"Вимк.","doors":"Двері","doors_open":"Відчинені","doors_closed":"Зачинені","charger_image":"Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)"}};
 // Langue de Home Assistant (no / nn → nb), utilisée quand `language` n'est pas configuré
 const lang = (h, cfg) => window.applianceLang(I18N_EV, cfg, h);
 
@@ -31,7 +33,7 @@ class ApplianceEvChargerCard extends HTMLElement {
   static getStubConfig(hass) {
     // borne : puissance dont le nom évoque une borne / wallbox
     const S = (hass && hass.states) || {}, ids = Object.keys(S).filter((i) => i.startsWith('sensor.') && /charger|wallbox|borne|evse|zappi|easee|_ev_/i.test(i)), dc = (i) => (S[i].attributes || {}).device_class;
-    return { entity_power: ids.find((i) => dc(i) === 'power') || '', entity_session_energy: '', entity_car_soc: '', entity_status: '', max_power: 7400, price_per_kwh: 0.2 };
+    return { entity_power: ids.find((i) => dc(i) === 'power') || '', entity_session_energy: '', entity_session_miles: '', entity_car_soc: '', entity_status: '', max_power: 7400, price_per_kwh: 0.2 };
   }
 
   static getConfigForm() {
@@ -43,22 +45,27 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
-        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
+        { name: 'entity_session_miles', selector: { entity: { domain: 'sensor', device_class: 'distance' } } },
         { name: 'entity_car_soc', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_status', selector: { entity: { domain: ['sensor', 'binary_sensor', 'select'] } } },
         { name: 'entity_cost', selector: { entity: { domain: 'sensor' } } },
-        { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }] } } },
+        { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }] } } },
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
         { type: 'grid', name: '', schema: [
           { name: 'max_power', selector: { number: { min: 1000, max: 22000, step: 100, mode: 'box', unit_of_measurement: 'W' } } },
-          { name: 'price_per_kwh', selector: { number: { min: 0, max: 2, step: 0.0001, mode: 'box' } } },
+          { name: 'price_per_kwh', selector: { text: {} } },
           { name: 'currency', selector: { text: {} } },
           { name: 'car_color', selector: { text: {} } },
           { name: 'car_image', selector: { text: {} } },
         { name: 'charger_image', selector: { text: {} } },
+          { name: 'charger_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+          { name: 'car_image_scale', selector: { number: { min: 50, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
+          { name: 'car_image_entity', selector: { entity: { domain: ['input_select', 'select', 'sensor', 'input_text'] } } },
+          { name: 'car_images', selector: { object: {} } },
+          { name: 'car_socs', selector: { object: {} } },
           { name: 'car_image_align', selector: { select: { mode: 'dropdown', options: [{ value: 'right', label: 'Droite (défaut) / Right (default)' }, { value: 'center', label: 'Centre / Center' }, { value: 'left', label: 'Gauche, près de la borne / Left, next to the charger' }] } } },
         ] },
         { type: 'grid', name: '', schema: [
@@ -70,6 +77,7 @@ class ApplianceEvChargerCard extends HTMLElement {
           { name: 'show_cost', selector: { boolean: {} }, default: true },
           { name: 'show_climate', selector: { boolean: {} }, default: true },
           { name: 'show_doors', selector: { boolean: {} }, default: true },
+          { name: 'show_miles', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
         window.applianceLanguageField(I18N_EV),
@@ -81,7 +89,8 @@ class ApplianceEvChargerCard extends HTMLElement {
   setConfig(config) {
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
-      max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, car_model: 'generic', ...config };
+      max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
+           car_model: 'generic', show_miles: true, ...config };
     this._built = false; this._build();
   }
   set hass(h) {
@@ -143,12 +152,14 @@ class ApplianceEvChargerCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
-    const cable = 'M44 112 C 44 168, 112 170, 134 118';
+    // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
+    const cm = this._config.charger_model, chImg = this._config.charger_image || (['green_up', 'green_up_wall', 'schneider', 'keba_p30'].includes(cm) ? PHOTO[cm].img : '');
+    const f1 = (n) => n.toFixed(1), cable = 'M44 112 C 44 168, 112 170, 134 118';
     this.shadowRoot.innerHTML = `
     <style>${this._css()}</style>
     <ha-card>
       <div class="title">${esc(this._config.name || this._t('name'))}</div>
-      <svg viewBox="0 0 340 172" id="svg">
+      <svg viewBox="0 ${f1(-Math.max(0, 106 * (this._chK() - 1)))} 340 ${f1(172 + Math.max(0, 106 * (this._chK() - 1)))}" id="svg">
         <defs>
           <linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#16191d"/></linearGradient>
           <linearGradient id="carb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${car}"/><stop offset="1" stop-color="${car}" stop-opacity=".75"/></linearGradient>
@@ -156,8 +167,8 @@ class ApplianceEvChargerCard extends HTMLElement {
         </defs>
 
         <!-- Wallbox : image perso (charger_image) ou dessin -->
-        ${this._config.charger_image
-          ? `<image class="cimg" href="${esc(this._config.charger_image)}" x="12" y="6" width="64" height="106" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
+        ${chImg
+          ? `<image class="cimg" href="${esc(chImg)}" x="${f1(44 - 32 * this._chK())}" y="${f1(112 - 106 * this._chK())}" width="${f1(64 * this._chK())}" height="${f1(106 * this._chK())}" preserveAspectRatio="xMidYMax meet"/><text id="scr" style="display:none"></text>`
           : `        <rect x="12" y="6" width="64" height="106" rx="14" fill="url(#wb)"/>
         <rect x="18" y="12" width="52" height="94" rx="10" fill="#2c3036" stroke="rgba(255,255,255,.08)"/>
         <rect class="ledbar" x="41" y="22" width="6" height="44" rx="3"/>
@@ -170,9 +181,14 @@ class ApplianceEvChargerCard extends HTMLElement {
 
         <!-- Voiture de profil (avant à droite) -->
         <ellipse cx="228" cy="160" rx="108" ry="5" fill="rgba(0,0,0,.18)"/>
-        ${this._config.car_image
+        ${(this._config.car_image || this._config.car_images)
           // image perso du véhicule (PNG / WebP détouré, vu de profil, avant à droite) à la place du dessin
-          ? `<image href="${esc(this._config.car_image)}" x="122" y="52" width="216" height="94" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[this._config.car_image_align] || 'xMaxYMax'} meet"/>`
+          ? (() => {
+            // zoom (car_image_scale, %) : la boîte grandit à partir du bas, ancrée selon l'alignement
+            const al = this._config.car_image_align, k = Math.min(3, Math.max(0.5, (Number(this._config.car_image_scale) || 100) / 100)), w = 216 * k, h = 94 * k;
+            const x = al === 'left' ? 122 : al === 'center' ? 230 - w / 2 : 338 - w;
+            return `<image id="carimgc" href="${esc(this._carUrl())}" x="${x}" y="${146 - h}" width="${w}" height="${h}" preserveAspectRatio="${{ left: 'xMinYMax', center: 'xMidYMax' }[al] || 'xMaxYMax'} meet"/>`;
+          })()
           : `
         <path d="M122 142 L122 120 Q124 108 142 104 L180 99 Q200 78 236 75 L272 75 Q300 77 318 98 L328 102 Q338 106 338 122 L338 142 Z" fill="url(#carb)"/>
         <path d="M188 99 Q206 82 236 80 L250 80 L250 99 Z" fill="url(#glass)"/>
@@ -213,10 +229,12 @@ class ApplianceEvChargerCard extends HTMLElement {
     const c = this._config, car = PHOTO[c.car_model];
     // charger_image : image perso de la borne (PNG / WebP détouré, vue de face) à la place des photos intégrées ; voyant d'état en haut de l'image
     const ch = c.charger_image ? { img: esc(c.charger_image), box: [12, 40, 64, 106], custom: true, hook: [.5, .96] }
-      : c.charger_model === 'wallbox' ? null : c.charger_model === 'schneider' ? PHOTO.schneider : c.charger_model === 'green_up_wall' ? PHOTO.green_up_wall : PHOTO.green_up;
+      : c.charger_model === 'wallbox' ? null : c.charger_model === 'schneider' ? PHOTO.schneider : c.charger_model === 'keba_p30' ? PHOTO.keba_p30 : c.charger_model === 'green_up_wall' ? PHOTO.green_up_wall : PHOTO.green_up;
     const [cx, cy, cw, chh] = car.box, port = [cx + car.port[0] * cw, cy + car.port[1] * chh];
     // départ du câble : prise de la borne (pied : au pied du voyant ; wallbox dessinée : sous le boîtier)
-    const [px, py, pw, ph] = ch ? ch.box : [12, 40, 64, 106];
+    const [bx, by, bw, bh] = ch ? ch.box : [12, 40, 64, 106], kk = ch ? this._chK() : 1;
+    // zoom de la borne (charger_image_scale) : la boîte grandit autour de son centre, ancrée en bas
+    const [px, py, pw, ph] = [bx + bw / 2 - (bw * kk) / 2, by + bh - bh * kk, bw * kk, bh * kk];
     const hook = ch ? [px + ch.hook[0] * pw, py + ch.hook[1] * ph] : [px + 32, py + 106 - 2];
     const f = (n) => n.toFixed(1);
     const cable = car.rear
@@ -224,7 +242,7 @@ class ApplianceEvChargerCard extends HTMLElement {
       : `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 92)}, ${f(port[0] - 46)} ${f(port[1] + 74)}, ${f(port[0])} ${f(port[1])}`;
     const hang = `M${f(hook[0])} ${f(hook[1])} C ${f(hook[0])} ${f(hook[1] + 36)}, ${f(hook[0] + 20)} ${f(hook[1] + 36)}, ${f(hook[0] + 16)} ${f(hook[1] + 8)}`;
     // borne Schneider : anneau autour de la prise (vert = disponible, bleu qui respire = en charge) ; Green'up : rectangle du voyant
-    const lamp = !ch || ch.custom || (ch.wall && !ch.ring) ? '' : ch.wall
+    const lamp = !ch || ch.custom || (ch.wall && !ch.ring && !ch.lamp) ? '' : ch.wall && ch.ring
       ? (() => { const rx = px + ch.ring[0] * pw, ry = py + ch.ring[1] * ph, rr = ch.ring[2] * pw; return `<path class="ring" d="M${f(rx - rr)} ${f(ry)}A${f(rr)} ${f(rr)} 0 0 0 ${f(rx + rr)} ${f(ry)}"/>`; })()
       : `<rect class="lamp" x="${f(px + ch.lamp[0] * pw)}" y="${f(py + ch.lamp[1] * ph)}" width="${f(ch.lamp[2] * pw)}" height="${f(ch.lamp[3] * ph)}" rx="3"/>`;
     const post = ch
@@ -237,7 +255,7 @@ class ApplianceEvChargerCard extends HTMLElement {
     <style>${this._css()}</style>
     <ha-card>
       <div class="title">${esc(c.name || this._t('name'))}</div>
-      <svg viewBox="0 0 340 190" id="svg" class="photo">
+      <svg viewBox="0 ${f(-Math.max(0, 30 - py))} 340 ${f(190 + Math.max(0, 30 - py))}" id="svg" class="photo">
         <defs><linearGradient id="wb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#40454d"/><stop offset="1" stop-color="#16191d"/></linearGradient></defs>
         <ellipse cx="${f(cx + cw * .5)}" cy="${f(cy + chh - 1)}" rx="${f(cw * .52)}" ry="6" fill="rgba(0,0,0,.34)"/>
         ${ch && ch.wall ? "" : `<ellipse cx="${f(px + pw / 2)}" cy="${f(py + ph - 1)}" rx="${f(pw * .62)}" ry="4" fill="rgba(0,0,0,.3)"/>`}
@@ -272,6 +290,25 @@ class ApplianceEvChargerCard extends HTMLElement {
     this._built = true;
   }
 
+  // charger_image_scale (%, 50–300) : zoom de la borne, ancré en bas au centre
+  _chK() { const n = Number(this._config.charger_image_scale); return n > 0 ? Math.min(3, Math.max(0.5, n / 100)) : 1; }
+  // valeur de car_image_entity (« Tesla Model Y »…) → clé de la table (insensible à la casse et aux espaces) ; undefined si aucune ne correspond
+  _carKey(map) {
+    const c = this._config, st = c.car_image_entity && this._hass && this._hass.states[c.car_image_entity];
+    if (!st || !map || typeof map !== 'object') return undefined;
+    const v = String(st.state).trim().toLowerCase();
+    return Object.keys(map).find((k) => k.trim().toLowerCase() === v);
+  }
+  // image du véhicule : car_images[état de car_image_entity], sinon car_images.default, sinon car_image
+  _carUrl() {
+    const c = this._config, m = c.car_images, k = this._carKey(m);
+    return String((k !== undefined ? m[k] : m && typeof m === 'object' && m.default) || c.car_image || '');
+  }
+  // capteur de batterie : car_socs[état de car_image_entity] (propre au véhicule), sinon entity_car_soc
+  _socId() {
+    const c = this._config, k = this._carKey(c.car_socs);
+    return k !== undefined ? c.car_socs[k] : c.entity_car_soc;
+  }
   _num(id) {
     if (!id || !this._hass) return null;
     const s = this._hass.states[id];
@@ -331,11 +368,17 @@ class ApplianceEvChargerCard extends HTMLElement {
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config, r = this.shadowRoot;
+    // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
+    const ci = r.getElementById('carimgc');
+    if (ci) { const u = this._carUrl(); if (ci.getAttribute('href') !== u) ci.setAttribute('href', u); }
     const ps = c.entity_power && this._hass.states[c.entity_power];
     let w = this._num(c.entity_power);
-    if (w !== null && ps && /kw/i.test(ps.attributes.unit_of_measurement || '')) w *= 1000;
-    const energy = this._kwh(c.entity_session_energy), soc = this._num(c.entity_car_soc);
+    // capteur en kW converti en W ; sauf valeur absurde une fois convertie (capteur déclaré « kW » mais en réalité en W : 6875,9 « kW » = 6,9 MW),
+    // alors la valeur est déjà en W
+    if (w !== null && ps && /^\s*kw\s*$/i.test(ps.attributes.unit_of_measurement || '') && !(w * 1000 > Math.max(c.max_power * 5, 50000) && w <= Math.max(c.max_power * 5, 50000))) w *= 1000;
+    const energy = this._kwh(c.entity_session_energy), soc = this._num(this._socId());
     let cost = this._num(c.entity_cost);
+    let miles = this._num(c.entity_session_miles);
     if (cost === null && energy !== null && c.price_per_kwh && Number.isFinite(window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy))) cost = energy * window.appliancePrice(this._hass, c.price_per_kwh, this, c.entity_session_energy);
     let st = this._status(w || 0);
     const pl = this._flag(c.entity_plugged), clim = this._flag(c.entity_climate), doors = this._flag(c.entity_doors);
@@ -373,12 +416,13 @@ class ApplianceEvChargerCard extends HTMLElement {
     const it = [];
     if (c.show_power) it.push([this._l('power'), w === null ? '—' : w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${Math.round(w)} W`, c.entity_power]);
     if (c.show_energy) it.push([this._l('energy'), f(energy, 1, 'kWh'), c.entity_session_energy]);
-    if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), c.entity_car_soc]);
+    if (c.show_soc && soc !== null) it.push([this._l('soc'), f(soc, 0, '%'), this._socId()]);
     if (c.show_status) it.push([this._l('status'), this._t(st), c.entity_status || c.entity_power]);
     if (c.show_duration) it.push([this._l('duration'), dur || '—', c.entity_status || c.entity_power]);
     // Devise : option `currency`, sinon l'unité du capteur de coût, sinon €.
     const cs = c.entity_cost && this._hass.states[c.entity_cost];
     const costU = c.currency || (cs && cs.attributes && cs.attributes.unit_of_measurement) || '€';
+    if (c.show_miles) it.push([this._l('miles'), f(miles, 1, 'mi'), c.entity_session_miles]);
     if (c.show_cost) it.push([this._l('cost'), f(cost, 2, costU), c.entity_cost || c.entity_session_energy]);
     if (c.show_climate && c.entity_climate && clim !== null) it.push([this._l('climate'), clim ? this._t(this._climMode() === 'heat' ? 'climate_heat' : 'climate_cool') : this._t('climate_off'), c.entity_climate]);
     if (c.show_doors && c.entity_doors && doors !== null) it.push([this._l('doors'), doors ? this._t('doors_open') : this._t('doors_closed'), [].concat(c.entity_doors)[0]]);

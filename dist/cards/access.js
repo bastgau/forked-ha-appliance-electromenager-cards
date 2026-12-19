@@ -10,7 +10,7 @@
 (() => {
   if ((window.__acHasReal||customElements.get.bind(customElements))('appliance-barrier-card')) return;
 
-  const T = {"en":{"barrier":"Barrier","sliding_gate":"Sliding gate","swing_gate":"Swing gate","garage_door":"Garage door","open":"Open","closed":"Closed","opening":"Opening","closing":"Closing","partial":"Partly open","unavailable":"Unavailable","position":"Position","power":"Motor","energy":"Energy","cost":"Cost","since":"Last change","btn_open":"Open","btn_stop":"Stop","btn_close":"Close","btn_command":"Command","btn_pedestrian":"Pedestrian"},"cs":{"barrier":"Závora","sliding_gate":"Posuvná brána","swing_gate":"Křídlová brána","garage_door":"Garážová vrata","open":"Otevřeno","closed":"Zavřeno","opening":"Otevírá se","closing":"Zavírá se","partial":"Částečně otevřeno","unavailable":"Nedostupné","position":"Poloha","power":"Motor","energy":"Energie","cost":"Cena","since":"Poslední změna","btn_open":"Otevřít","btn_stop":"Stop","btn_close":"Zavřít","btn_command":"Povel"},"da":{"barrier":"Bom","sliding_gate":"Skydeport","swing_gate":"Fløjport","garage_door":"Garageport","open":"Åben","closed":"Lukket","opening":"Åbner","closing":"Lukker","partial":"Delvist åben","unavailable":"Utilgængelig","position":"Position","power":"Motor","energy":"Energi","cost":"Pris","since":"Seneste ændring","btn_open":"Åbn","btn_stop":"Stop","btn_close":"Luk","btn_command":"Kommando","btn_pedestrian":"Gående"},"de":{"barrier":"Schranke","sliding_gate":"Schiebetor","swing_gate":"Flügeltor","garage_door":"Garagentor","open":"Offen","closed":"Geschlossen","opening":"Öffnet","closing":"Schließt","partial":"Teilweise offen","unavailable":"Nicht verfügbar","position":"Position","power":"Motor","energy":"Energie","cost":"Kosten","since":"Letzte Änderung","btn_open":"Öffnen","btn_stop":"Stopp","btn_close":"Schließen","btn_command":"Befehl","btn_pedestrian":"Fußgänger"},"es":{"barrier":"Barrera","sliding_gate":"Puerta corredera","swing_gate":"Puerta batiente","garage_door":"Puerta de garaje","open":"Abierta","closed":"Cerrada","opening":"Abriendo","closing":"Cerrando","partial":"Parcialmente abierta","unavailable":"No disponible","position":"Posición","power":"Motor","energy":"Energía","cost":"Coste","since":"Último cambio","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Cerrar","btn_command":"Mando","btn_pedestrian":"Peatonal"},"fr":{"barrier":"Barrière","sliding_gate":"Portail coulissant","swing_gate":"Portail battant","garage_door":"Porte de garage","open":"Ouvert","closed":"Fermé","opening":"Ouverture","closing":"Fermeture","partial":"Entrouvert","unavailable":"Indisponible","position":"Position","power":"Moteur","energy":"Énergie","cost":"Coût","since":"Dernier mouvement","btn_open":"Ouvrir","btn_stop":"Stop","btn_close":"Fermer","btn_command":"Commande","btn_pedestrian":"Piéton"},"hu":{"barrier":"Sorompó","sliding_gate":"Tolókapu","swing_gate":"Nyílókapu","garage_door":"Garázskapu","open":"Nyitva","closed":"Zárva","opening":"Nyitás","closing":"Zárás","partial":"Részben nyitva","unavailable":"Nem elérhető","position":"Pozíció","power":"Motor","energy":"Energia","cost":"Költség","since":"Utolsó változás","btn_open":"Nyitás","btn_stop":"Stop","btn_close":"Zárás","btn_command":"Parancs","btn_pedestrian":"Gyalogos"},"it":{"barrier":"Sbarra","sliding_gate":"Cancello scorrevole","swing_gate":"Cancello a battente","garage_door":"Porta del garage","open":"Aperto","closed":"Chiuso","opening":"In apertura","closing":"In chiusura","partial":"Socchiuso","unavailable":"Non disponibile","position":"Posizione","power":"Motore","energy":"Energia","cost":"Costo","since":"Ultimo movimento","btn_open":"Apri","btn_stop":"Stop","btn_close":"Chiudi","btn_command":"Comando","btn_pedestrian":"Pedonale"},"nb":{"barrier":"Bom","sliding_gate":"Skyveport","swing_gate":"Slagport","garage_door":"Garasjeport","open":"Åpen","closed":"Lukket","opening":"Åpner","closing":"Lukker","partial":"Delvis åpen","unavailable":"Utilgjengelig","position":"Posisjon","power":"Motor","energy":"Energi","cost":"Kostnad","since":"Sist endret","btn_open":"Åpne","btn_stop":"Stopp","btn_close":"Lukk","btn_command":"Kommando"},"nl":{"barrier":"Slagboom","sliding_gate":"Schuifpoort","swing_gate":"Draaipoort","garage_door":"Garagedeur","open":"Open","closed":"Gesloten","opening":"Gaat open","closing":"Gaat dicht","partial":"Half open","unavailable":"Niet beschikbaar","position":"Positie","power":"Motor","energy":"Energie","cost":"Kosten","since":"Laatste wijziging","btn_open":"Openen","btn_stop":"Stop","btn_close":"Sluiten","btn_command":"Bediening","btn_pedestrian":"Voetganger"},"pl":{"barrier":"Szlaban","sliding_gate":"Brama przesuwna","swing_gate":"Brama skrzydłowa","garage_door":"Brama garażowa","open":"Otwarta","closed":"Zamknięta","opening":"Otwieranie","closing":"Zamykanie","partial":"Częściowo otwarta","unavailable":"Niedostępny","position":"Pozycja","power":"Silnik","energy":"Energia","cost":"Koszt","since":"Ostatnia zmiana","btn_open":"Otwarta","btn_stop":"Stop","btn_close":"Zamknij","btn_command":"Polecenie","btn_pedestrian":"Furtka"},"pt-BR":{"barrier":"Cancela","sliding_gate":"Portão de correr","swing_gate":"Portão de batente","garage_door":"Porta de garagem","open":"Aberto","closed":"Fechado","opening":"Abrindo","closing":"Fechando","partial":"Parcialmente aberto","unavailable":"Indisponível","position":"Posição","power":"Motor","energy":"Energia","cost":"Custo","since":"Última alteração","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_command":"Comando","btn_pedestrian":"Pedestre"},"pt-PT":{"barrier":"Barreira","sliding_gate":"Portão de correr","swing_gate":"Portão de batente","garage_door":"Porta de garagem","open":"Aberto","closed":"Fechado","opening":"A abrir","closing":"A fechar","partial":"Parcialmente aberto","unavailable":"Indisponível","position":"Posição","power":"Motor","energy":"Energia","cost":"Custo","since":"Última alteração","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_command":"Comando","btn_pedestrian":"Pedonal"},"ro":{"barrier":"Barieră","sliding_gate":"Poartă culisantă","swing_gate":"Poartă batantă","garage_door":"Ușă de garaj","open":"Deschis","closed":"Închis","opening":"Se deschide","closing":"Se închide","partial":"Parțial deschis","unavailable":"Indisponibil","position":"Poziție","power":"Motor","energy":"Energie","cost":"Cost","since":"Ultima schimbare","btn_open":"Deschide","btn_stop":"Stop","btn_close":"Închide","btn_command":"Comandă"},"ru":{"barrier":"Шлагбаум","sliding_gate":"Сдвижные ворота","swing_gate":"Распашные ворота","garage_door":"Гаражные ворота","open":"Открыто","closed":"Закрыто","opening":"Открывание","closing":"Закрывание","partial":"Частично открыто","unavailable":"Недоступно","position":"Позиция","power":"Мотор","energy":"Энергия","cost":"Стоимость","since":"Последнее изменение","btn_open":"Открыть","btn_stop":"Стоп","btn_close":"Закрыть","btn_command":"Команда","btn_pedestrian":"Калитка"},"sr":{"barrier":"Рампа","sliding_gate":"Клизна капија","swing_gate":"Крилна капија","garage_door":"Гаражна врата","open":"Отворено","closed":"Затворено","opening":"Отварање","closing":"Затварање","partial":"Делимично отворено","unavailable":"Недоступно","position":"Положај","power":"Мотор","energy":"Енергија","cost":"Трошак","since":"Последња промена","btn_open":"Отвори","btn_stop":"Заустави","btn_close":"Затвори","btn_command":"Команда","btn_pedestrian":"Пешачки"},"sr-Latn":{"barrier":"Rampa","sliding_gate":"Klizna kapija","swing_gate":"Krilna kapija","garage_door":"Garažna vrata","open":"Otvoreno","closed":"Zatvoreno","opening":"Otvaranje","closing":"Zatvaranje","partial":"Delimično otvoreno","unavailable":"Nedostupno","position":"Položaj","power":"Motor","energy":"Energija","cost":"Trošak","since":"Poslednja promena","btn_open":"Otvori","btn_stop":"Zaustavi","btn_close":"Zatvori","btn_command":"Komanda","btn_pedestrian":"Pešački"},"uk":{"barrier":"Шлагбаум","sliding_gate":"Відкатні ворота","swing_gate":"Розпашні ворота","garage_door":"Гаражні ворота","open":"Відчинено","closed":"Зачинено","opening":"Відчиняється","closing":"Зачиняється","partial":"Частково відчинено","unavailable":"Недоступно","position":"Положення","power":"Двигун","energy":"Енергія","cost":"Вартість","since":"Остання зміна","btn_open":"Відчинити","btn_stop":"Стоп","btn_close":"Зачинити","btn_command":"Команда","btn_pedestrian":"Хвіртка"}};
+  const T = {"en":{"barrier":"Barrier","sliding_gate":"Sliding gate","swing_gate":"Swing gate","garage_door":"Garage door","open":"Open","closed":"Closed","opening":"Opening","closing":"Closing","partial":"Partly open","unavailable":"Unavailable","unknown":"Unknown","position":"Position","power":"Motor","energy":"Energy","cost":"Cost","since":"Last change","btn_open":"Open","btn_stop":"Stop","btn_close":"Close","btn_command":"Command","btn_pedestrian":"Pedestrian"},"cs":{"barrier":"Závora","sliding_gate":"Posuvná brána","swing_gate":"Křídlová brána","garage_door":"Garážová vrata","open":"Otevřeno","closed":"Zavřeno","opening":"Otevírá se","closing":"Zavírá se","partial":"Částečně otevřeno","unavailable":"Nedostupné","position":"Poloha","power":"Motor","energy":"Energie","cost":"Cena","since":"Poslední změna","btn_open":"Otevřít","btn_stop":"Stop","btn_close":"Zavřít","btn_command":"Povel"},"da":{"barrier":"Bom","sliding_gate":"Skydeport","swing_gate":"Fløjport","garage_door":"Garageport","open":"Åben","closed":"Lukket","opening":"Åbner","closing":"Lukker","partial":"Delvist åben","unavailable":"Utilgængelig","position":"Position","power":"Motor","energy":"Energi","cost":"Pris","since":"Seneste ændring","btn_open":"Åbn","btn_stop":"Stop","btn_close":"Luk","btn_command":"Kommando","btn_pedestrian":"Gående"},"de":{"barrier":"Schranke","sliding_gate":"Schiebetor","swing_gate":"Flügeltor","garage_door":"Garagentor","open":"Offen","closed":"Geschlossen","opening":"Öffnet","closing":"Schließt","partial":"Teilweise offen","unavailable":"Nicht verfügbar","unknown":"Unbekannt","position":"Position","power":"Motor","energy":"Energie","cost":"Kosten","since":"Letzte Änderung","btn_open":"Öffnen","btn_stop":"Stopp","btn_close":"Schließen","btn_command":"Befehl","btn_pedestrian":"Fußgänger"},"es":{"barrier":"Barrera","sliding_gate":"Puerta corredera","swing_gate":"Puerta batiente","garage_door":"Puerta de garaje","open":"Abierta","closed":"Cerrada","opening":"Abriendo","closing":"Cerrando","partial":"Parcialmente abierta","unavailable":"No disponible","unknown":"Desconocido","position":"Posición","power":"Motor","energy":"Energía","cost":"Coste","since":"Último cambio","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Cerrar","btn_command":"Mando","btn_pedestrian":"Peatonal"},"fr":{"barrier":"Barrière","sliding_gate":"Portail coulissant","swing_gate":"Portail battant","garage_door":"Porte de garage","open":"Ouvert","closed":"Fermé","opening":"Ouverture","closing":"Fermeture","partial":"Entrouvert","unavailable":"Indisponible","unknown":"Inconnu","position":"Position","power":"Moteur","energy":"Énergie","cost":"Coût","since":"Dernier mouvement","btn_open":"Ouvrir","btn_stop":"Stop","btn_close":"Fermer","btn_command":"Commande","btn_pedestrian":"Piéton"},"hu":{"barrier":"Sorompó","sliding_gate":"Tolókapu","swing_gate":"Nyílókapu","garage_door":"Garázskapu","open":"Nyitva","closed":"Zárva","opening":"Nyitás","closing":"Zárás","partial":"Részben nyitva","unavailable":"Nem elérhető","position":"Pozíció","power":"Motor","energy":"Energia","cost":"Költség","since":"Utolsó változás","btn_open":"Nyitás","btn_stop":"Stop","btn_close":"Zárás","btn_command":"Parancs","btn_pedestrian":"Gyalogos"},"it":{"barrier":"Sbarra","sliding_gate":"Cancello scorrevole","swing_gate":"Cancello a battente","garage_door":"Porta del garage","open":"Aperto","closed":"Chiuso","opening":"In apertura","closing":"In chiusura","partial":"Socchiuso","unavailable":"Non disponibile","position":"Posizione","power":"Motore","energy":"Energia","cost":"Costo","since":"Ultimo movimento","btn_open":"Apri","btn_stop":"Stop","btn_close":"Chiudi","btn_command":"Comando","btn_pedestrian":"Pedonale"},"nb":{"barrier":"Bom","sliding_gate":"Skyveport","swing_gate":"Slagport","garage_door":"Garasjeport","open":"Åpen","closed":"Lukket","opening":"Åpner","closing":"Lukker","partial":"Delvis åpen","unavailable":"Utilgjengelig","position":"Posisjon","power":"Motor","energy":"Energi","cost":"Kostnad","since":"Sist endret","btn_open":"Åpne","btn_stop":"Stopp","btn_close":"Lukk","btn_command":"Kommando"},"nl":{"barrier":"Slagboom","sliding_gate":"Schuifpoort","swing_gate":"Draaipoort","garage_door":"Garagedeur","open":"Open","closed":"Gesloten","opening":"Gaat open","closing":"Gaat dicht","partial":"Half open","unavailable":"Niet beschikbaar","position":"Positie","power":"Motor","energy":"Energie","cost":"Kosten","since":"Laatste wijziging","btn_open":"Openen","btn_stop":"Stop","btn_close":"Sluiten","btn_command":"Bediening","btn_pedestrian":"Voetganger"},"pl":{"barrier":"Szlaban","sliding_gate":"Brama przesuwna","swing_gate":"Brama skrzydłowa","garage_door":"Brama garażowa","open":"Otwarta","closed":"Zamknięta","opening":"Otwieranie","closing":"Zamykanie","partial":"Częściowo otwarta","unavailable":"Niedostępny","position":"Pozycja","power":"Silnik","energy":"Energia","cost":"Koszt","since":"Ostatnia zmiana","btn_open":"Otwarta","btn_stop":"Stop","btn_close":"Zamknij","btn_command":"Polecenie","btn_pedestrian":"Furtka"},"pt-BR":{"barrier":"Cancela","sliding_gate":"Portão de correr","swing_gate":"Portão de batente","garage_door":"Porta de garagem","open":"Aberto","closed":"Fechado","opening":"Abrindo","closing":"Fechando","partial":"Parcialmente aberto","unavailable":"Indisponível","position":"Posição","power":"Motor","energy":"Energia","cost":"Custo","since":"Última alteração","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_command":"Comando","btn_pedestrian":"Pedestre","unknown":"Desconhecido"},"pt-PT":{"barrier":"Barreira","sliding_gate":"Portão de correr","swing_gate":"Portão de batente","garage_door":"Porta de garagem","open":"Aberto","closed":"Fechado","opening":"A abrir","closing":"A fechar","partial":"Parcialmente aberto","unavailable":"Indisponível","position":"Posição","power":"Motor","energy":"Energia","cost":"Custo","since":"Última alteração","btn_open":"Abrir","btn_stop":"Parar","btn_close":"Fechar","btn_command":"Comando","btn_pedestrian":"Pedonal","unknown":"Desconhecido"},"ro":{"barrier":"Barieră","sliding_gate":"Poartă culisantă","swing_gate":"Poartă batantă","garage_door":"Ușă de garaj","open":"Deschis","closed":"Închis","opening":"Se deschide","closing":"Se închide","partial":"Parțial deschis","unavailable":"Indisponibil","position":"Poziție","power":"Motor","energy":"Energie","cost":"Cost","since":"Ultima schimbare","btn_open":"Deschide","btn_stop":"Stop","btn_close":"Închide","btn_command":"Comandă"},"ru":{"barrier":"Шлагбаум","sliding_gate":"Сдвижные ворота","swing_gate":"Распашные ворота","garage_door":"Гаражные ворота","open":"Открыто","closed":"Закрыто","opening":"Открывание","closing":"Закрывание","partial":"Частично открыто","unavailable":"Недоступно","position":"Позиция","power":"Мотор","energy":"Энергия","cost":"Стоимость","since":"Последнее изменение","btn_open":"Открыть","btn_stop":"Стоп","btn_close":"Закрыть","btn_command":"Команда","btn_pedestrian":"Калитка"},"sr":{"barrier":"Рампа","sliding_gate":"Клизна капија","swing_gate":"Крилна капија","garage_door":"Гаражна врата","open":"Отворено","closed":"Затворено","opening":"Отварање","closing":"Затварање","partial":"Делимично отворено","unavailable":"Недоступно","unknown":"Непознато","position":"Позиција","power":"Мотор","energy":"Енергија","cost":"Трошак","since":"Последња промена","btn_open":"Отвори","btn_stop":"Заустави","btn_close":"Затвори","btn_command":"Команда","btn_pedestrian":"Пешачки пролаз"},"sr-Latn":{"barrier":"Rampa","sliding_gate":"Klizna kapija","swing_gate":"Krilna kapija","garage_door":"Garažna vrata","open":"Otvoreno","closed":"Zatvoreno","opening":"Otvaranje","closing":"Zatvaranje","partial":"Delimično otvoreno","unavailable":"Nedostupno","unknown":"Nepoznato","position":"Pozicija","power":"Motor","energy":"Energija","cost":"Trošak","since":"Poslednja promena","btn_open":"Otvori","btn_stop":"Zaustavi","btn_close":"Zatvori","btn_command":"Komanda","btn_pedestrian":"Pešački prolaz"},"sv":{"barrier":"Bom","sliding_gate":"Skjutport","swing_gate":"Svängport","garage_door":"Garageport","open":"Öppen","closed":"Stängd","opening":"Öppnar","closing":"Stänger","partial":"Delvis öppen","unavailable":"Otillgänglig","unknown":"Okänd","position":"Position","power":"Motor","energy":"Energi","cost":"Kostnad","since":"Senaste ändring","btn_open":"Öppna","btn_stop":"Stopp","btn_close":"Stäng","btn_command":"Kommando","btn_pedestrian":"Gångpassage"},"uk":{"barrier":"Шлагбаум","sliding_gate":"Відкатні ворота","swing_gate":"Розпашні ворота","garage_door":"Гаражні ворота","open":"Відчинено","closed":"Зачинено","opening":"Відчиняється","closing":"Зачиняється","partial":"Частково відчинено","unavailable":"Недоступно","position":"Положення","power":"Двигун","energy":"Енергія","cost":"Вартість","since":"Остання зміна","btn_open":"Відчинити","btn_stop":"Стоп","btn_close":"Зачинити","btn_command":"Команда","btn_pedestrian":"Хвіртка"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
   // --acc-p animable seulement si enregistrée comme <number> ; sinon repli sur une transition de transform
@@ -22,8 +22,8 @@
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--appliance-heat-color,#ff8a3d);--acc-ok:var(--appliance-ok-color,#43a047);
   --acc-cold:var(--appliance-cold-color,#2b9af9);--acc-beacon:#ffa31a}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .open .badge{background:color-mix(in srgb,var(--acc-ok) 22%,transparent);color:var(--acc-ok)}
 .opening .badge,.closing .badge{background:color-mix(in srgb,var(--acc-move) 22%,transparent);color:var(--acc-move)}
@@ -299,12 +299,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_position: true, show_power: true, show_energy: true, show_cost: true, show_since: true,
-        travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, ...c };
-      this._built = false; this._pos = null;
+        travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, pedestrian_position: 30, ...c };
+      this._built = false; this._pos = null; this._anim = null; this._opt = null;
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
-    disconnectedCallback() { clearTimeout(this._acTimer); }
+    disconnectedCallback() { clearTimeout(this._acTimer); clearTimeout(this._optTimer); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -363,8 +363,26 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       else h.callService(['script', 'scene', 'switch', 'input_boolean'].includes(d) ? d : 'homeassistant', 'turn_on', { entity_id: id });
     }
 
+    // position affichée à cet instant (0..100) : la transition CSS est linéaire, on la recalcule pour figer le dessin au bon endroit
+    _cur() {
+      const a = this._anim; if (!a) return this._pos == null ? 0 : this._pos;
+      const k = a.dur > 0 ? Math.min(1, (Date.now() - a.t0) / 1000 / a.dur) : 1;
+      return a.from + (a.to - a.from) * k;
+    }
+    // commande immédiate : le dessin réagit tout de suite, sans attendre le retour d'état du portail (qui n'arrive qu'à la fin du mouvement
+    // pour beaucoup d'équipements). L'état réel reprend la main dès qu'il change (voir _compute).
     _action(a) {
-      const c = this._c, h = this._hass; if (!h) return;
+      const c = this._c; if (!this._hass) return;
+      if (['open', 'close', 'stop', 'pedestrian'].includes(a)) {
+        const s = this._st(c.entity), cur = this._cur();
+        this._opt = { a, t: Date.now(), from: cur, pos: cur, lu0: s && s.last_updated, lc0: s && s.last_changed };
+      }
+      this._send(a);
+      if (this._opt) this._render();
+    }
+
+    _send(a) {
+      const c = this._c, h = this._hass;
       if (a === 'pedestrian') { this._fire(c.entity_pedestrian); return; } // ouverture partielle : entité dédiée
       // contact sec double : une entité par commande (entity_open / entity_close / entity_stop)
       const own = { open: c.entity_open, close: c.entity_close, stop: c.entity_stop }[a];
@@ -384,7 +402,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _compute() {
       const c = this._c, s = this._st(c.entity);
       let st = 'unavailable', pos = NaN;
-      if (s && !/^(unavailable|unknown)$/i.test(String(s.state))) {
+      // unknown : l'état est inconnu (cover sans retour de position, ou commandes séparées sans entité d'état) mais les commandes restent utilisables ;
+      // unavailable : équipement indisponible, commandes désactivées
+      if (s && /^unknown$/i.test(String(s.state))) {
+        st = 'unknown';
+      } else if (!c.entity && (c.entity_open || c.entity_close || c.entity_stop)) {
+        st = 'unknown';
+      } else if (s && !/^(unavailable|unknown)$/i.test(String(s.state))) {
         const d = c.entity.split('.')[0], v = String(s.state).toLowerCase(), a = s.attributes || {};
         if (d === 'cover') {
           st = ['open', 'closed', 'opening', 'closing'].includes(v) ? v : 'closed';
@@ -418,8 +442,34 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!known) pos = st === 'open' || st === 'opening' ? 100 : 0;
       else if (st === 'open' && pos > 0 && pos < 100) st = 'partial';
       const pw = this._watts(c.entity_power);
-      const moving = st === 'opening' || st === 'closing' || (!isNaN(pw) && pw > Number(c.moving_threshold));
-      return { st, pos, known, pw, moving, s };
+      let moving = st === 'opening' || st === 'closing' || (!isNaN(pw) && pw > Number(c.moving_threshold));
+      // commande envoyée depuis la carte (this._opt) : mouvement simulé tout de suite
+      //  - ouvrir / fermer : « ouverture » / « fermeture » pendant le temps de course, puis ouvert / fermé ; l'état réel reprend dès qu'il change
+      //  - stop : le dessin se fige à la position atteinte (partiel) ; pour un portail sans position, il y reste jusqu'au prochain mouvement
+      //  - piéton : ouverture jusqu'à pedestrian_position (30 %) en pedestrian_time, puis arrêt entrouvert
+      let tfull = Math.max(0, Number(c.travel_time) || 0);
+      clearTimeout(this._optTimer);
+      const o = this._opt;
+      if (o) {
+        const T = tfull, el = (Date.now() - o.t) / 1000, mvNow = st === 'opening' || st === 'closing';
+        const P = Math.max(1, Math.min(99, Number(c.pedestrian_position) || 30)), Tp = Number(c.pedestrian_time) > 0 ? Number(c.pedestrian_time) : T * P / 100;
+        let drop = st === 'unavailable', next = null;
+        if (o.a === 'open' || o.a === 'close') {
+          const tgt = o.a === 'open' ? 100 : 0, Tm = Math.abs(tgt - o.from) / 100 * T;
+          if (s && (s.last_updated !== o.lu0 || el > T + 3)) drop = true;
+          else if (!drop) { st = el < Tm ? (tgt ? 'opening' : 'closing') : (tgt ? 'open' : 'closed'); pos = tgt; next = el < Tm ? Tm : s ? T + 3 : null; }
+        } else {
+          if (known || (mvNow && s && s.last_changed !== o.lc0)) drop = true;
+          else if (!drop && o.a === 'stop') { st = o.pos >= 99.5 ? 'open' : o.pos <= 0.5 ? 'closed' : 'partial'; pos = o.pos; }
+          else if (!drop) { st = el < Tp ? 'opening' : 'partial'; pos = P; next = el < Tp ? Tp : null; if (Tp > 0) tfull = Tp * 100 / P; }
+        }
+        if (drop) this._opt = null;
+        else {
+          moving = st === 'opening' || st === 'closing';
+          if (next != null) this._optTimer = setTimeout(() => { if (this._hass && this._c) this._render(); }, Math.max(0, next - el) * 1000 + 60);
+        }
+      }
+      return { st, pos, known, pw, moving, s, tfull };
     }
 
     _since(s) {
@@ -434,12 +484,13 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, K = KINDS[this.kind];
-      const { st, pos, known, pw, moving, s } = this._compute();
+      const { st, pos, known, pw, moving, s, tfull } = this._compute();
       this._card.className = `${typed ? '' : 'notyped'} ${st} ${moving ? 'moving' : ''} ${c.animations === false ? 'noanim' : ''}`;
 
       // course : la transition dure le temps que met le moteur à parcourir l'écart
       if (pos !== this._pos) {
-        const dur = this._pos == null || c.animations === false ? 0 : Math.abs(pos - this._pos) / 100 * Math.max(0, Number(c.travel_time) || 0);
+        const from = this._cur(), dur = this._pos == null || c.animations === false ? 0 : Math.abs(pos - from) / 100 * tfull;
+        this._anim = { from, to: pos, t0: Date.now(), dur };
         this._sceneEl.style.setProperty('--acc-t', `${dur.toFixed(2)}s`);
         this._sceneEl.style.setProperty('--acc-p', String(pos));
         this._pos = pos;
@@ -450,7 +501,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       this._sceneEl.setAttribute('role', 'img'); this._sceneEl.setAttribute('aria-label', `${name} – ${this._t(st)}`);
       const badge = r.getElementById('accbadge');
       badge.textContent = st === 'partial' ? `${this._t('partial')} ${Math.round(pos)} %` : this._t(st);
-      badge.style.display = c.show_status === false ? 'none' : '';
+      badge.style.display = c.show_status === false || st === 'unknown' ? 'none' : '';
 
       // commandes : ouvrir / stop / fermer pour une cover, sinon un bouton d'impulsion
       const d = (c.entity || '').split('.')[0], dual = !!(c.entity_open || c.entity_close || c.entity_stop), isCover = (d === 'cover' && !c.entity_control) || dual;
@@ -511,11 +562,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity'), ent('entity_control'), ent('entity_open'), ent('entity_close'), ent('entity_stop'), ent('entity_pedestrian'),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         { type: 'grid', name: '', schema: [
-          num('travel_time', 0, 120, 0.5, 's'), num('auto_close', 0, 600, 1, 's'), num('moving_threshold', 0, 2000, 1, 'W'),
+          num('travel_time', 0, 120, 0.5, 's'), num('pedestrian_time', 0, 120, 0.5, 's'), num('pedestrian_position', 5, 95, 1, '%'), num('auto_close', 0, 600, 1, 's'), num('moving_threshold', 0, 2000, 1, 'W'),
           ...(this.kind === 'swing_gate' ? [{ name: 'leaves', selector: { select: { options: [{ value: 1, label: '1' }, { value: 2, label: '2' }] } } }] : []),
           { name: 'invert', selector: { boolean: {} } },
         ] },

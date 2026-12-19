@@ -1,3 +1,12 @@
+/* Détecteur de fuite (option leak, #989) : pastille posée au sol à droite du ballon ; pendant une fuite, flaque qui s'étend,
+   gouttes qui tombent du ballon et voyant rouge qui clignote. Ajouté au dessin et à la photo (water_heater_hajdu.js). */
+const HW_LEAK = (c = {}) => (c.leak ? `<g class="hw-leak">
+<ellipse class="hw-puddle" cx="66" cy="134.5" rx="44" ry="4.6"/>
+<ellipse class="hw-puddle2" cx="58" cy="134.6" rx="24" ry="2.4"/>
+<g class="hw-drops"><path d="M47 119q-1.4 2.4 0 3.4t0-3.4z"/><path d="M73 119q-1.4 2.4 0 3.4t0-3.4z"/><path d="M60 118q-1.4 2.4 0 3.4t0-3.4z"/></g>
+<g class="hw-puck" transform="translate(101 133) scale(1.35) translate(-101 -133)"><ellipse cx="101" cy="134.6" rx="8.4" ry="2.2" fill="url(#ID-shadow)"/>
+<path d="M93 131.2v1.9q0 1.6 8 1.6t8-1.6v-1.9z" fill="#c9ced4"/><ellipse cx="101" cy="131.2" rx="8" ry="1.8" fill="#f7f8fa" stroke="#c3c8ce" stroke-width=".35"/>
+<circle class="hw-pled" cx="101" cy="131.2" r=".9"/></g></g>` : "");
 SVG.water_heater = (c = {}) => `
 <defs>${DEFS}
 <linearGradient id="ID-cyl" x1="0" x2="1"><stop offset="0" stop-color="#c3c9cf"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef0f2"/><stop offset="1" stop-color="#aeb5bc"/></linearGradient>
@@ -13,6 +22,7 @@ SVG.water_heater = (c = {}) => `
 <rect x="65" y="114" width="6" height="18" fill="url(#ID-copper)"/>
 <rect x="48" y="122" width="8" height="3" rx="1" fill="#3e8ed0"/>
 <rect x="64" y="122" width="8" height="3" rx="1" fill="#e5484d"/>
+${c.outlet_temperature && c.show_outlet_temperature !== false ? `<g class="hw-outtag"><rect x="74" y="119" width="17" height="9" rx="2.5" fill="#fff" stroke="#e5484d" stroke-width=".7"/><path d="M72 123.5h2" stroke="#e5484d" stroke-width=".7"/><text class="hw-out" x="82.5" y="125.8" text-anchor="middle">--°</text></g>` : ""}
 <rect x="40" y="117" width="9" height="5" rx="1.2" fill="#c9a43a" stroke="#8a6d1f" stroke-width=".4"/>
 <path d="M30 26q0-14 30-14t30 14v80q0 12-30 12t-30-12z" fill="url(#ID-cyl)" stroke="#a7aeb5" stroke-width=".8"/>
 <path d="M30 26q0 9 30 9t30-9" fill="none" stroke="#b7bec5" stroke-width=".8"/>
@@ -29,4 +39,5 @@ ${c.hot_water_level || c.hot_water_volume ? `<g class="hw-level" clip-path="url(
 <circle class="hw-led" cx="76" cy="92" r="1.8"/>
 <rect x="43" y="90.5" width="16" height="3" rx="1.2" fill="#d5dade"/>
 <path d="M36 40q4-6 6-1" stroke="#fff" stroke-opacity=".9" stroke-width="2" fill="none" stroke-linecap="round"/>
-<rect x="34" y="34" width="5" height="70" rx="2.5" fill="#fff" opacity=".35"/>`;
+<rect x="34" y="34" width="5" height="70" rx="2.5" fill="#fff" opacity=".35"/>
+${HW_LEAK(c)}`;

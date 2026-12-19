@@ -18,9 +18,13 @@
 | `dial` | brass thermo-hygrometer with two springy needles and green comfort zones |
 | `neon` | glowing neon numbers on black, colour of the comfort state |
 | `netatmo` | Netatmo thermostat illustration (same as `appliance-trv-card`), live e-ink screen, glow and flame while heating (needs `entity_climate`) |
+| `shelly` | Shelly BLU H&T style sensor, fully drawn: big temperature, humidity, battery level and comfort face (smile, neutral, sad on alert). Options: `shelly_case` (`white` default / `black`) and `shelly_display` (`normal` default, dark on light e-ink / `inverted`, light on dark) |
+| `tado_v3` | white wall thermostat like the Tado V3+: the temperature is drawn in **luminous dots** (dot matrix), arrows and round button; the dots turn warm while the linked thermostat (`entity_climate`) is heating |
+| `tado_x` | black wall thermostat like the Tado X: big light digits, **heating waves** while heating, a **calendar** icon in the automatic (schedule) mode of the linked thermostat, dimmed when it is off, three buttons |
 | `nest` | Google Nest dial (as on `appliance-trv-card`): measured temperature large, thermostat target small, target arc, humidity droplet at the bottom; the dial turns orange and "breathes" while heating (needs `entity_climate`) |
 | `display_rect` | digital display, rectangle (cut-out photo, screen redrawn live): measured temperature in large 7-segment digits, arc = thermostat target, target and humidity at the bottom; orange arc, flame and "heating" label while heating, snowflake when the window is open (needs `entity_climate` for the target) |
 | `display_round` | same digital display in a round case: the light at the top turns orange while heating, flame next to the temperature |
+| `vaillant_sensocomfort` | Vaillant sensoCOMFORT VRC 720 (cut-out photo, screen redrawn live): outdoor temperature, flame while heating, clock, thermostat target in large digits, "Current room temperature" at the bottom; the green dots of the touch strip light up with the target and its **+ / −** areas change it. Tiles beside the photo (room, target, outdoor, flow temperature, heating circuit state), **made for a full-width card**. See [below](#vaillant-sensocomfort) |
 
 <p align="center"><img src="../thermostat-display.gif" width="480" alt="Digital display thermostat variants"></p>
 | `bars` | two columns filling up (temperature and humidity) with the comfort zone marked |
@@ -34,7 +38,8 @@
 - **Air the room** advice with outdoor sensors: when the room is too humid and the outside air holds less water (absolute humidity, so it works in winter), or when the room is too warm and it is at least 2° cooler outside.
 - **Open window**: icon with a window sensor (`entity_window`), otherwise guessed from a sudden temperature drop (`window_drop` in 15 min, 1.5 °C by default; `0` turns it off).
 - **Linked thermostat** (`entity_climate`): target temperature with **− / +** buttons (sent 0.8 s after the last tap, respecting the thermostat's step and limits), flame / snowflake while heating / cooling.
-- **Thermostat controls** (off by default): `show_hvac_modes` adds a row of mode buttons (off, fan, dry, cool, heat, heat/cool, auto: only the modes the thermostat offers), `show_fan_modes` a fan mode list and `show_preset_modes` a preset list (eco, comfort, away…), when the thermostat has them.
+- **Thermostat status** (`show_hvac_action`): a line under the drawing with what the linked thermostat is doing, translated by Home Assistant (*Idle*, *Heating*, *Cooling*, *Off*…), orange while heating. **On by default with `tado_v3` and `tado_x`**, off for the other styles.
+- **Thermostat controls** (off by default): `show_hvac_modes` adds a row of mode buttons (**on by default with `tado_v3` and `tado_x`**, e.g. Off / Heat / Auto for a Tado; the active mode is highlighted: orange for heat, green for auto) (off, fan, dry, cool, heat, heat/cool, auto: only the modes the thermostat offers), `show_fan_modes` a fan mode list and `show_preset_modes` a preset list (eco, comfort, away…), when the thermostat has them.
 - **Low battery** icon: from `entity_battery` (percentage or `binary_sensor`), or from the `battery_level` / `battery` attribute of the temperature or humidity sensor.
 
 **Pop-up**: **24 h / 7 days / 30 days** and **Both / Temperature / Humidity**. It shows the current value, average, min and max, a graph with a tooltip (hover or touch), the min–max band and the ideal zone, the outdoor value as a dashed line, and a day-by-day summary over 7 days. **Compare** overlays the previous period (yesterday for 24 h) as dashed lines. 7 and 30 days are read from Home Assistant's long-term statistics (hourly mean / min / max, kept forever for sensors with a `state_class`), 24 h from the history; sensors without statistics fall back to the history.
@@ -52,6 +57,8 @@
 | `mold_humidity` | mould risk from this humidity (70 %) |
 | `window_drop` | open-window detection: temperature drop in 15 min (1.5 °C, `0` = off) |
 | `battery_low` | low battery below this % (20) |
+| `entity_valve_position` | valve opening in %, 0 to 100 (`sensor`, `number`): shown on the line under the temperature, next to the dew point (*Valve 45 %*). Without it, and with `entity_climate`, it is read from the attributes `pi_heating_demand`, `valve_position`, `heating_demand`, `valve` or `position` of the linked thermostat (Homematic IP, Tado, Z2M…) |
+| `show_valve` | `false` hides the valve opening. Default `true` |
 | `show_humidity` | `false` hides the humidity text under the temperature (the sensor drawing, dew point, alerts and history stay). Default `true` |
 | `history_popup_background` | background colour of the history pop-up: the colour picker of the visual editor (`[28, 28, 30]`), or `#1c1c1e`, `rgb()`, `rgba()` or a CSS name in YAML. By default the pop-up uses the card / theme background, which can be hard to read with a glass or translucent theme |
 | `history_popup_opacity` | opacity of the pop-up background, 0 to 100 (95 as soon as a colour is set; alone, it applies to the solid background colour of the theme, or to a neutral dark / light one when that colour is itself translucent) |
@@ -100,3 +107,43 @@ entity_co2: sensor.living_room_co2      # optional
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Tado V3+ and Tado X styles
+
+<p align="center"><img src="../tado-thermostats.gif" width="560" alt="Tado V3+ (dot matrix) and Tado X (black) thermostats: the temperature rises while heating, waves on the Tado X"></p>
+
+`variant: tado_v3` (white, dot-matrix temperature) and `variant: tado_x` (black, heating waves, calendar in automatic mode). Link a thermostat with `entity_climate` to show the heating and the schedule mode.
+
+With `entity_climate`, both styles also show the thermostat **status** (*Idle*, *Heating*…) and the **Off / Heat / Auto** mode buttons by default (`show_hvac_action` and `show_hvac_modes`, set them to `false` to hide them):
+
+<p align="center"><img src="../tado-thermostats-controls.gif" width="560" alt="Tado V3+ and Tado X styles with the thermostat status and the Off, Heat, Auto buttons: the thermostat switches to heat and the temperature rises"></p>
+
+## Vaillant sensoCOMFORT
+
+`variant: vaillant_sensocomfort` (or `model: vaillant_sensocomfort`) draws the Vaillant sensoCOMFORT VRC 720 room controller (myVAILLANT integration). In a wide card (full width of a view, from about 520 px) the photo sits on the left and the tiles on the right; in a narrow column the tiles go under the photo.
+
+<p align="center"><img src="../963-vaillant-sensocomfort.gif" width="720" alt="Vaillant sensoCOMFORT, full-width card"></p>
+
+```yaml
+type: custom:appliance-room-climate-card
+variant: vaillant_sensocomfort
+name: Thermostat salle à manger
+entity_climate: climate.maison_zone_chauffage_circuit_0_climate
+entity_temperature: sensor.maison_zone_chauffage_circuit_0_current_temperature
+entity_outdoor_temperature: sensor.maison_outdoor_temperature
+entity_flow_temp: sensor.maison_circuit_0_current_flow_temperature
+entity_status: sensor.maison_circuit_0_state
+grid_options:
+  columns: full
+```
+
+| Option | Use |
+|---|---|
+| `entity_climate` | thermostat: target in large digits, **+ / −** on the touch strip (sent 0.8 s after the last tap), flame when `hvac_action` is `heating`. `entity` with a `climate.` entity works too |
+| `entity_temperature` | room temperature, bottom line of the screen and first tile |
+| `entity_outdoor_temperature` | top left of the screen and a tile (`entity_outdoor_temp` is accepted) |
+| `entity_flow_temp` | flow temperature tile |
+| `entity_status` | heating circuit state tile (myVAILLANT `HEATING`, `STANDBY`…); `HEATING` also lights the flame |
+| `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
+
+The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).

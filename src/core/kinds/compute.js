@@ -109,6 +109,11 @@ ApplianceCardBase.prototype._compute = function () {
     const pct = lvl != null ? lvl : vol != null && capOk ? (vol / cap) * 100 : null;
     m.hotPct = pct == null ? null : Math.max(0, Math.min(100, pct));
     m.hotL = vol != null ? vol : lvl != null && capOk ? (lvl * cap) / 100 : null;
+    // deuxième sonde : température de l'eau chaude en sortie (outlet_temperature), à côté de la sonde de chauffe (temperature)
+    m.outletVal = num(S(c.outlet_temperature));
+    // détecteur de fuite à côté du ballon (#989) : alerte, flaque sous le dessin
+    m.leak = isOn(S(c.leak));
+    if (m.leak) m.alerts.push("water_leak");
     if (base === "off" || base === "unavailable") m.status = base;
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
@@ -288,7 +293,10 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "chest_freezer" || kind === "drawer_freezer") {
     if (base === "off" || base === "unavailable") m.status = base;
     else m.status = powered ? "cooling" : "standby";
-    if (m.tempVal != null && m.tempVal > (c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12))) m.alerts.push("too_warm");
+    m.maxZ = c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12);
+    m.minZ = c.freezer_min_temperature ?? c.min_temperature;
+    if (m.tempVal != null && m.tempVal > m.maxZ) m.alerts.push("too_warm");
+    if (m.tempVal != null && m.minZ != null && m.tempVal < m.minZ) m.alerts.push("too_cold");
   } else if (kind === "ac_split" || kind === "heat_pump") {
     const isClim = main && domainOf(c.entity) === "climate";
     const mode = isClim ? String(main.state).toLowerCase() : null;
@@ -421,16 +429,19 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = powered ? "online" : watts > 0.5 ? "standby" : "off";
     else m.status = base === "running" ? "online" : base === "standby" ? "standby" : "off";
     m.load = watts !== null ? Math.max(0, Math.min(1, watts / (c.max_power || 300))) : 0.4;
-  } else if (kind === "ps5" || kind === "switch2") {
+  } else if (kind === "ps5" || kind === "switch2" || kind === "xbox_one") {
     // PlayStation 5 : la prise fait foi (éteinte / mode repos / allumée / en jeu au-dessus de gaming_threshold) ;
     // le media_player PlayStation Network donne « en jeu » et le titre du jeu, et sert seul s'il n'y a pas de prise
     // Nintendo Switch 2 : pas d'intégration, la prise seule suffit (veille 0,5 W, allumée 6 W, en jeu 18 W par défaut) ; « sw_sleep » = mode veille
     const sw2 = kind === "switch2", restSt = sw2 ? "sw_sleep" : "ps_rest";
+    // Xbox One (S) : même lecture que la PS5 ; l'intégration Xbox laisse l'état à « on » pendant un jeu et le signale par
+    // media_content_type « game » (une appli vidéo est « playing » avec le type « app »)
+    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
-    const mpOk = isMp && !BAD.includes(ms), playing = mpOk && ms === "playing";
+    const mpOk = isMp && !BAD.includes(ms), playing = mpOk && (xb ? ["on", "playing", "paused"].includes(ms) && main.attributes.media_content_type === "game" : ms === "playing");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    else if (watts !== null) m.status = watts > threshold ? (playing || watts > (c.gaming_threshold ?? (sw2 ? 18 : 100)) ? "ps_gaming" : "screen_on") : watts >= (c.standby_threshold ?? (sw2 ? 0.5 : 0.8)) ? restSt : "off";
-    else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
+    else if (watts !== null) m.status = watts > threshold ? (playing || watts > (c.gaming_threshold ?? gameW) ? "ps_gaming" : "screen_on") : watts >= (c.standby_threshold ?? restW) ? restSt : "off";
+    else if (mpOk) m.status = playing ? "ps_gaming" : ["on", "idle", "playing", "paused", "buffering"].includes(ms) ? "screen_on" : "off";
     else m.status = base === "unavailable" ? "unavailable" : base === "running" ? "screen_on" : base === "standby" ? restSt : "off";
     m.game = m.status === "ps_gaming" && playing ? main.attributes.media_title || null : null;
   } else if (kind === "desktop_pc" || kind === "laptop" || kind === "monitor") {
@@ -689,6 +700,10 @@ ApplianceCardBase.prototype._compute = function () {
     m.ftempVal = T ? T.conv(num(m.ftemp), m.ftemp) : num(m.ftemp);
     if (m.tempVal != null && m.tempVal > m.maxF) m.alerts.push("too_warm");
     if (m.ftempVal != null && m.ftempVal > m.maxZ) m.alerts.push("too_warm");
+    // seuils min (optionnels) : alerte « trop froid » pour le frigo et le congélateur
+    m.minF = c.min_temperature; m.minZ = c.freezer_min_temperature;
+    if (m.tempVal != null && m.minF != null && m.tempVal < m.minF) m.alerts.push("too_cold");
+    if (m.ftempVal != null && m.minZ != null && m.ftempVal < m.minZ) m.alerts.push("too_cold");
     // zone flex (3e compartiment à température réglable) : alerte seulement si un seuil est donné
     m.flexVal = m.flex && ["climate", "water_heater"].includes(domainOf(m.flex.entity_id)) ? num({ state: m.flex.attributes.current_temperature }) : num(m.flex);
     if (T && m.flexVal != null) m.flexVal = T.conv(m.flexVal, m.flex);
@@ -742,13 +757,16 @@ ApplianceCardBase.prototype._compute = function () {
     }
   }
   // estimate : temps restant et progression d'après la durée habituelle des cycles (médiane), si aucun capteur ne les donne
-  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && this._refDur && this._runStart) {
-    const el = Date.now() - this._runStart, left = (this._refDur - el) / 60000;
+  // typical_duration (minutes) : durée habituelle réglée à la main, prioritaire sur la médiane de l'historique (qui manque ou se trompe
+  // quand le cycle a de longues pauses sous le seuil) ; le départ du cycle vient alors de l'état de l'entité, sans capteur de puissance
+  const refMs = Number(c.typical_duration) > 0 ? Number(c.typical_duration) * 60000 : this._refDur;
+  if (c.estimate && m.status === "running" && ["washer", "washer_dryer", "dryer", "dishwasher"].includes(kind) && refMs && this._runStart) {
+    const el = Date.now() - this._runStart, left = (refMs - el) / 60000;
     if (!c.remaining) { if (left >= 1) { m.remaining = left; m.estimated = true; } else m.soon = true; }
-    if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / this._refDur) * 100));
+    if (!c.progress && m.progress == null) m.progress = Math.max(0, Math.min(99, (el / refMs) * 100));
   }
   if (isOn(m.door) || isOn(m.fdoor)) m.alerts.unshift("door_open");
   m.alerts = [...new Set(m.alerts)];
   return m;
 };
-
+

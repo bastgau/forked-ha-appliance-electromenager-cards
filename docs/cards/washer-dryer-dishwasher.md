@@ -45,9 +45,24 @@ power: sensor.dishwasher_plug_power
 estimate: true
 ```
 
+### Typical cycle duration (`typical_duration`)
+
+If the estimate stays on "Almost done" (a dishwasher with long pauses below `threshold`, split by the history into short cycles), or if there is no `power` history at all, set the usual duration of your program in minutes. It replaces the median of the history, and the start of the cycle is then taken from the state of `entity`, so no power sensor is needed:
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_status
+estimate: true
+typical_duration: 150
+```
+
 It works best when you mostly use the same program. A `remaining` or `progress` sensor, when set, wins over the estimate. Cycles are split like `last_cycle` (`threshold`, `cycle_gap`); at least one complete cycle in the history is needed.
 
 `progress_reverse: true` turns the progress bar into a countdown: it starts full and empties as the cycle runs, and is gone at 100 %.
+
+`progress_position: top` puts the progress bar above the information tiles, below the drawing when it sits on top, instead of below the tiles (`bottom`, default). It is in the visual editor too, and works on every standard card that has a progress bar. Ignored with `layout: split`.
+
+![Progress bar below the tiles (default) and above them](../994-progress-position.gif)
 
 The rest of this page is only needed if the card flickers during a cycle.
 
@@ -147,6 +162,35 @@ spin_power: 250
 ```
 
 [← All cards](../../README.md#the-cards)
+
+## Laundry to hang out / dishes to put away (`unload_entity`)
+
+Turn a helper on at the end of the cycle and the card shows that the machine must be emptied: red outline, red badge **Laundry to hang out** (washer), **Laundry to take out** (dryer, washer-dryer) or **Dishes to put away** (dishwasher). A tap on the card turns the helper off.
+
+- `unload_entity`: `input_boolean`, `switch` or `binary_sensor` (on = to empty). A `binary_sensor` is shown but can't be turned off by the card.
+- `unload_label`: your own text for the badge.
+- `unload_tap` (default `true`): `false` keeps the usual tap (more-info) and leaves the helper to your automations.
+
+```yaml
+type: custom:appliance-washer-card
+power: sensor.washer_power
+unload_entity: input_boolean.laundry_to_hang
+```
+
+Example automation, with the *Washer running* helper of the [cycle detection](#cycle-detection-stops-the-flicker) below: when the cycle ends, the laundry is to hang out.
+
+```yaml
+alias: Laundry to hang out
+triggers:
+  - trigger: state
+    entity_id: input_boolean.washer_running
+    from: "on"
+    to: "off"
+actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.laundry_to_hang
+```
 
 ## Washer-dryer
 

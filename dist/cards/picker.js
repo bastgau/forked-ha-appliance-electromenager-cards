@@ -4,7 +4,9 @@
 /* ------------------------------------------------------------------ */
 (() => {
   const TAG = 'appliance-card';
-  if (customElements.get(TAG)) return;
+  // customElements.get renvoie la carte provisoire (stub) des cartes chargées à la demande : on lit la vraie classe (picker.js est exclu de la réécriture du build)
+  const getReal = (t) => (window.__acHasReal ? window.__acHasReal(t) : customElements.get(t));
+  if (getReal(TAG)) return;
 
   const isOurs = (c) => c && /^appliance-.+-card$/.test(c.type) && c.type !== TAG;
   // Les 56 autres cartes se chargent en parallèle (dist/cards/*.js) et peuvent finir dans
@@ -83,17 +85,17 @@
   // Catégories du sélecteur de type : chaque carte appartient à une catégorie (les cartes non listées vont dans « home »).
   // Les « sous-catégories » sont les variantes de l'appareil (style, modèle, finition…), remontées en tête de l'éditeur.
   const CATS = {
-    kitchen: 'washer washer-dryer dryer dishwasher oven microwave fridge chest-freezer drawer-freezer hob air-fryer coffee-maker thermomix cookeo kettle toaster range-hood wine-cooler beer-tap contact-grill deep-fryer kitchen-timer oven-hob',
-    climate: 'water-heater thermo-heater fan-heater infrared-panel underfloor-heating radiator towel-dryer pellet-stove pellet-boiler gas-boiler diesel-heater water-heat-pump air-water-heat-pump ac-split portable-ac heat-pump vmc room-climate trv dehumidifier humidifier air-purifier airbowl breezer air-quality co2-monitor barometer weather-station weather fan ceiling-fan',
-    energy: 'solar solar-house energy-monitor battery ev-charger linky water-meter heat-meter gas-meter electric-meter ups smart-plug power-strip phone-charger tool-charger',
+    kitchen: 'washer washer-dryer dryer dishwasher oven microwave fridge chest-freezer drawer-freezer hob air-fryer coffee-maker thermomix cookeo kettle toaster range-hood wine-cooler beer-tap contact-grill bbq-thermometer deep-fryer kitchen-timer oven-hob',
+    climate: 'water-heater tankless-water-heater thermo-heater fan-heater heated-blanket infrared-panel underfloor-heating radiator towel-dryer pellet-stove pellet-boiler gas-boiler diesel-heater oil-furnace hydro-fireplace wood-stove water-heat-pump air-water-heat-pump ac-split portable-ac heat-pump vmc room-climate trv dehumidifier humidifier air-purifier airbowl breezer air-quality co2-monitor barometer weather-station weather fan ceiling-fan',
+    energy: 'solar solar-house energy-monitor battery solarbank ev-charger tesla linky water-meter heat-meter gas-meter gas-cylinder electric-meter ups smart-plug simple-switch power-strip phone-charger tool-charger',
     water: 'pool-pump dosing-pump pool-robot jacuzzi inflatable-spa sauna aquarium reef-aquarium irrigation rain-gauge plant-monitor water-pump industrial-pump sump-pump rainwater-tank water-valve smart-tap water-softener water-filter robot-mower-solo',
     security: 'barrier sliding-gate swing-gate garage-door mailbox smart-lock door-sensor motion-sensor alarm-keypad smoke-detector leak-detector camera nvr video-doorbell',
-    lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight ceiling-spot ceiling-globe christmas-tree garland led-strip hue-sync-box',
+    lighting: 'light-bulb color-bulb filament-bulb pendant-light pendant-cluster desk-lamp floor-lamp chandelier garden-spotlight pool-spot ceiling-spot ceiling-globe christmas-tree garland led-strip hue-sync-box',
     shutters: 'roller-shutter sliding-curtain venetian-blind swing-shutter pergola roof-window window awning double-awning',
-    media: 'tv htpc projector-screen av-receiver soundbar smart-speaker ps5 switch2 tv-box piano elliptical exercise-bike rowing-machine treadmill',
-    it: 'server-rack mini-pc nas internet-box desktop-pc monitor laptop printer printer-3d raspberry-pi poe-switch zigbee-coordinator wall-tablet',
+    media: 'tv htpc projector-screen av-receiver soundbar smart-speaker ps5 xbox-one switch2 tv-box piano elliptical exercise-bike rowing-machine treadmill',
+    it: 'server-rack mini-pc nas internet-box starlink desktop-pc monitor laptop printer printer-3d raspberry-pi poe-switch zigbee-coordinator wall-tablet',
     // catégorie par défaut des cartes non listées ; chaque carte doit pourtant être listée (build.js avertit sinon)
-    home: 'litter-box iron steam-station poubelle robot-vacuum-solo canister-vacuum wet-vacuum pet-feeder pet-fountain cat-flap scale air-compressor water-softener-generic generic',
+    home: 'foot-massager litter-box iron steam-station poubelle robot-vacuum-solo canister-vacuum wet-vacuum pet-feeder chicken-coop pet-fountain cat-flap scale toothbrush air-compressor water-softener-generic generic',
   };
   const CAT_ORDER = Object.keys(CATS);
   const CAT_OF = {};
@@ -135,6 +137,11 @@
     cs: { name: 'Appliance spotřebiče – Jedna karta' },
     da: { name: 'Appliance husholdningsapparater – Ét kort' },
     nb: { name: 'Appliance hvitevarer – Ett kort' },
+    sv: { appliance: 'Typ av apparat', name: 'Appliance hushållsapparater – Ett kort', desc: 'En enda post i kortväljaren: välj apparaten i redigeraren.', empty: 'Välj typ av apparat i redigeraren.',
+      opts: 'Kortväljare (på den här enheten)', single: 'Visa bara det enda Appliance-kortet', previews: 'Visa förhandsvisning av Appliance-kort i väljaren (långsammare)', nopreview: 'Stäng av förhandsvisning av alla anpassade kort',
+      hint: 'Inställningen sparas i den här webbläsaren (gör om den i telefonen). Ladda om sidan för att tillämpa den.',
+      category: 'Kategori', all: 'Alla kategorier',
+      cats: { kitchen: 'Kök och tvätt', climate: 'Värme, kyla och luft', energy: 'Energi och el', water: 'Pool, trädgård och vatten', security: 'Tillträde, säkerhet och sensorer', lighting: 'Belysning', shutters: 'Persienner och markiser', media: 'Nöje och multimedia', it: 'IT och nätverk', home: 'Robotar, husdjur och övrigt' } },
     hu: { name: 'Appliance háztartási gépek – Egyetlen kártya' },
     ro: { name: 'Appliance electrocasnice – Card unic' },
     ru: { appliance: 'Тип устройства', name: 'Appliance бытовая техника – Единая карточка', desc: 'Одна запись в списке карточек: выберите устройство внутри редактора.', empty: 'Выберите тип устройства в редакторе.',
@@ -165,7 +172,7 @@
         if (child) this.appendChild(child);
         // le chunk qui définit la carte n'est peut-être pas encore chargé : l'élément créé n'est alors qu'un HTMLElement
         // sans setConfig. On attend sa définition, puis on le met à niveau et on applique la config et hass les plus récents.
-        if (child && !customElements.get(tag)) {
+        if (child && !getReal(tag)) {
           if (typeof window.applianceLoadChunkForTag === 'function') window.applianceLoadChunkForTag(tag);
           customElements.whenDefined(tag).then(() => {
             if (this._child !== child) return; // type d'appareil changé entre-temps
@@ -200,8 +207,10 @@
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) {
       const opts = OPTIONS();
-      const first = opts[0] && opts[0].value;
-      const C = first && customElements.get(first);
+      // carte par défaut : lave-linge (sinon la première de la liste)
+      const def = opts.find((o) => o.value === 'appliance-washer-card') || opts[0];
+      const first = def && def.value;
+      const C = first && getReal(first);
       const stub = C && C.getStubConfig ? C.getStubConfig(hass) : {};
       return first ? wrap(first, stub || {}) : { type: 'custom:' + TAG };
     }
@@ -237,11 +246,11 @@
           if (!appliance || appliance === this._config.appliance) return;
           // nouveau type : on repart de la config par défaut de la carte choisie
           const pick = () => {
-            const C = customElements.get(appliance);
+            const C = getReal(appliance);
             const stub = C && C.getStubConfig ? C.getStubConfig(this._hass) : {};
             this._fire(wrap(appliance, stub || {}));
           };
-          if (!customElements.get(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
+          if (!getReal(appliance) && typeof window.applianceLoadChunkForTag === 'function') {
             window.applianceLoadChunkForTag(appliance).then(pick);
           } else pick();
         });
@@ -249,7 +258,7 @@
       }
       this._form.hass = this._hass;
       const T = tx(this._hass);
-      if (this._cat === undefined) this._cat = this._config.appliance ? catOf(this._config.appliance) : '';
+      if (this._cat === undefined) this._cat = ''; // « Toutes les catégories » : une carte neuve est préremplie (lave-linge), sans verrouiller sa catégorie
       const opts = optionsFor(this._hass).filter((o) => !this._cat || catOf(o.value) === this._cat);
       const catOpts = [{ value: '', label: T.all }].concat(CAT_ORDER.filter((k) => optionsFor(this._hass).some((o) => catOf(o.value) === k)).map((k) => ({ value: k, label: T.cats[k] })));
       this._form.data = { category: this._cat, appliance: opts.some((o) => o.value === this._config.appliance) ? this._config.appliance : '' };
@@ -288,10 +297,14 @@
         this._subTag = tag;
         if (this._sub) this._sub.remove();
         this._sub = null; this._subForm = null;
-        const C = tag && customElements.get(tag);
+        const C = tag && getReal(tag);
         if (tag && !C && typeof window.applianceLoadChunkForTag === 'function') {
-          window.applianceLoadChunkForTag(tag).then(() => {
-            if (this._subTag === tag && customElements.get(tag)) {
+          // la carte ET les libellés de l'éditeur (editor-labels) doivent être chargés avant de monter le sous-éditeur
+          Promise.all([
+            window.applianceLoadChunkForTag(tag),
+            typeof window.applianceLoadChunk === 'function' ? window.applianceLoadChunk('editor-labels') : Promise.resolve(),
+          ]).then(() => {
+            if (this._subTag === tag && getReal(tag)) {
               this._subTag = null;
               this._render();
             }

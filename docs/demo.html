@@ -118,7 +118,11 @@ const hass = () => ({
       set(data.entity_id, service === 'turn_off' ? 'off' : 'on', at); if (LIGHT_SEL[data.entity_id]) LIGHT_SEL[data.entity_id].value = states[data.entity_id].state; refresh();
     }
     if (cur && domain === 'homeassistant' && service !== 'toggle') { set(data.entity_id, service === 'turn_off' ? 'off' : 'on'); refresh(); }
+    if (cur && domain === 'lock' && /^(lock|unlock)$/.test(service)) { set(data.entity_id, service === 'lock' ? 'locked' : 'unlocked'); refresh(); }
+    if (cur && data.entity_id === 'number.tesla_limit') { set(data.entity_id, data.value); refresh(); }
+    if (cur && /^switch\.tesla_/.test(data.entity_id) && service !== 'toggle') { set(data.entity_id, service === 'turn_on' ? 'on' : 'off'); if (data.entity_id === 'switch.tesla_charge') set('sensor.tesla_charging', service === 'turn_on' ? 'charging' : 'stopped'); refresh(); }
     if (cur && domain === 'climate') {
+      if (data.entity_id === 'climate.tesla' && /^turn_o/.test(service)) set(data.entity_id, service === 'turn_on' ? 'heat_cool' : 'off');
       if (service === 'set_hvac_mode') { set(data.entity_id, data.hvac_mode); cur.attributes.hvac_action = data.hvac_mode === 'off' ? 'off' : 'heating'; }
       if (service === 'set_temperature') set(data.entity_id, states[data.entity_id].state, { ...states[data.entity_id].attributes, temperature: data.temperature }); // nouvel objet, comme Home Assistant
       refresh();
@@ -280,6 +284,21 @@ const SCEN = [
       select(ctl, 'PlayStation Network', 'media_player.ps5', [['playing', 'En jeu / Playing'], ['on', 'En ligne / Online'], ['off', 'Hors ligne / Offline']], 'on');
       set('media_player.ps5', 'on', { media_title: 'Astro Bot' });
       set('sensor.ps5_energy', 0.4, KWH);
+    } },
+  { kind: 'xbox-one', title: 'Xbox One',
+    cfg: { entity: 'media_player.xbox', switch: 'switch.xbox', power: 'sensor.xbox_power', energy: 'sensor.xbox_energy' },
+    build(ctl) {
+      set('switch.xbox', 'on');
+      range(ctl, 'Puissance', 'sensor.xbox_power', 0, 150, 0.5, 60, 'W', W);
+      set('media_player.xbox', 'on', { media_title: 'Forza Horizon 5', media_content_type: 'game' });
+      set('sensor.xbox_energy', 0.3, KWH);
+    } },
+  { kind: 'switch2', title: 'Nintendo Switch',
+    cfg: { model: 'switch', switch: 'switch.nsw', power: 'sensor.nsw_power', energy: 'sensor.nsw_energy' },
+    build(ctl) {
+      set('switch.nsw', 'on');
+      range(ctl, 'Puissance', 'sensor.nsw_power', 0, 20, 0.1, 11, 'W', W);
+      set('sensor.nsw_energy', 0.05, KWH);
     } },
   { kind: 'range-hood', title: 'Hotte aspirante',
     cfg: { power: 'sensor.hood_power', energy: 'sensor.hood_energy' },
@@ -711,6 +730,29 @@ const SCEN = [
       range(ctl, 'Puissance (+ charge)', 'sensor.battery_power', -5000, 5000, 50, 1800, 'W', W);
       range(ctl, 'Température', 'sensor.battery_temp', 0, 50, 1, 24, '°C', T);
     } },
+  { kind: 'tesla', title: 'Tesla', lang: true,
+    cfg: { entity_battery: 'sensor.tesla_battery', entity_range: 'sensor.tesla_range', entity_odometer: 'sensor.tesla_odometer', entity_status: 'binary_sensor.tesla_status', entity_shift: 'sensor.tesla_shift',
+      entity_location: 'device_tracker.tesla', entity_charging: 'sensor.tesla_charging', entity_charge_rate: 'sensor.tesla_charge_rate', entity_charge_power: 'sensor.tesla_charger_power',
+      entity_charge_energy: 'sensor.tesla_energy_added', entity_charge_end: 'sensor.tesla_full', entity_charge_limit: 'number.tesla_limit', entity_charge_switch: 'switch.tesla_charge',
+      entity_outside_temp: 'sensor.tesla_outside', entity_inside_temp: 'sensor.tesla_inside', entity_climate: 'climate.tesla', entity_lock: 'lock.tesla', entity_frunk: 'cover.tesla_frunk', entity_trunk: 'cover.tesla_trunk',
+      entity_windows: 'cover.tesla_windows', entity_charge_port: 'cover.tesla_port', entity_sentry: 'switch.tesla_sentry', entity_flash: 'button.tesla_flash', entity_honk: 'button.tesla_honk', entity_wake: 'button.tesla_wake',
+      entity_door_driver_front: 'binary_sensor.tesla_df', entity_door_driver_rear: 'binary_sensor.tesla_dr', entity_door_passenger_front: 'binary_sensor.tesla_pf', entity_door_passenger_rear: 'binary_sensor.tesla_pr',
+      entity_tire_fl: 'sensor.tesla_fl', entity_tire_fr: 'sensor.tesla_fr', entity_tire_rl: 'sensor.tesla_rl', entity_tire_rr: 'sensor.tesla_rr', price_per_kwh: 0.2, tire_min: 2.5 },
+    build(ctl) {
+      const KM = { unit_of_measurement: 'km' }, BAR = { unit_of_measurement: 'bar' }, ago = (id, h) => { states[id].last_changed = new Date(Date.now() - h * 36e5).toISOString(); };
+      select(ctl, 'Charge', 'sensor.tesla_charging', [['stopped', 'Arrêtée / Stopped'], ['charging', 'En charge / Charging'], ['complete', 'Terminée / Complete'], ['disconnected', 'Débranchée / Unplugged']], 'stopped'); ago('sensor.tesla_charging', 2);
+      select(ctl, 'Sélecteur', 'sensor.tesla_shift', [['p', 'P'], ['d', 'D'], ['r', 'R']], 'p'); ago('sensor.tesla_shift', 3);
+      range(ctl, 'Batterie', 'sensor.tesla_battery', 0, 100, 1, 80, '%', { unit_of_measurement: '%' });
+      range(ctl, 'Pneu arrière droit', 'sensor.tesla_rr', 1.5, 3.5, 0.1, 2.9, 'bar', BAR);
+      [['fl', 2.9], ['fr', 2.9], ['rl', 2.8]].forEach(([k, v]) => set(`sensor.tesla_${k}`, v, BAR));
+      set('sensor.tesla_range', 406.1, KM); set('sensor.tesla_odometer', 10673, KM); set('device_tracker.tesla', 'home');
+      set('sensor.tesla_charge_rate', 0, { unit_of_measurement: 'km/h' }); set('sensor.tesla_charger_power', 0, { unit_of_measurement: 'kW' }); set('sensor.tesla_energy_added', 14.4, KWH);
+      set('sensor.tesla_full', new Date(Date.now() + 54e5).toISOString()); set('number.tesla_limit', 80, { min: 50, max: 100, step: 1 }); set('switch.tesla_charge', 'off'); set('switch.tesla_sentry', 'on');
+      set('sensor.tesla_outside', 14.5, T); set('sensor.tesla_inside', 19.8, T); set('climate.tesla', 'off', { temperature: 21, min_temp: 15, max_temp: 28, target_temp_step: 0.5 }); set('lock.tesla', 'locked');
+      [['frunk', 'closed'], ['trunk', 'closed'], ['windows', 'closed'], ['port', 'open']].forEach(([k, v]) => set(`cover.tesla_${k}`, v, { _travel: 1 }));
+      ['flash', 'honk', 'wake'].forEach((k) => set(`button.tesla_${k}`, 'unknown'));
+      checks(ctl, [['En ligne', 'binary_sensor.tesla_status', true], ['Porte conducteur', 'binary_sensor.tesla_df', false], ['Arrière conducteur', 'binary_sensor.tesla_dr', false], ['Porte passager', 'binary_sensor.tesla_pf', false], ['Arrière passager', 'binary_sensor.tesla_pr', false]]);
+    } },
   { kind: 'ev-charger', title: 'Borne de recharge', lang: true,
     cfg: { entity_status: 'sensor.ev_status', entity_power: 'sensor.ev_power', entity_session_energy: 'sensor.ev_energy', entity_car_soc: 'sensor.car_soc', price_per_kwh: 0.2 },
     build(ctl) {
@@ -1062,6 +1104,12 @@ const SCEN = [
       range(ctl, 'Pression', 'sensor.hydrophore_pressure', 0, 8, 0.1, 3.4, 'bar', { unit_of_measurement: 'bar' });
       range(ctl, 'Débit', 'sensor.hydrophore_flow', 0, 40, 1, 22, 'L/min', { unit_of_measurement: 'L/min' });
       set('sensor.hydrophore_starts_today', 18, {}); set('sensor.hydrophore_energy', 1.4, KWH);
+    } },
+  { kind: 'rainwater-tank', title: "Récupérateur d'eau de pluie (ultrasons)", lang: true,
+    cfg: { model: 'barrel', entity_distance: 'sensor.cuve_distance', distance_empty: 150, distance_full: 10, tank_capacity: 500, entity_tank_rain: 'binary_sensor.rain' },
+    build(ctl) {
+      range(ctl, 'Distance', 'sensor.cuve_distance', 10, 150, 1, 60, 'cm', { unit_of_measurement: 'cm' });
+      select(ctl, 'Pluie', 'binary_sensor.rain', [['off', 'Non / No'], ['on', 'Oui / Yes']], 'on');
     } },
   { kind: 'ups', title: 'Onduleur', lang: true,
     cfg: { entity: 'sensor.ups_status_data', entity_charge: 'sensor.ups_battery_charge', entity_runtime: 'sensor.ups_battery_runtime', entity_load: 'sensor.ups_load', entity_power: 'sensor.ups_power', entity_input_voltage: 'sensor.ups_input_voltage' },

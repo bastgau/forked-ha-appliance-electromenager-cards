@@ -16,8 +16,8 @@
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sp-heat:var(--appliance-heat-color,#ff8a3d);--sp-cold:var(--appliance-cold-color,#2b9af9);
   --sp-alert:var(--appliance-alert-color,#db4437);--sp-ok:var(--appliance-ok-color,#43a047);--spd:1;--sp-led:#7a5cff}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .heating .badge{background:color-mix(in srgb,var(--sp-heat) 22%,transparent);color:var(--sp-heat)}
 .filtering .badge,.bubbles .badge,.jets .badge{background:color-mix(in srgb,var(--sp-cold) 22%,transparent);color:var(--sp-cold)}
@@ -307,13 +307,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity_status', ['climate', 'water_heater', 'switch', 'input_boolean', 'sensor', 'binary_sensor']),
         ent('entity_heater', ['switch', 'input_boolean', 'climate', 'binary_sensor']), ent('entity_filter', ['switch', 'input_boolean', 'binary_sensor']),
         ent('entity_bubbles', ['switch', 'input_boolean', 'binary_sensor']), ent('entity_jets', ['switch', 'input_boolean', 'binary_sensor']),
         ent('entity_light', ['light', 'switch', 'input_boolean']), ent('entity_cover', ['cover', 'binary_sensor', 'switch', 'input_boolean']),
         ent('entity_temp', ['sensor', 'climate', 'water_heater']), ent('entity_target_temp', ['climate', 'water_heater', 'number', 'input_number', 'sensor']),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
-        { name: 'price_per_kwh', selector: { number: { min: 0, step: 0.0001, mode: 'box' } } },
+        { name: 'price_per_kwh', selector: { text: {} } },
         ent('entity_ph', 'sensor'), ent('entity_chlorine', 'sensor'), ent('entity_timer', ['sensor', 'number', 'input_number']), ent('entity_error', ['sensor', 'binary_sensor']),
         { type: 'grid', name: '', schema: [
           num('filter_threshold', 0, 2000, 1, 'W'), num('bubbles_threshold', 0, 5000, 10, 'W'), num('heater_threshold', 0, 10000, 10, 'W'), num('power_max', 100, 10000, 10, 'W'),

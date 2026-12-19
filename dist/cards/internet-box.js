@@ -1,6 +1,6 @@
 /* Carte « Box internet » — custom:appliance-internet-box-card
- * Photos détourées : Freebox Pop (model: freebox_pop), Freebox Ultra (freebox_ultra), Freebox Delta (freebox_delta), SFR Box (model: sfr_box), Orange Livebox fibre (model: livebox), ASUS GT-BE98 (asus_gt_be98), ASUS RT-AC88U
- * (asus_rt_ac88u), ASUS RT-BE92U (asus_rt_be92u), ASUS RT-AC68U (asus_rt_ac68u), Xiaomi AX3000 NE (xiaomi_ax3000), TP-Link Deco M4 mesh (tplink_deco_m4) et routeur générique à antennes dessiné (router), chacune avec son dessin SVG
+ * Photos détourées : Freebox Pop (model: freebox_pop), Freebox Ultra (freebox_ultra), Freebox Delta (freebox_delta), Freebox Révolution (freebox_revolution), SFR Box (model: sfr_box), Orange Livebox fibre (model: livebox), ASUS GT-BE98 (asus_gt_be98), ASUS RT-AC88U
+ * (asus_rt_ac88u), ASUS RT-BE92U (asus_rt_be92u), ASUS RT-AC68U (asus_rt_ac68u), Xiaomi AX3000 NE (xiaomi_ax3000), TP-Link Deco M4 mesh (tplink_deco_m4), AVM FRITZ!Box 7590 / 7530 (fritzbox) et routeur générique à antennes dessiné (router), chacune avec son dessin SVG
  * vectoriel (illustration: svg) à la place de la photo.
  * Entités : état de la connexion (binary_sensor connectivity, sensor, device_tracker…), débit descendant / montant,
  * nombre d'appareils connectés, interrupteur Wi-Fi et bouton de redémarrage (tous facultatifs).
@@ -13,7 +13,7 @@
   const TAG = 'appliance-internet-box-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Internet box","online":"Online","offline":"Offline","unavailable":"Unavailable","download":"Download","upload":"Upload","devices":"Devices","wifi":"Wi-Fi","on":"On","off":"Off","reboot":"Restart","reboot_confirm":"Restart the box? The internet connection will be cut for a few minutes.","ping":"Ping","wan_ip":"WAN IP","uptime":"Uptime","cpu":"CPU","memory":"Memory","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Guest Wi-Fi","wifi_iot":"IoT Wi-Fi"},"da":{"name":"Router","online":"Online","offline":"Offline","unavailable":"Utilgængelig","download":"Download","upload":"Upload","devices":"Enheder","wifi":"Wi-Fi","on":"Til","off":"Fra","reboot":"Genstart","reboot_confirm":"Genstart routeren? Internetforbindelsen afbrydes i nogle minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Hukommelse","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gæste-Wi-Fi","wifi_iot":"IoT-Wi-Fi"},"de":{"name":"Internet-Box","online":"Online","offline":"Offline","unavailable":"Nicht verfügbar","download":"Download","upload":"Upload","devices":"Geräte","wifi":"WLAN","on":"Ein","off":"Aus","reboot":"Neustart","reboot_confirm":"Box neu starten? Die Internetverbindung ist einige Minuten unterbrochen.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Betriebszeit","cpu":"CPU","memory":"Speicher","wifi_24":"WLAN 2,4 GHz","wifi_5":"WLAN 5 GHz","wifi_6":"WLAN 6 GHz","wifi_guest":"Gast-WLAN","wifi_iot":"IoT-WLAN"},"es":{"name":"Router de internet","online":"En línea","offline":"Desconectado","unavailable":"No disponible","download":"Descarga","upload":"Subida","devices":"Dispositivos","wifi":"Wi-Fi","on":"Activado","off":"Desactivado","reboot":"Reiniciar","reboot_confirm":"¿Reiniciar el router? La conexión a internet se cortará durante unos minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tiempo en marcha","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de invitados","wifi_iot":"Wi-Fi IoT"},"fr":{"name":"Box internet","online":"En ligne","offline":"Hors ligne","unavailable":"Indisponible","download":"Descendant","upload":"Montant","devices":"Appareils","wifi":"Wi-Fi","on":"Activé","off":"Coupé","reboot":"Redémarrer","reboot_confirm":"Redémarrer la box ? La connexion internet sera coupée quelques minutes.","ping":"Ping","wan_ip":"IP WAN","uptime":"Disponibilité","cpu":"Processeur","memory":"Mémoire","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invités","wifi_iot":"Wi-Fi objets connectés"},"pt-BR":{"name":"Roteador de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Download","upload":"Upload","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o roteador? A conexão com a Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT"},"pt-PT":{"name":"Router de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Receção","upload":"Envio","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o router? A ligação à Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT"},"ru":{"name":"Роутер","online":"В сети","offline":"Не в сети","unavailable":"Недоступно","download":"Скачивание","upload":"Отдача","devices":"Устройства","wifi":"Wi-Fi","on":"Вкл","off":"Выкл","reboot":"Перезагрузить","reboot_confirm":"Перезагрузить роутер? Интернет-соединение прервётся на несколько минут.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Время работы","cpu":"ЦП","memory":"Память","wifi_24":"Wi-Fi 2.4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостевой Wi-Fi","wifi_iot":"IoT Wi-Fi"},"sr":{"name":"Интернет рутер","online":"На мрежи","offline":"Ван мреже","unavailable":"Недоступно","download":"Преузимање","upload":"Слање","devices":"Уређаји","wifi":"Wi-Fi","on":"Укључено","off":"Искључено","reboot":"Поново покрени","reboot_confirm":"Поново покренути рутер? Интернет веза ће бити прекинута на неколико минута.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Време рада","cpu":"Процесор","memory":"Меморија","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi за госте","wifi_iot":"IoT Wi-Fi"},"sr-Latn":{"name":"Internet ruter","online":"Na mreži","offline":"Van mreže","unavailable":"Nedostupno","download":"Preuzimanje","upload":"Slanje","devices":"Uređaji","wifi":"Wi-Fi","on":"Uključeno","off":"Isključeno","reboot":"Ponovo pokreni","reboot_confirm":"Ponovo pokrenuti ruter? Internet veza će biti prekinuta na nekoliko minuta.","ping":"Ping","wan_ip":"WAN IP","uptime":"Vreme rada","cpu":"Procesor","memory":"Memorija","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi za goste","wifi_iot":"IoT Wi-Fi"},"uk":{"name":"Інтернет-роутер","online":"У мережі","offline":"Не в мережі","unavailable":"Недоступно","download":"Завантаження","upload":"Вивантаження","devices":"Пристрої","wifi":"Wi-Fi","on":"Увімк.","off":"Вимк.","reboot":"Перезапустити","reboot_confirm":"Перезапустити роутер? Інтернет-з'єднання зникне на кілька хвилин.","ping":"Пінг","wan_ip":"WAN IP","uptime":"Час роботи","cpu":"ЦП","memory":"Пам'ять","wifi_24":"Wi-Fi 2,4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостьовий Wi-Fi","wifi_iot":"Wi-Fi для IoT"}};
+  const T = {"en":{"name":"Internet box","online":"Online","offline":"Offline","unavailable":"Unavailable","download":"Download","upload":"Upload","devices":"Devices","wifi":"Wi-Fi","on":"On","off":"Off","reboot":"Restart","reboot_confirm":"Restart the box? The internet connection will be cut for a few minutes.","ping":"Ping","wan_ip":"WAN IP","uptime":"Uptime","cpu":"CPU","memory":"Memory","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Guest Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"CPU temp.","data_received":"Received","data_sent":"Sent"},"da":{"name":"Router","online":"Online","offline":"Offline","unavailable":"Utilgængelig","download":"Download","upload":"Upload","devices":"Enheder","wifi":"Wi-Fi","on":"Til","off":"Fra","reboot":"Genstart","reboot_confirm":"Genstart routeren? Internetforbindelsen afbrydes i nogle minutter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Oppetid","cpu":"CPU","memory":"Hukommelse","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gæste-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","data_received":"Modtaget","data_sent":"Sendt"},"de":{"name":"Internet-Box","online":"Online","offline":"Offline","unavailable":"Nicht verfügbar","download":"Download","upload":"Upload","devices":"Geräte","wifi":"WLAN","on":"Ein","off":"Aus","reboot":"Neustart","reboot_confirm":"Box neu starten? Die Internetverbindung ist einige Minuten unterbrochen.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Betriebszeit","cpu":"CPU","memory":"Speicher","wifi_24":"WLAN 2,4 GHz","wifi_5":"WLAN 5 GHz","wifi_6":"WLAN 6 GHz","wifi_guest":"Gast-WLAN","wifi_iot":"IoT-WLAN","cpu_temp":"CPU-Temp.","data_received":"Empfangen","data_sent":"Gesendet"},"es":{"name":"Router de internet","online":"En línea","offline":"Desconectado","unavailable":"No disponible","download":"Descarga","upload":"Subida","devices":"Dispositivos","wifi":"Wi-Fi","on":"Activado","off":"Desactivado","reboot":"Reiniciar","reboot_confirm":"¿Reiniciar el router? La conexión a internet se cortará durante unos minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tiempo en marcha","cpu":"CPU","memory":"Memoria","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de invitados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","data_received":"Recibido","data_sent":"Enviado"},"fr":{"name":"Box internet","online":"En ligne","offline":"Hors ligne","unavailable":"Indisponible","download":"Descendant","upload":"Montant","devices":"Appareils","wifi":"Wi-Fi","on":"Activé","off":"Coupé","reboot":"Redémarrer","reboot_confirm":"Redémarrer la box ? La connexion internet sera coupée quelques minutes.","ping":"Ping","wan_ip":"IP WAN","uptime":"Disponibilité","cpu":"Processeur","memory":"Mémoire","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi invités","wifi_iot":"Wi-Fi objets connectés","cpu_temp":"Temp. CPU","data_received":"Reçu","data_sent":"Envoyé"},"pt-BR":{"name":"Roteador de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Download","upload":"Upload","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o roteador? A conexão com a Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","data_received":"Recebido","data_sent":"Enviado"},"pt-PT":{"name":"Router de Internet","online":"Online","offline":"Offline","unavailable":"Indisponível","download":"Receção","upload":"Envio","devices":"Dispositivos","wifi":"Wi-Fi","on":"Ligado","off":"Desligado","reboot":"Reiniciar","reboot_confirm":"Reiniciar o router? A ligação à Internet será interrompida durante alguns minutos.","ping":"Ping","wan_ip":"IP WAN","uptime":"Tempo de atividade","cpu":"CPU","memory":"Memória","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi de convidados","wifi_iot":"Wi-Fi IoT","cpu_temp":"Temp. CPU","data_received":"Recebido","data_sent":"Enviado"},"ru":{"name":"Роутер","online":"В сети","offline":"Не в сети","unavailable":"Недоступно","download":"Скачивание","upload":"Отдача","devices":"Устройства","wifi":"Wi-Fi","on":"Вкл","off":"Выкл","reboot":"Перезагрузить","reboot_confirm":"Перезагрузить роутер? Интернет-соединение прервётся на несколько минут.","ping":"Пинг","wan_ip":"WAN IP","uptime":"Время работы","cpu":"ЦП","memory":"Память","wifi_24":"Wi-Fi 2.4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостевой Wi-Fi","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. ЦП","data_received":"Получено","data_sent":"Отправлено"},"sr":{"name":"Интернет рутер","online":"На мрежи","offline":"Ван мреже","unavailable":"Недоступно","download":"Преузимање","upload":"Отпремање","devices":"Уређаји","wifi":"Wi-Fi","on":"Укључено","off":"Искључено","reboot":"Поново покрени","reboot_confirm":"Поново покренути рутер? Интернет веза ће бити прекинута на неколико минута.","ping":"Ping","wan_ip":"WAN IP","uptime":"Време рада","cpu":"CPU","memory":"Меморија","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi за госте","wifi_iot":"IoT Wi-Fi","cpu_temp":"Темп. CPU-а","data_received":"Примљено","data_sent":"Послато"},"sr-Latn":{"name":"Internet ruter","online":"Na mreži","offline":"Van mreže","unavailable":"Nedostupno","download":"Preuzimanje","upload":"Otpremanje","devices":"Uređaji","wifi":"Wi-Fi","on":"Uključeno","off":"Isključeno","reboot":"Ponovo pokreni","reboot_confirm":"Ponovo pokrenuti ruter? Internet veza će biti prekinuta na nekoliko minuta.","ping":"Ping","wan_ip":"WAN IP","uptime":"Vreme rada","cpu":"CPU","memory":"Memorija","wifi_24":"Wi-Fi 2.4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Wi-Fi za goste","wifi_iot":"IoT Wi-Fi","cpu_temp":"Temp. CPU-a","data_received":"Primljeno","data_sent":"Poslato"},"sv":{"name":"Internetbox","online":"Online","offline":"Offline","unavailable":"Otillgänglig","download":"Nedladdning","upload":"Uppladdning","devices":"Enheter","wifi":"Wi-Fi","on":"På","off":"Av","reboot":"Starta om","reboot_confirm":"Starta om boxen? Internetanslutningen bryts i några minuter.","ping":"Ping","wan_ip":"WAN-IP","uptime":"Drifttid","cpu":"CPU","memory":"Minne","wifi_24":"Wi-Fi 2,4 GHz","wifi_5":"Wi-Fi 5 GHz","wifi_6":"Wi-Fi 6 GHz","wifi_guest":"Gäst-Wi-Fi","wifi_iot":"IoT-Wi-Fi","cpu_temp":"CPU-temp.","data_received":"Mottaget","data_sent":"Skickat"},"uk":{"name":"Інтернет-роутер","online":"У мережі","offline":"Не в мережі","unavailable":"Недоступно","download":"Завантаження","upload":"Вивантаження","devices":"Пристрої","wifi":"Wi-Fi","on":"Увімк.","off":"Вимк.","reboot":"Перезапустити","reboot_confirm":"Перезапустити роутер? Інтернет-з'єднання зникне на кілька хвилин.","ping":"Пінг","wan_ip":"WAN IP","uptime":"Час роботи","cpu":"ЦП","memory":"Пам'ять","wifi_24":"Wi-Fi 2,4 ГГц","wifi_5":"Wi-Fi 5 ГГц","wifi_6":"Wi-Fi 6 ГГц","wifi_guest":"Гостьовий Wi-Fi","wifi_iot":"Wi-Fi для IoT","cpu_temp":"Темп. ЦП","data_received":"Отримано","data_sent":"Надіслано"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   /* Routeur générique à antennes : bloc graphite, 4 antennes articulées, voyants à l'avant (repère 300 × 200). */
@@ -38,7 +38,7 @@
      point d'émission des ondes Wi-Fi, LED, et dessin SVG vectoriel dans le même repère que la photo. */
   // afficheur à points de la Freebox Delta : l'heure réelle (fuseau de Home Assistant), police 3 × 5 points
   const DOTS = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001010010', 8: '111101111101111', 9: '111101111001111' };
-  const clockDots = (txt, cx, cy, p) => {
+  const clockDots = (txt, cx, cy, p, r = 2.3) => {
     const cols = [], col = (bits) => cols.push(bits); // une colonne = 5 bits (haut → bas)
     [...txt].forEach((ch, i) => {
       if (ch === ':') { cols.push(0, 0); col(0b01010); cols.push(0, 0); return; }
@@ -47,7 +47,7 @@
       if (i < txt.length - 1 && txt[i + 1] !== ':' && ch !== ':') cols.push(0);
     });
     const x0 = cx - (cols.length - 1) * p / 2, y0 = cy - 2 * p;
-    return cols.map((b, i) => [0, 1, 2, 3, 4].filter((y) => b & (1 << (4 - y))).map((y) => `<circle cx="${(x0 + i * p).toFixed(1)}" cy="${(y0 + y * p).toFixed(1)}" r="2.3"/>`).join('')).join('');
+    return cols.map((b, i) => [0, 1, 2, 3, 4].filter((y) => b & (1 << (4 - y))).map((y) => `<circle cx="${(x0 + i * p).toFixed(1)}" cy="${(y0 + y * p).toFixed(1)}" r="${r}"/>`).join('')).join('');
   };
 
   const MODELS = {
@@ -78,10 +78,24 @@
         <text x="149" y="38" fill="#e8e8ea" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="14">free</text>
         <circle cx="222.4" cy="34.0" r="9.5" fill="#d5d8de" stroke="#8c8f96" stroke-width="1.5"/>`,
     },
+    // freebox_revolution : Freebox Server Révolution (v6, Free), photo détourée ; l'afficheur jaune de la façade montre l'heure sur deux lignes (HH / MM)
+    freebox_revolution: {
+      label: 'Freebox Révolution', pw: 640, ph: 273, box: [70, 76.8, 160, 68.2], wave: [150, 74],
+      img: window.__acImg("internet-box",2),
+      // afficheur incliné comme la façade (vue 3/4)
+      led: `<ellipse class="ledglow rv" cx="43" cy="131" rx="34" ry="32"/><g transform="translate(43 131) skewY(9) translate(-43 -131)"><g class="dclock rv" data-cx="43" data-cy="131" data-p="5" data-r="2.5" data-rows="2"></g></g>`,
+      svg: `
+        <path d="M3 83 L190 3 L603 45 L633 100 L553 200 Z" fill="#26272a"/>
+        <path d="M3 83 L190 3 L603 45 L633 100 L553 200 Z" fill="none" stroke="#4a4c51" stroke-width="1.5"/>
+        <path d="M3 83 L553 200 L547 272 L5 163 Z" fill="#3a3b3e"/>
+        <path d="M553 200 L633 100 L633 157 L547 272 Z" fill="#141516"/>
+        <path d="M43 167 H88 V217 H43 Z" fill="#e01b1b"/><path d="M88 167 L127 178 L127 198 L88 217 Z" fill="#a51212"/>
+        <rect x="52" y="194" width="22" height="10" rx="1.5" fill="#eeeeef"/>`,
+    },
     // freebox_delta : Freebox Delta (Free), photo détourée ; le voyant s'allume sur le symbole Wi-Fi du dôme
     freebox_delta: {
       label: 'Freebox Delta', pw: 600, ph: 341, box: [70, 54, 160, 91], wave: [150, 50],
-      img: window.__acImg("internet-box",2),
+      img: window.__acImg("internet-box",3),
       led: `<g class="dclock" data-cx="300" data-cy="282.8" data-p="7.4"></g><ellipse class="ledglow" cx="287.9" cy="191.0" rx="14" ry="10"/><circle class="led" cx="287.9" cy="191.0" r="4"/>`,
       svg: `
         <path d="M12 232 V262 Q12 322 80 326 H520 Q588 322 588 262 V232 Z" fill="url(#ib-fbside)"/>
@@ -92,7 +106,7 @@
     // livebox : Orange Livebox fibre (6 / 7), photo détourée ; le voyant s'allume sur le liseré orange de la tranche gauche
     livebox: {
       label: 'Orange Livebox (fibre)', pw: 214, ph: 330, box: [96, 12, 107, 165], wave: [150, 10],
-      img: window.__acImg("internet-box",3),
+      img: window.__acImg("internet-box",4),
       led: `<ellipse class="ledglow" cx="45" cy="56" rx="12" ry="26"/><path class="led" d="M36 76 L40 76 Q41 54 57 41 L54 36 Q36 48 36 76Z"/>`,
       svg: `
         <rect x="8" y="34" width="70" height="288" rx="16" fill="#15171b"/>
@@ -112,7 +126,7 @@
     asus_gt_be98: {
       label: 'ASUS ROG Rapture GT-BE98', pw: 640, ph: 450, box: [72, 36, 156, 110], wave: [150, 32],
       waves: [[90, 50], [112, 36], [189, 36], [211, 50]],
-      img: window.__acImg("internet-box",4),
+      img: window.__acImg("internet-box",5),
       // rangée de voyants blancs sur l'avant, et voyant de la prise d'alimentation
       led: `<ellipse class="rogglow" cx="392" cy="305" rx="78" ry="42"/><ellipse class="ledglow" cx="324" cy="402" rx="50" ry="13"/><circle class="led" cx="361" cy="378" r="3.4"/>`,
       svg: ROUTER_FOR(640, 450),
@@ -120,14 +134,14 @@
     asus_rt_ac88u: {
       label: 'ASUS RT-AC88U', pw: 560, ph: 449, box: [80, 36, 140, 112], wave: [150, 32],
       waves: [[107, 43], [147, 39], [183, 39], [213, 36]],
-      img: window.__acImg("internet-box",5),
+      img: window.__acImg("internet-box",6),
       led: `<ellipse class="ledglow" cx="150" cy="330" rx="46" ry="11"/><circle class="led" cx="210" cy="342" r="3.4"/>`,
       svg: ROUTER_FOR(560, 449),
     },
     asus_rt_be92u: {
       label: 'ASUS RT-BE92U', pw: 420, ph: 489, box: [99, 32, 101, 118], wave: [150, 30],
       waves: [[107, 35], [135, 32], [163, 32], [191, 35]],
-      img: window.__acImg("internet-box",6),
+      img: window.__acImg("internet-box",7),
       // voyant d'état sur le panneau de gauche, et lueur de la bande rouge centrale
       led: `<rect class="rogglow" x="200" y="240" width="18" height="205" rx="9"/><ellipse class="ledglow" cx="35" cy="314" rx="12" ry="9"/><circle class="led" cx="35" cy="314" r="2.4"/>`,
       svg: ROUTER_FOR(420, 489),
@@ -135,14 +149,14 @@
     asus_rt_ac68u: {
       label: 'ASUS RT-AC68U', pw: 600, ph: 830, box: [105, 30, 90, 125], wave: [300, 31],
       waves: [[60, 76], [300, 31], [575, 8]],
-      img: window.__acImg("internet-box",7),
+      img: window.__acImg("internet-box",8),
       // voyants LAN/USB/wifi/alimentation sur la facade avant
       led: `<ellipse class="ledglow" cx="366" cy="729" rx="40" ry="10"/><circle class="led" cx="396" cy="729" r="3"/>`,
       svg: ROUTER_FOR(600, 830),
     },
     xiaomi_ax3000: {
       label: 'Xiaomi Mesh System AX3000 NE', pw: 300, ph: 588, box: [118, 30, 64, 125], wave: [150, 26],
-      img: window.__acImg("internet-box",8),
+      img: window.__acImg("internet-box",9),
       // barre lumineuse verticale sur la façade
       led: `<rect class="ledglow" x="140" y="56" width="22" height="150" rx="11"/><rect class="led" x="147" y="66" width="8" height="128" rx="4"/>`,
       svg: ROUTER_FOR(300, 588),
@@ -168,9 +182,26 @@
         <path d="M22 70 V430" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
         <g fill="#6f757d" font-family="system-ui,-apple-system,sans-serif" font-weight="600"><text x="120" y="338" font-size="19" text-anchor="middle" letter-spacing=".5">tp-link</text></g>`,
     },
+    // fritzbox : AVM FRITZ!Box 7590 / 7530 (AX), photo détourée (voyants éteints sur la photo) ; les voyants verts Power/DSL, WLAN et Fon/DECT
+    // s'allument en ligne (WLAN selon le Wi-Fi), Power/DSL clignote et Info passe au rouge hors ligne
+    fritzbox: {
+      label: 'AVM FRITZ!Box 7590 / 7530', pw: 600, ph: 291, box: [62, 60, 176, 85.3], wave: [150, 58],
+      img: window.__acImg("internet-box",10),
+      led: `<ellipse class="fbl fbp" cx="254.6" cy="159.7" rx="15.1" ry="3.2" transform="rotate(140.2 254.6 159.7)"/><ellipse class="fbl fbw" cx="285.1" cy="168.3" rx="14.3" ry="3.3" transform="rotate(138.6 285.1 168.3)"/><ellipse class="fbl fbf" cx="315.8" cy="177.6" rx="14.3" ry="3.5" transform="rotate(137.9 315.8 177.6)"/><ellipse class="fbl fbc" cx="347.3" cy="187.1" rx="14.2" ry="3.6" transform="rotate(137.0 347.3 187.1)"/><ellipse class="fbl fbi" cx="379.2" cy="197.3" rx="15.3" ry="3.8" transform="rotate(137.1 379.2 197.3)"/>`,
+      svg: `<defs><linearGradient id="ib-fztop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7ea"/></linearGradient></defs>
+        <path d="M30 168 L382 290 L420 288 L540 214 L540 228 L420 291 L380 291 L26 176 Z" fill="#3a3d42"/>
+        <path d="M22 150 L380 270 Q400 276 420 268 L540 196 L540 214 L420 286 Q400 292 380 288 L28 168 Z" fill="#d5d9dd"/>
+        <path d="M10 122 L172 6 Q180 1 192 4 L560 84 L540 196 L420 268 Q400 276 380 270 L22 150 Q6 142 10 122 Z" fill="url(#ib-fztop)"/>
+        <path d="M10 122 L172 6 Q180 1 192 4 L560 84" fill="none" stroke="#c9cdd2" stroke-width="1.5"/>
+        <path d="M222 14 L246 9 L546 74 L538 90 Z" fill="#d7262b"/>
+        <g stroke="#9e1a1e" stroke-width="1.6"><path d="M236.0 15.0 L532.0 78.0"/><path d="M237.2 18.6 L531.2 78.6"/><path d="M238.4 22.2 L530.4 79.2"/></g>
+        <ellipse cx="566" cy="140" rx="28" ry="58" fill="#eef0f2" stroke="#c4c8cd" stroke-width="1.5"/>
+        <g fill="#f4f5f6" stroke="#c9cdd2" stroke-width="1.2"><rect x="235.9" y="156.2" width="37.4" height="7.0" rx="3.5" transform="rotate(140.2 254.6 159.7)"/><rect x="267.3" y="164.7" width="35.6" height="7.3" rx="3.6" transform="rotate(138.6 285.1 168.3)"/><rect x="298.0" y="173.8" width="35.6" height="7.7" rx="3.9" transform="rotate(137.9 315.8 177.6)"/><rect x="329.6" y="183.1" width="35.3" height="8.0" rx="4.0" transform="rotate(137.0 347.3 187.1)"/><rect x="360.2" y="193.1" width="37.9" height="8.4" rx="4.2" transform="rotate(137.1 379.2 197.3)"/></g>
+        <text x="74" y="112" fill="#3c4046" font-family="system-ui,sans-serif" font-weight="800" font-size="19" transform="rotate(19 74 112)">FRITZ!Box</text>`,
+    },
     sfr_box: {
       label: 'SFR Box', pw: 139, ph: 205, box: [100, 28, 99, 146], wave: [150, 24],
-      img: window.__acImg("internet-box",9),
+      img: window.__acImg("internet-box",11),
       // fente lumineuse au-dessus de l'écran tactile
       led: `<rect class="ledglow" x="25" y="52" width="16" height="9" rx="4.5"/><rect class="led" x="28" y="55" width="10" height="2.6" rx="1.3"/>
             <rect class="wifitile" x="34" y="107" width="12" height="12" rx="2.5"/>`,
@@ -193,7 +224,7 @@
   const uptimeSeconds = (st) => {
     if (!st || /^(unavailable|unknown|none)$/i.test(String(st.state))) return NaN;
     const raw = String(st.state), n = parseFloat(raw.replace(',', '.'));
-    if ((st.attributes || {}).device_class === 'timestamp' || (!isFinite(n) && !isNaN(Date.parse(raw)))) { const ms = Date.now() - Date.parse(raw); return ms > 0 ? ms / 1000 : NaN; }
+    if ((st.attributes || {}).device_class === 'timestamp' || /^\d{4}-\d{2}-\d{2}[T ]\d/.test(raw) || (!isFinite(n) && !isNaN(Date.parse(raw)))) { const ms = Date.now() - Date.parse(raw); return ms > 0 ? ms / 1000 : NaN; }
     if (!isFinite(n)) return NaN;
     const u = String((st.attributes || {}).unit_of_measurement || 's').toLowerCase();
     return n * (u === 'd' ? 86400 : u === 'h' ? 3600 : u === 'min' ? 60 : u === 'ms' ? 0.001 : 1);
@@ -204,7 +235,7 @@
     const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
     return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
   };
-  const ALIAS = { generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
+  const ALIAS = { revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'freebox_pop'; };
 
   const ON_RE = /^(on|online|connected|connect[ée]|home|up|true|ok|available|running|active|1)$/i;
@@ -213,8 +244,8 @@
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --ib-ok:var(--appliance-ok-color,#43a047);--ib-alert:var(--appliance-alert-color,#db4437);--dn:#2f9bff;--up:#ff9f1a;--wifi:#4db2ff;--act:0;--spd:2s}
-.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.title{font-size:14px;font-weight:500;color:var(--primary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .online .badge{background:color-mix(in srgb,var(--ib-ok) 22%,transparent);color:var(--ib-ok)}
 .offline .badge{background:color-mix(in srgb,var(--ib-alert) 22%,transparent);color:var(--ib-alert)}
@@ -247,6 +278,8 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .offline .photo,.unavailable .photo{filter:saturate(.6) brightness(.85)}
 .unavailable .box{opacity:.6}
 .dclock circle{fill:#fff;filter:drop-shadow(0 0 1.2px rgba(60,66,76,.55))}
+.dclock.rv circle{fill:#ffe01a;filter:drop-shadow(0 0 1.5px #ffc400)}
+.online .ledglow.rv{--ledc:#ffd400;opacity:.28;animation:none}
 .ledglow{fill:var(--ledc,#fff);opacity:0;filter:blur(3px);transition:opacity .6s}
 .led{fill:var(--ledc,#fff);opacity:0;filter:drop-shadow(0 0 3px var(--ledc,#fff));transition:opacity .6s,fill .4s}
 .online .led{--ledc:#f4fbff;opacity:1}.online .ledglow{--ledc:#7fd0ff;opacity:.85;animation:ibled 3.2s ease-in-out infinite}
@@ -264,6 +297,9 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .online.wifion .anttip{animation:ibtip 1.8s ease-in-out infinite}
 @keyframes ibtip{0%,100%{opacity:.15}50%{opacity:1}}
 .rogglow{fill:#ff2a2a;opacity:0;filter:blur(7px)}
+.fbl{fill:#b8ff3c;opacity:0;filter:drop-shadow(0 0 3px #a6ff22);transition:opacity .6s}
+.online .fbp,.online .fbf,.online.wifion .fbw{opacity:.95}
+.offline .fbp{opacity:1;animation:ibblink 1.2s steps(2) infinite}.offline .fbi{fill:#ff3b30;filter:drop-shadow(0 0 3px #ff3b30);opacity:1;animation:ibblink 1.2s steps(2) infinite}
 .online .rogglow{animation:ibrog 2.6s ease-in-out infinite}
 @keyframes ibrog{0%,100%{opacity:.05}50%{opacity:.45}}
 @keyframes ibwave{0%{opacity:0;transform:translateY(6px)}25%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
@@ -356,7 +392,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const entity = pick(/freebox|sfr|livebox|bbox|box|wan|internet|connectivity/i, 'binary_sensor');
       const down = pick(/(download|down|rx).*(speed|rate)|(speed|rate).*(download|down)|download/i, 'sensor');
       const up = pick(/(upload|up|tx).*(speed|rate)|(speed|rate).*(upload|up)|upload/i, 'sensor');
-      return { model: /sfr/i.test(entity) ? 'sfr_box' : /livebox|orange/i.test(entity) ? 'livebox' : /ultra/i.test(entity) ? 'freebox_ultra' : /delta/i.test(entity) ? 'freebox_delta' : 'freebox_pop', ...(entity ? { entity } : {}), ...(down ? { entity_download: down } : {}), ...(up ? { entity_upload: up } : {}) };
+      return { model: /sfr/i.test(entity) ? 'sfr_box' : /livebox|orange/i.test(entity) ? 'livebox' : /ultra/i.test(entity) ? 'freebox_ultra' : /delta/i.test(entity) ? 'freebox_delta' : /revolution/i.test(entity) ? 'freebox_revolution' : 'freebox_pop', ...(entity ? { entity } : {}), ...(down ? { entity_download: down } : {}), ...(up ? { entity_upload: up } : {}) };
     }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
@@ -375,7 +411,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       try { t = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: (this._hass && this._hass.config && this._hass.config.time_zone) || undefined }).format(new Date()); }
       catch (e) { const d = new Date(); t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
       if (g.dataset.t === t) return;
-      g.dataset.t = t; g.innerHTML = clockDots(t, Number(g.dataset.cx), Number(g.dataset.cy), Number(g.dataset.p));
+      g.dataset.t = t;
+      const cx = Number(g.dataset.cx), cy = Number(g.dataset.cy), p = Number(g.dataset.p), r = Number(g.dataset.r) || undefined;
+      // afficheur sur deux lignes (Freebox Révolution) : heures en haut, minutes en bas
+      g.innerHTML = g.dataset.rows === '2' ? clockDots(t.slice(0, 2), cx, cy - p * 2.6, p, r) + clockDots(t.slice(3), cx, cy + p * 2.6, p, r) : clockDots(t, cx, cy, p, r);
     }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -408,11 +447,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <div class="tile hide" data-k="uptime"><div class="l"><ha-icon icon="mdi:clock-outline"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="cpu"><div class="l"><ha-icon icon="mdi:cpu-64-bit"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="memory"><div class="l"><ha-icon icon="mdi:memory"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="cpu_temp"><div class="l"><ha-icon icon="mdi:thermometer"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="data_received"><div class="l"><ha-icon icon="mdi:download-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          <div class="tile hide" data-k="data_sent"><div class="l"><ha-icon icon="mdi:upload-network"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_download));
-      const tgt = { download: 'entity_download', upload: 'entity_upload', devices: 'entity_devices', wifi: 'entity_wifi', ping: 'entity_ping', wan_ip: 'entity_wan_ip', uptime: 'entity_uptime', cpu: 'entity_cpu', memory: 'entity_memory' };
+      const tgt = { download: 'entity_download', upload: 'entity_upload', devices: 'entity_devices', wifi: 'entity_wifi', ping: 'entity_ping', wan_ip: 'entity_wan_ip', uptime: 'entity_uptime', cpu: 'entity_cpu', memory: 'entity_memory', cpu_temp: 'entity_cpu_temp', data_received: 'entity_data_received', data_sent: 'entity_data_sent' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]])));
       root.getElementById('ibctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
       this._root = root; this._built = true;
@@ -451,7 +493,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const c = this._c, r = this._root, card = this._card, m = this._model;
       const st = this._state();
       this._clock();
-      const wifiS = this._st(c.entity_wifi), wifiOn = !wifiS || String(wifiS.state).toLowerCase() === 'on';
+      const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
+      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
       card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
 
       // activité : débit cumulé / débit de référence (max_speed, 1000 Mb/s par défaut) → vitesse et visibilité des paquets
@@ -482,6 +525,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
 
       const dv = this._num(c.entity_devices), pg = this._num(c.entity_ping), cp = this._num(c.entity_cpu), mm = this._num(c.entity_memory);
+      const ct = this._num(c.entity_cpu_temp), rx = this._num(c.entity_data_received), tx = this._num(c.entity_data_sent);
       const V = {
         download: [!!this._st(c.entity_download) && c.show_download !== false, this._fmt(dn, dn < 10 ? 1 : 0), this._unit(c.entity_download) || 'Mb/s'],
         upload: [!!this._st(c.entity_upload) && c.show_upload !== false, this._fmt(up, up < 10 ? 1 : 0), this._unit(c.entity_upload) || 'Mb/s'],
@@ -492,6 +536,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         uptime: [!!this._st(c.entity_uptime) && c.show_uptime !== false, fmtUptime(uptimeSeconds(this._st(c.entity_uptime)), window.applianceLocale(this._c, this._hass)), ''],
         cpu: [!!this._st(c.entity_cpu) && c.show_cpu !== false, this._fmt(cp, 0), this._unit(c.entity_cpu) || '%'],
         memory: [!!this._st(c.entity_memory) && c.show_memory !== false, this._fmt(mm, 0), this._unit(c.entity_memory) || '%'],
+        cpu_temp: [!!this._st(c.entity_cpu_temp) && c.show_cpu_temp !== false, this._fmt(ct, ct < 10 ? 1 : 0), this._unit(c.entity_cpu_temp) || '°C'],
+        data_received: [!!this._st(c.entity_data_received) && c.show_data_received !== false, this._fmt(rx, rx < 100 ? 1 : 0), this._unit(c.entity_data_received)],
+        data_sent: [!!this._st(c.entity_data_sent) && c.show_data_sent !== false, this._fmt(tx, tx < 100 ? 1 : 0), this._unit(c.entity_data_sent)],
       };
       Object.entries(V).forEach(([k, [show, val, unit]]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`);
@@ -500,6 +547,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const small = document.createElement('small'); small.textContent = unit;
         el.querySelector('.v').replaceChildren(String(val), small);
       });
+      // extra_tiles : tuiles supplémentaires depuis n'importe quelle entité (température, ventilateurs, disque…)
+      window.applianceExtraTiles(this, r.querySelector('.tiles'), c.extra_tiles, this._hass, c);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG, ApplianceInternetBoxCard);
@@ -529,13 +578,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
+        { name: 'extra_tiles', selector: { object: {} } },
         ent('entity'), ent('entity_download', 'sensor'), ent('entity_upload', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_wifi', 'switch'), ent('entity_reboot'),
-        ent('entity_ping', 'sensor'), ent('entity_wan_ip', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_memory', 'sensor'),
+        ent('entity_ping', 'sensor'), ent('entity_wan_ip', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_cpu', 'sensor'), ent('entity_memory', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_data_received', 'sensor'), ent('entity_data_sent', 'sensor'),
         ent('entity_wifi_24', 'switch'), ent('entity_wifi_5', 'switch'), ent('entity_wifi_6', 'switch'), ent('entity_wifi_guest', 'switch'), ent('entity_wifi_iot', 'switch'),
         { name: 'max_speed', default: 1000, selector: { number: { min: 10, max: 10000, step: 10, mode: 'box', unit_of_measurement: 'Mb/s' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_download'), bool('show_upload'), bool('show_devices'), bool('show_wifi'), bool('show_ping'), bool('show_wan_ip'), bool('show_uptime'), bool('show_cpu'), bool('show_memory'), bool('show_cpu_temp'), bool('show_data_received'), bool('show_data_sent'), bool('animations')] },
       ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'internet_box_model' : s.name, this._hass);
     }

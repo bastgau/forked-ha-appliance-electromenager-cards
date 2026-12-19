@@ -54,14 +54,14 @@ const CSS_FILES = [
   "card", "illustration-shared", "washer-dryer", "dishwasher", "water-heater", "oven-microwave",
   "radiator", "cooktop", "vmc", "solar", "freezers", "printer-3d", "pool-pump", "pellet-stove",
   "fridge", "air-fryer", "coffee-maker", "tv", "range-hood", "ac-split", "heat-pump",
-  "towel-dryer", "server-rack", "desktop-pc", "laptop", "wine-cooler", "beer-tap", "av-receiver", "smart-speaker", "fan", "generic", "tool-charger", "ceiling-fan", "dehumidifier", "air-purifier", "airbowl", "monitor", "kettle-toaster", "iron-steam", "infrared-panel", "projector-screen", "plugs-piano-garland", "wet-vacuum", "dosing-pump", "fitness", "ps5", "switch2", "thermomix", "cookeo", "printer", "vmc-ventoxx", "photo-appliances", "air-compressor", "contact-grill", "deep-fryer",
+  "towel-dryer", "server-rack", "desktop-pc", "laptop", "wine-cooler", "beer-tap", "av-receiver", "smart-speaker", "fan", "generic", "tool-charger", "ceiling-fan", "dehumidifier", "air-purifier", "airbowl", "monitor", "kettle-toaster", "iron-steam", "infrared-panel", "projector-screen", "plugs-piano-garland", "wet-vacuum", "dosing-pump", "fitness", "ps5", "switch2", "xbox-one", "thermomix", "cookeo", "printer", "vmc-ventoxx", "photo-appliances", "air-compressor", "contact-grill", "deep-fryer",
 ].map((n) => `core/style/${n}.css`);
 /* Self-contained cards, each in its own IIFE: built as separate lazy chunks
  * (dist/cards/<name>.js). card-helpers and editor-labels define the
  * window.appliance* helpers the other 56 call, so the loader awaits them
  * first; the rest load in parallel. */
 const CARD_FILES = [
-  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "ev-charger", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "diesel-heater", "jacuzzi", "internet-box", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "rain-gauge", "plant-monitor", "co2-monitor", "litter-box", "barometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "solar-house", "htpc", "humidifier", "fan-heater", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "wall-tablet", "breezer", "video-doorbell",
+  "card-helpers", "editor-labels", "aquarium", "reef-aquarium", "linky", "battery", "solarbank", "ev-charger", "tesla", "robot-vacuum", "robot-mower", "pellet-boiler", "gas-boiler", "water-heat-pump", "air-water-heat-pump", "diesel-heater", "oil-furnace", "hydro-fireplace", "wood-stove", "tankless-water-heater", "foot-massager", "jacuzzi", "internet-box", "starlink", "hue-sync-box", "door-sensor", "motion-sensor", "alarm-keypad", "air-quality", "pet-feeder", "portable-ac", "access", "sauna", "pumps", "pool-robot", "ups", "underfloor-heating", "lights", "shutters", "water-meter", "gas-meter", "electric-meter", "trv", "room-climate", "mailbox", "smoke-detector", "smart-lock", "cat-flap", "pet-fountain", "soundbar", "leak-detector", "mini-pc", "nas", "tv-box", "scale", "thermo-heater", "water-valves", "water-softener", "camera", "poe-switch", "raspberry-pi", "water-filter", "irrigation", "led-strip", "rain-gauge", "gas-cylinder", "bbq-thermometer", "plant-monitor", "co2-monitor", "litter-box", "barometer", "weather-station", "energy-monitor", "kitchen-timer", "oven-hob", "weather", "chicken-coop", "solar-house", "htpc", "humidifier", "fan-heater", "heated-blanket", "simple-switch", "inflatable-spa", "heat-meter", "poubelle", "picker", "zigbee-coordinator", "wall-tablet", "breezer", "video-doorbell", "toothbrush",
 ].map((n) => `cards/${n}.js`);
 /* Fork : tout notre code vit dans src/forked/*.js, construit comme des chunks à la demande (dist/cards/forked-<nom>.js).
    Les listes ci-dessus ne sont pas modifiées : plus de conflit avec l'amont. */
@@ -158,6 +158,9 @@ const chunks = Object.fromEntries(CARD_FILES.map((f) => {
   }
   return [name, code];
 }));
+// empreinte de card-helpers, vérifiée par le chargeur : un fichier périmé en cache est détecté et rechargé (#990)
+const HELPERS_ID = require("crypto").createHash("sha256").update(chunks["card-helpers"].replace(/\r\n/g, "\n")).digest("hex").slice(0, 12);
+chunks["card-helpers"] += `\nwindow.__acHelpers="${HELPERS_ID}";\n`;
 const assetNames = [...assetGroups.keys()].sort();
 const assetChunks = Object.fromEntries(assetNames.map((g) => [g, `window.__acRegisterAssets(${JSON.stringify(g)},${JSON.stringify(assetGroups.get(g))});\n`]));
 
@@ -334,6 +337,16 @@ const loader = `
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
+  // card-helpers d'une autre version : page ouverte pendant la mise à jour, l'ancien fichier reste alors en cache sous la nouvelle adresse.
+  // Les cartes appelleraient des fonctions absentes (« Erreur de configuration », #990) : on le recharge à une adresse jamais vue.
+  const freshHelpers = async () => {
+    for (const d of [0, 800, 2500]) {
+      if (w.__acHelpers === "${HELPERS_ID}") return;
+      await new Promise((r) => setTimeout(r, d));
+      try { await import(new URL(\`cards/card-helpers.js?v=${VERSION_STR}&t=\${Date.now()}\`, base).href); } catch (e) { /* essai suivant */ }
+    }
+    if (w.__acHelpers !== "${HELPERS_ID}") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
+  };
   const chunkPromises = new Map();
   const loadChunk = (name) => {
     if (!name) return Promise.resolve();
@@ -342,7 +355,7 @@ const loader = `
       // une carte s'appuie sur les fonctions de card-helpers (window.applianceTemp, applianceChanged…) dès son premier rendu :
       // son fichier n'est donc chargé qu'une fois card-helpers prêt, sinon une carte affichée tôt plante et reste vide
       const after = name === "card-helpers" ? Promise.resolve() : loadChunk("card-helpers");
-      p = after.then(() => importRetry(\`cards/\${name}.js\`))
+      p = after.then(() => importRetry(\`cards/\${name}.js\`)).then(() => (name === "card-helpers" ? freshHelpers() : undefined))
         .catch((e) => {
           console.error(\`ha-appliance-electromenager-cards: chunk "\${name}" failed to load\`, e);
           chunkPromises.delete(name);
@@ -537,13 +550,16 @@ const loader = `
                 loadChunk("editor-labels"),
                 new Promise((resolve) => onReal(ek, resolve)),
                 loadChunk(chunkName),
-              ]).then(([, Cls]) => {
-                if (!this._impl) this._impl = new Cls();
-                if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
-                if (this._h) this._impl.hass = this._h;
-                if (this._cfg) this._impl.setConfig(this._cfg);
-              });
+              ]).then(([, Cls]) => this._mount(Cls));
             }
+            _mount(Cls) {
+              if (!this._impl) this._impl = new Cls();
+              if (this.isConnected && this._impl.parentNode !== this) this.replaceChildren(this._impl);
+              if (this._h) this._impl.hass = this._h;
+              if (this._cfg) this._impl.setConfig(this._cfg);
+            }
+            // l'éditeur réel est chargé à la demande : on expose son formulaire une fois monté
+            get _form() { return this._impl ? this._impl._form : undefined; }
             connectedCallback() {
               if (this._impl && this._impl.parentNode !== this) this.replaceChildren(this._impl);
             }
