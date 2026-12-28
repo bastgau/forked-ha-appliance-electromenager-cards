@@ -16,7 +16,7 @@
   const CSS = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--th-heat:var(--appliance-heat-color,#ff6a3d);--th-cold:#3d9bff}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .heating .badge{background:color-mix(in srgb,var(--th-heat) 22%,transparent);color:var(--th-heat)}
@@ -283,6 +283,7 @@ svg{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));height
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { name: 'stage_count', selector: { number: { min: 1, max: 4, step: 1, mode: 'box' } } },
         ...N.map((i) => ({ type: 'grid', name: '', schema: [ent(`stage_${i}_power`, 'sensor'), ent(`stage_${i}_energy`, 'sensor')] })),
         { name: 'stage_threshold', selector: { number: { min: 0, max: 5000, step: 1, mode: 'box', unit_of_measurement: 'W' } } },

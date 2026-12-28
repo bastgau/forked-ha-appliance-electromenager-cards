@@ -2,7 +2,7 @@
 
 `custom:appliance-pet-feeder-card`
 
-**Pet feeder** with a cut-out photo of the **Aqara Smart Pet Feeder C1** (`model: aqara_c1`, Zigbee2MQTT `ZNCWWSQ01LM`). All entities are optional.
+**Pet feeder** with a cut-out photo of the **Aqara Smart Pet Feeder C1** (`model: aqara_c1`, Zigbee2MQTT `ZNCWWSQ01LM`), or of the **PETKIT Fresh Element Solo** (`model: petkit_solo`, see below). All entities are optional.
 
 Animations: kibbles fall from the hatch into the bowl while it feeds, the pile in the bowl grows with the portions of the day, the screen lights up, the screen blinks red on error, a padlock shows when the child lock is on. A feed is detected when you press the button or when the portions of the day increase.
 
@@ -10,9 +10,11 @@ Buttons: **Feed**, LED indicator, child lock. A click on the Mode tile switches 
 
 ## Options
 
-- `entity_feed` (select, button or switch: the Zigbee2MQTT `feed` entity), `feed_option` (option sent to a select, default `start`)
+- `entity_feed` (select, button or switch: the Zigbee2MQTT `feed` entity; or a `text` entity that takes an amount), `feed_option` (option sent to a select, default `start`), `feed_amount` (grams written in a `text` entity, default 10)
+- `entity_feeding` (binary sensor: feeding in progress), `entity_planned` (grams planned today: the Weight tile shows dispensed / planned and the bowl fills accordingly), `entity_schedule` (switch: feeding schedule button), `entity_desiccant_reset` (button, asks for confirmation)
 - `entity_portions` (`portions_per_day`), `entity_weight` (`weight_per_day`), `entity_serving` (`serving_size`, number), `entity_portion_weight` (`portion_weight`, number), `entity_source` (`feeding_source`)
 - `entity_error`, `entity_led` (`led_indicator`, switch), `entity_child_lock` (switch), `entity_mode` (select)
+- `entity_desiccant` (days left of the desiccant bag, red at `desiccant_low` days or less, default 5), `entity_last_feed` (time of the last meal: timestamp sensor or `input_datetime`), `show_desiccant`, `show_last_feed`
 - `daily_goal` (portions of the day that fill the bowl, default 6)
 - Food reserve (see below): `entity_level`, `hopper_capacity` (g, default 1500), `daily_consumption` (g per day, optional), `food_low` (alert threshold in %, default 25), `show_level`, `show_autonomy`
 - `animations` (default true), `compact: true`, `transparent: true`, `illustration_size` (%)
@@ -72,3 +74,31 @@ actions:
         {{ [states('input_number.feeder_hopper_grams') | float(0)
            - (trigger.to_state.state | float(0) - trigger.from_state.state | float(0)), 0] | max }}
 ```
+
+## PETKIT Fresh Element Solo
+
+<p align="center"><img src="../1041-petkit-solo.gif" width="380" alt="PETKIT Fresh Element Solo: feeding, then low food and desiccant to replace"></p>
+
+`model: petkit_solo` shows a cut-out photo of the **PETKIT Fresh Element Solo**: kibbles seen through the smoked hopper at the level of `entity_level`, kibbles falling from the chute during a feed, the pile in the bowl growing with what was dispensed today, and a light on the base (blue, red when food is low or on error).
+
+Made for the [PetKit integration by Jezza34000](https://github.com/Jezza34000/homeassistant_petkit) (HACS). Added from the card picker, the card finds the entities of the feeder by itself, whatever the language of your entity ids.
+
+```yaml
+type: custom:appliance-pet-feeder-card
+model: petkit_solo
+entity_feed: text.petkit_solo_manual_feed
+feed_amount: 10                                      # grams: 10, 20, 30, 40 or 50 on the Solo
+entity_feeding: binary_sensor.petkit_solo_feeding
+entity_level: binary_sensor.petkit_solo_food_level
+entity_portions: sensor.petkit_solo_times_dispensed
+entity_weight: sensor.petkit_solo_total_dispensed
+entity_planned: sensor.petkit_solo_total_planned
+entity_desiccant: sensor.petkit_solo_desiccant_left_days
+entity_desiccant_reset: button.petkit_solo_reset_desiccant
+entity_schedule: switch.petkit_solo_feeding_schedule
+entity_child_lock: switch.petkit_solo_child_lock
+entity_led: switch.petkit_solo_indicator_light
+entity_error: sensor.petkit_solo_error_message
+```
+
+The entity names above are examples. The Solo only reports whether there is enough food or not, so the hopper level is approximate: well filled when OK, almost empty on a problem. `entity_level` also accepts a text sensor (`normal`, `low`, `empty`), grams or %. With other integrations, `entity_feed` can be a `button` or a `select`.

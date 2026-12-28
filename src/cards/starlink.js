@@ -19,7 +19,7 @@
 
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;--sl-c:#42a5f5;--sl-dl:1s;--sl-ul:1.4s}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap;background:color-mix(in srgb,var(--sl-c) 22%,transparent);color:var(--sl-c)}
 .dev{cursor:pointer;margin-top:2px}.dev svg{display:block;width:100%;max-width:calc(330px * var(--illus-scale,1));margin:auto;overflow:visible}
@@ -389,6 +389,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('trend_hours', 1, 168, 1, 24, 'h'), num('tilt', 0, 60, 1, undefined, '°')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),

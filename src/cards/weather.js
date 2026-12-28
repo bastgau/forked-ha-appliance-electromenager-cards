@@ -16,9 +16,16 @@
   const RAD = Math.PI / 180;
 
   // ---------- calculs astronomiques (sans dépendance) ----------
-  // lever / coucher du soleil pour un jour et une position (équation du lever de soleil) ; null aux latitudes polaires
-  const sunTimes = (date, lat, lon) => {
-    const jd = (d) => d.getTime() / 86400000 + 2440587.5, d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  // date civile (aaaa-mm-jj) d'un instant dans un fuseau IANA (tz), ou dans celui du navigateur
+  const ymd = (d, tz) => {
+    if (tz) { try { return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { /* fuseau inconnu */ } }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  // lever / coucher du soleil pour un jour et une position (équation du lever de soleil) ; null aux latitudes polaires.
+  // tz : fuseau du lieu, pour prendre « aujourd'hui » dans le calendrier du lieu et non celui du navigateur
+  const sunTimes = (date, lat, lon, tz) => {
+    const [Y, Mo, Da] = ymd(date, tz).split('-').map(Number);
+    const jd = (d) => d.getTime() / 86400000 + 2440587.5, d = tz ? new Date(Date.UTC(Y, Mo - 1, Da, 12)) : new Date(Y, Mo - 1, Da, 12);
     const n = Math.round(jd(d) - 2451545.0 + 0.0008), Js = n - lon / 360;
     const M = (357.5291 + 0.98560028 * Js) % 360, C = 1.9148 * Math.sin(M * RAD) + 0.02 * Math.sin(2 * M * RAD) + 0.0003 * Math.sin(3 * M * RAD);
     const L = (M + C + 180 + 102.9372) % 360, Jt = 2451545.0 + Js + 0.0053 * Math.sin(M * RAD) - 0.0069 * Math.sin(2 * L * RAD);
@@ -139,7 +146,7 @@ ha-card{container-type:inline-size}
 .glass{background:var(--wc-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--wc-line);border-radius:14px;margin-top:10px;padding:8px 10px;text-shadow:none}
 .glass .t{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;opacity:.8;margin-bottom:6px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .alert{display:flex;align-items:center;gap:8px;background:rgba(255,152,0,.88);color:#1d1100;font-size:13px;font-weight:600;padding:7px 10px;border-radius:12px;margin-top:10px;cursor:pointer;text-shadow:none}
-.alert.red{background:rgba(229,57,53,.92);color:#fff}.alert.hide{display:none}
+.alert.red{background:rgba(229,57,53,.92);color:#fff}.alert.yellow{background:rgba(255,214,0,.9);color:#1d1600}.alert.hide{display:none}
 .alert svg{width:18px;height:18px;flex:0 0 auto}.alert span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hours{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px}.hours::-webkit-scrollbar{display:none}
 .hr{flex:0 0 auto;min-width:46px;text-align:center;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -206,17 +213,28 @@ ha-card{container-type:inline-size}
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     _fmt(v, d = 0) { try { return new Intl.NumberFormat(this._loc(), { maximumFractionDigits: d }).format(v); } catch (e) { return String(Math.round(v * 10 ** d) / 10 ** d); } }
     _st(id) { const s = id && this._hass.states[id]; return s && !/^(unavailable|unknown)$/i.test(String(s.state)) ? s : null; }
-    _hm(d) { try { return d.toLocaleTimeString(this._loc(), { hour: '2-digit', minute: '2-digit', hour12: this._hass && this._hass.locale && /^(12|24)$/.test(this._hass.locale.time_format) ? this._hass.locale.time_format === '12' : undefined }); } catch (e) { return d.toTimeString().slice(0, 5); } }
+    // fuseau du lieu (option timezone, nom IANA comme Pacific/Tahiti) ; vide ou inconnu : celui du navigateur
+    _tz() {
+      const z = String((this._c && this._c.timezone) || '').trim();
+      if (z === this._tzIn) return this._tzOk;
+      this._tzIn = z; this._tzOk = undefined;
+      if (z) { try { new Intl.DateTimeFormat('en', { timeZone: z }); this._tzOk = z; } catch (e) { /* fuseau inconnu : on garde celui du navigateur */ } }
+      return this._tzOk;
+    }
+    _hm(d) { const tz = this._tz(); try { return d.toLocaleTimeString(this._loc(), { hour: '2-digit', minute: '2-digit', hour12: this._hass && this._hass.locale && /^(12|24)$/.test(this._hass.locale.time_format) ? this._hass.locale.time_format === '12' : undefined, ...(tz ? { timeZone: tz } : {}) }); } catch (e) { return d.toTimeString().slice(0, 5); } }
+    _sameDay(a, b) { const tz = this._tz(); return ymd(a, tz) === ymd(b, tz); }
     _cond(cond) { return (this._hass.localize && this._hass.localize(`component.weather.entity_component._.state.${cond}`)) || String(cond || '').replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase()); }
     _pos() { const c = this._c, cf = (this._hass && this._hass.config) || {}; return { lat: fin(num(c.latitude)) ? num(c.latitude) : num(cf.latitude), lon: fin(num(c.longitude)) ? num(c.longitude) : num(cf.longitude) }; }
-    // nuit : entité soleil si disponible, sinon calcul d'après la position
+    // nuit : entité soleil si disponible, sinon calcul d'après la position. Une carte placée loin de Home Assistant (latitude / longitude
+    // à plus de 1° du lieu de Home Assistant) calcule toujours : sun.sun suit le lieu de Home Assistant, pas celui de la carte
     _night(at) {
-      const now = !at;
-      const sun = now && this._st(this._c.entity_sun);
+      const now = !at, c = this._c, cf = (this._hass && this._hass.config) || {};
+      const far = [['latitude', 'latitude'], ['longitude', 'longitude']].some(([k, h]) => fin(num(c[k])) && fin(num(cf[h])) && Math.abs(num(c[k]) - num(cf[h])) > 1);
+      const sun = now && !far && this._st(c.entity_sun);
       if (sun && /^(above|below)_horizon$/.test(sun.state)) return sun.state === 'below_horizon';
       const { lat, lon } = this._pos(), d = at || new Date();
       if (!fin(lat) || !fin(lon)) return false;
-      const st = sunTimes(d, lat, lon);
+      const st = sunTimes(d, lat, lon, this._tz());
       return st ? !(d >= st.rise && d <= st.set) : false;
     }
 
@@ -273,7 +291,7 @@ ha-card{container-type:inline-size}
       if (this._sceneKey !== key) { this._sceneKey = key; const s = sceneHTML(cond, night), el = r.getElementById('wcscene'); el.className = `scene ${s.cls}`; el.innerHTML = s.html; }
       // temps actuel
       const tu = a.temperature_unit || (hass.config && hass.config.unit_system && hass.config.unit_system.temperature) || '°C', tv = num(a.temperature);
-      const fc = this._fc || { daily: [], hourly: [] }, today = fc.daily.find((x) => new Date(x.datetime).toDateString() === new Date().toDateString()) || fc.daily[0] || {};
+      const fc = this._fc || { daily: [], hourly: [] }, today = fc.daily.find((x) => this._sameDay(new Date(x.datetime), new Date())) || fc.daily[0] || {};
       const place = c.name || a.friendly_name || (hass.config && hass.config.location_name) || this._t('name');
       this._set('wchead', `<div><div class="place">${esc(place)}</div><div class="cond">${esc(!c.entity ? this._t('pick_entity') : ws ? this._cond(cond) : this._t('name'))}</div></div>`);
       this._set('wcbig', `<div class="temp">${fin(tv) ? this._fmt(tv, 1) : '--'}<sup>${esc(tu)}</sup></div>${ICON(cond, night)}`);
@@ -289,8 +307,20 @@ ha-card{container-type:inline-size}
       const a = s.attributes || {}, st = String(s.state).toLowerCase();
       // binary_sensor : « on » ; sensor Météo-France : couleur dans l'état (vert / jaune / orange / rouge) ou texte ; sinon tout état non vide hors « off / none / vert »
       if (/^(off|none|aucune|vert|green|0|ok|no)$/.test(st) || (!s.entity_id.startsWith('binary_sensor.') && st === '')) { el.classList.add('hide'); return; }
-      const txt = a.headline || a.event || a.message || a.description || (s.entity_id.startsWith('binary_sensor.') ? a.friendly_name : s.state) || this._t('alert');
-      el.classList.remove('hide'); el.classList.toggle('red', /rouge|red|extreme|severe/.test(st + ' ' + String(a.severity || '').toLowerCase()));
+      // niveau (#1011) : couleur de l'état (Météo-France : Jaune / Orange / Rouge) ou gravité CAP / Meteoalarm (moderate = jaune,
+      // severe = orange, extreme = rouge) ; inconnu : orange
+      const lv = `${st} ${String(a.severity || '').toLowerCase()} ${String(a.awareness_level || a.level || '').toLowerCase()}`;
+      const level = /rouge|\bred\b|extreme/.test(lv) ? 'red' : /orange|severe/.test(lv) ? 'orange' : /jaune|yellow|moderate|minor/.test(lv) ? 'yellow' : 'orange';
+      // types de vigilance (Météo-France : un attribut par phénomène, « Orages: Jaune ») : ceux qui ne sont pas au vert
+      const COL = /^(jaune|orange|rouge|yellow|red)$/i;
+      const types = Object.entries(a).filter(([k, v]) => COL.test(String(v).trim()) && !/^(friendly_name|icon|attribution|severity|level|awareness_level|unit_of_measurement)$/.test(k))
+        .sort((x, y) => ['rouge', 'red', 'orange', 'jaune', 'yellow'].indexOf(String(x[1]).toLowerCase()) - ['rouge', 'red', 'orange', 'jaune', 'yellow'].indexOf(String(y[1]).toLowerCase()))
+        .map(([k]) => k.replace(/_+/g, ' ').replace(/^./, (x) => x.toUpperCase()));
+      const own = a.headline || a.event || a.message || a.description;
+      const txt = own || (types.length || COL.test(st) ? `${this._t('alert_' + level)}${types.length ? ` : ${types.join(', ')}` : ''}` : '')
+        || (s.entity_id.startsWith('binary_sensor.') ? a.friendly_name : s.state) || this._t('alert');
+      el.classList.remove('hide'); el.classList.toggle('red', level === 'red'); el.classList.toggle('yellow', level === 'yellow');
+      el.title = String(txt);
       this._set('wcalert', `${alertIcon}<span>${esc(String(txt))}</span>`);
     }
 
@@ -324,7 +354,7 @@ ha-card{container-type:inline-size}
       const mn = Math.min(...lows, ...his), mx = Math.max(...his, ...lows), span = Math.max(1, mx - mn);
       this._set('wcdays', `<div class="t">${esc(this._t('daily'))}</div>` + items.map((x, i) => {
         const d = new Date(x.datetime), lo = num(x.templow), hi = num(x.temperature), p = num(x.precipitation_probability), mm = num(x.precipitation);
-        let name = ''; try { name = i === 0 && d.toDateString() === new Date().toDateString() ? this._t('today') : d.toLocaleDateString(this._loc(), { weekday: 'short' }); } catch (e) { name = d.toDateString().slice(0, 3); }
+        let name = ''; try { name = i === 0 && this._sameDay(d, new Date()) ? this._t('today') : d.toLocaleDateString(this._loc(), { weekday: 'short', ...(this._tz() ? { timeZone: this._tz() } : {}) }); } catch (e) { name = d.toDateString().slice(0, 3); }
         const l = fin(lo) ? ((lo - mn) / span) * 100 : 0, w = (fin(hi) ? ((hi - (fin(lo) ? lo : mn)) / span) * 100 : 100);
         return `<div class="dy"><span class="dn">${esc(name)}</span>${ICON(x.condition, false)}<span class="pp">${fin(p) && p > 0 ? this._fmt(p) + '%' : fin(mm) && mm > 0 ? this._fmt(mm, 1) : ''}</span><span class="lo">${fin(lo) ? this._fmt(lo) + '°' : ''}</span><span class="rng"><i style="left:${l.toFixed(1)}%;width:${Math.max(6, w).toFixed(1)}%"></i></span><span class="hi">${fin(hi) ? this._fmt(hi) + '°' : '--'}</span></div>`;
       }).join(''));
@@ -352,7 +382,7 @@ ha-card{container-type:inline-size}
 
     _sunMoon() {
       const c = this._c, on = c.show_sun !== false, { lat, lon } = this._pos();
-      const st = on && fin(lat) && fin(lon) ? sunTimes(new Date(), lat, lon) : null;
+      const st = on && fin(lat) && fin(lon) ? sunTimes(new Date(), lat, lon, this._tz()) : null;
       this._show('wcsun', !!on && !!st); if (!on || !st) return;
       const now = Date.now(), f = Math.max(0, Math.min(1, (now - st.rise.getTime()) / (st.set.getTime() - st.rise.getTime()))), day = now >= st.rise && now <= st.set;
       // arc de l'horizon gauche (lever) à droite (coucher) ; la position du soleil suit la fraction du jour écoulée
@@ -473,8 +503,10 @@ ha-card{container-type:inline-size}
         { type: 'grid', name: '', schema: [n('hourly_count', 3, 48), n('daily_count', 1, 10), n('radar_zoom', 3, 7), n('radar_height', 120, 600, 10), n('radar_color', 1, 8)] },
         { name: 'radar_map_url', selector: { text: {} } },
         { type: 'grid', name: '', schema: [n('latitude', -90, 90, 0.0001), n('longitude', -180, 180, 0.0001)] },
+        { name: 'timezone', selector: { text: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         window.applianceLanguageField(T),
       ];
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);

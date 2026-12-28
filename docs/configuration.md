@@ -64,7 +64,9 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `tile_color` | Free background colour of the tiles: CSS name, `#hex`, `rgb()` / `rgba()` / `hsl()`, `var(--x)` or `transparent` (takes priority over `tile_background`) |
 | `text_color` / `label_color` | Colour of the title and values / of the tile labels (names such as Power, Voltage…), same syntax as `tile_color` |
 | theme variables `--ac-tile-bg`, `--ac-illus-bg` | Set them in a Home Assistant theme (`ac-tile-bg: transparent`, `ac-illus-bg: transparent`) to remove the tile backgrounds and the drawing frame on **every** card at once; an option set on a card overrides it |
-| `title_size`, `title_bold` | title font size in px (default `14`, like the newer cards) and bold title (default off). Standard cards only; useful for long names such as « Lave-vaisselle » |
+| `title_size`, `title_bold` | title font size in px (default `14`, like the newer cards) and bold title (default off). Standard cards and heated blanket; useful for long names such as « Lave-vaisselle » |
+| `tile_size` | font size of the tile values in px (default `14`); the labels follow (3/4 of it). Standard cards and heated blanket |
+| `header_lines` | height kept for the header (title and status badge), in lines, `1` to `4`. Give the same value to a row of cards whose titles take 1, 2 or 3 lines (long name, badge moved under the title on a narrow card): their drawings line up. Off by default |
 | `illustration_position` | `center` (default): drawing above the tiles on narrow cards; `left` or `right`: compact layout, the drawing sits beside the first two tiles (stacked) and the other tiles go below on two columns, which saves a row on phones. Standard cards only, ignored with `layout: split` |
 | `title_layout` | `inline` (default): title on the left and status on the right on one row above the drawing, like the newer cards; `stacked`: the former layout (title, then status below). Standard cards only; on narrow cards (under 280 px) the drawing stays above, the title and status stay on one row (the status drops below a long title) |
 | `vertical_align` | `top` (default) or `center`: position of the content when the card sits in a cell taller than itself (sections view with a fixed height). Standard cards only; top matches the newer cards so a row of mixed cards lines up |
@@ -73,6 +75,8 @@ Shared visual editor labels follow Home Assistant's language; card-specific edit
 | `tiles_position` | `bottom` (default), `top`, `left` or `right`: where the tiles sit relative to the drawing, on all cards. `left` / `right` put them beside the drawing, stacked in one column (best on wide cards). On the appliance cards it replaces `illustration_position` when both are set. |
 | `progress_position` | `bottom` (default): progress bar below the tiles; `top`: above the tiles. Standard cards with a progress bar (washer, dryer, dishwasher, 3D printer…), ignored with `layout: split` |
 | `extra_tiles` | A list of `{ entity, name, icon }` (or plain entity ids) shown as extra tiles after the card's own tiles, in the same style, on every card that has tiles: `extra_tiles: [{ entity: sensor.cpu_temperature, name: CPU temp., icon: mdi:thermometer }]`. `name` and `icon` are optional (default: the friendly name and the icon of the entity). An unavailable entity is hidden, and a tap opens the entity. Also in the visual editor. |
+| `extra_controls` | A list of `{ entity, name, icon, visible, confirm }` (or plain entity ids) shown as **compact controls** under the tiles, on every card (#1027). The control depends on the domain: `switch`, `input_boolean`, `light`, `fan` → on / off pill; `select`, `input_select` → menu; `number`, `input_number` → − value + (step, min and max of the entity); `button`, `input_button`, `script`, `scene` → action button. `visible: { entity, state }` shows a control only while that entity is in that state (`state` can be a list; `state_not` for the opposite; a list of conditions must all be true). `confirm: true`: the pill or button asks for a second tap within 4 s, like the power button; a menu or a value asks with a Cancel / OK pop-up. Unavailable entities are hidden (as with `extra_tiles`); buttons, scripts and scenes stay shown when `unknown` (never pressed). `name` and `icon` are optional. Also in the visual editor. See the example below. |
+| `extra_controls_collapsed` | `true`: the `extra_controls` fold into one **Settings** line that sums up what is on (pills that are on, menu choices, values); a tap unfolds them. |
 | `confirm_action` / `confirm_text` | tick **Ask for confirmation before the action** in the editor (off by default) to get an "Cancel / OK" pop-up before the `tap_action` / `hold_action` of the drawing (not for `more-info` / `none`); `confirm_text` is the optional message. The standard Home Assistant option also works in YAML: `tap_action: { action: toggle, confirmation: true }` or `confirmation: { text: "Are you sure?", exemptions: [{ user: <user id> }] }` (users in `exemptions` are not asked). |
 | `lcd_value` | Radiator, towel dryer and AC split cards: `target` (default, setpoint) or `current` (current temperature) shown on the display drawn on the appliance. The heat pump display shows the current power, the air purifier display the PM2.5 value, the thermodynamic water heater display the water temperature |
 | `lcd_big` | Radiator, towel dryer, AC split and thermodynamic water heater cards: `true` puts a **large readable value** on the drawing (icon + temperature, thermometer for `current`, target for `target`), since the small display is easy to miss. Default `false` |
@@ -152,6 +156,35 @@ labels:
   count: Parcels
 icons:
   count: mdi:mailbox
+```
+### Extra controls (`extra_controls`)
+
+Options of a dishwasher shown before the cycle, Stop while it runs:
+
+![extra_controls](1027-extra-controls.png)
+
+```yaml
+type: custom:appliance-dishwasher-card
+entity: sensor.dishwasher_state
+power: sensor.dishwasher_power
+extra_controls:
+  - entity: select.dishwasher_program
+    name: Program
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: switch.dishwasher_half_load
+    name: Half load
+    icon: mdi:circle-half-full
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: script.dishwasher_start
+    name: Start
+    icon: mdi:play
+    visible: { entity: sensor.dishwasher_operation, state: ready }
+  - entity: button.dishwasher_stop
+    name: Stop
+    icon: mdi:stop
+    confirm: true
+    visible: { entity: sensor.dishwasher_operation, state: run }
+# extra_controls_collapsed: true   # one "Settings" line instead
 ```
 
 ## Type-specific options

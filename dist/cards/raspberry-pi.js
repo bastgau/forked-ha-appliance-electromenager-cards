@@ -4,19 +4,21 @@
  * halo du processeur qui vire au rouge avec la température, chaleur qui monte en surchauffe, sous-tension (éclair orange).
  * Tuiles avec barre de progression : CPU, température, RAM, disque ; débits, volumes, durée de fonctionnement.
  * États : idle, running, busy, hot, off, unavailable.
+ * Modèles (model) : pi4 (défaut), ha_green et ha_yellow (boîtiers Home Assistant Green / Yellow). home_assistant: true (implicite pour les boîtiers HA)
+ * ajoute le logo Home Assistant et les tuiles de version Core / OS / Supervisor de l'intégration Supervisor (entités update.*, trouvées toutes seules).
  */
 (() => {
   const TAG = 'appliance-raspberry-pi-card';
   if ((window.__acHasReal||customElements.get.bind(customElements))(TAG)) return;
 
-  const T = {"en":{"name":"Raspberry Pi","off":"Off","idle":"Idle","running":"Running","busy":"Busy","hot":"Overheating","unavailable":"Unavailable","cpu":"CPU use","temp":"CPU temp","ram":"RAM use","ram_free":"RAM free","disk":"Disk","down":"Download","up":"Upload","data_down":"Data down","data_up":"Data up","uptime":"Uptime","power":"Power supply","power_ok":"OK","undervoltage_short":"Low voltage","overheating":"Overheating","undervoltage":"Undervoltage: check the power supply","disk_full":"Disk almost full","ram_full":"Memory saturated","d":"d","f_entity":"Online (binary sensor, optional)","f_entity_ram_free":"Free RAM","f_entity_data_down":"Data downloaded (total)","f_entity_data_up":"Data uploaded (total)","f_entity_power_status":"Power supply status (binary sensor, on = undervoltage)","f_show_ram_free":"Free RAM tile","f_show_data_down":"Data downloaded tile","f_show_data_up":"Data uploaded tile"},"es":{"name":"Raspberry Pi","off":"Apagada","idle":"Inactiva","running":"En marcha","busy":"Ocupada","hot":"Sobrecalentamiento","unavailable":"No disponible","cpu":"Uso de CPU","temp":"Temp. CPU","ram":"Uso de RAM","ram_free":"RAM libre","disk":"Disco","down":"Descarga","up":"Subida","data_down":"Datos descargados","data_up":"Datos subidos","uptime":"Tiempo en marcha","power":"Alimentación","power_ok":"OK","undervoltage_short":"Tensión baja","overheating":"Sobrecalentamiento","undervoltage":"Subtensión: revisa la fuente de alimentación","disk_full":"Disco casi lleno","ram_full":"Memoria saturada","d":"d","f_entity":"En línea (sensor binario, opcional)","f_entity_ram_free":"RAM libre","f_entity_data_down":"Datos descargados (total)","f_entity_data_up":"Datos subidos (total)","f_entity_power_status":"Estado de la alimentación (sensor binario, on = subtensión)","f_show_ram_free":"Mostrar la RAM libre","f_show_data_down":"Mostrar los datos descargados","f_show_data_up":"Mostrar los datos subidos"},"fr":{"name":"Raspberry Pi","off":"Éteint","idle":"Au repos","running":"En marche","busy":"Occupé","hot":"Surchauffe","unavailable":"Indisponible","cpu":"CPU","temp":"Temp. CPU","ram":"RAM utilisée","ram_free":"RAM libre","disk":"Disque","down":"Téléchargement","up":"Envoi","data_down":"Données reçues","data_up":"Données envoyées","uptime":"En ligne depuis","power":"Alimentation","power_ok":"OK","undervoltage_short":"Tension basse","overheating":"Surchauffe","undervoltage":"Sous-tension : vérifie l'alimentation","disk_full":"Disque presque plein","ram_full":"Mémoire saturée","d":"j","f_entity":"En ligne (capteur binaire, facultatif)","f_entity_ram_free":"RAM libre","f_entity_data_down":"Données reçues (total)","f_entity_data_up":"Données envoyées (total)","f_entity_power_status":"État de l'alimentation (capteur binaire, on = sous-tension)","f_show_ram_free":"Tuile RAM libre","f_show_data_down":"Tuile données reçues","f_show_data_up":"Tuile données envoyées"},"pt-BR":{"name":"Raspberry Pi","off":"Desligado","idle":"Inativo","running":"Em funcionamento","busy":"Atividade elevada","hot":"Superaquecimento","unavailable":"Indisponível","cpu":"Uso da CPU","temp":"Temp. CPU","ram":"Uso de RAM","ram_free":"RAM livre","disk":"Disco","down":"Download","up":"Upload","data_down":"Dados recebidos","data_up":"Dados enviados","uptime":"Tempo de atividade","power":"Alimentação","power_ok":"OK","undervoltage_short":"Tensão baixa","overheating":"Superaquecimento","undervoltage":"Subtensão: verifique a alimentação","disk_full":"Disco quase cheio","ram_full":"Memória saturada","d":"d","f_entity":"Online (sensor binário, opcional)","f_entity_ram_free":"RAM livre","f_entity_data_down":"Dados recebidos (total)","f_entity_data_up":"Dados enviados (total)","f_entity_power_status":"Estado da alimentação (sensor binário, on = subtensão)","f_show_ram_free":"Bloco de RAM livre","f_show_data_down":"Bloco dos dados recebidos","f_show_data_up":"Bloco dos dados enviados"},"pt-PT":{"name":"Raspberry Pi","off":"Desligado","idle":"Inativo","running":"Em funcionamento","busy":"Atividade elevada","hot":"Sobreaquecimento","unavailable":"Indisponível","cpu":"Utilização da CPU","temp":"Temp. CPU","ram":"Utilização de RAM","ram_free":"RAM livre","disk":"Disco","down":"Receção","up":"Envio","data_down":"Dados recebidos","data_up":"Dados enviados","uptime":"Tempo de atividade","power":"Alimentação","power_ok":"OK","undervoltage_short":"Tensão baixa","overheating":"Sobreaquecimento","undervoltage":"Subtensão: verifique a alimentação","disk_full":"Disco quase cheio","ram_full":"Memória saturada","d":"d","f_entity":"Online (sensor binário, opcional)","f_entity_ram_free":"RAM livre","f_entity_data_down":"Dados recebidos (total)","f_entity_data_up":"Dados enviados (total)","f_entity_power_status":"Estado da alimentação (sensor binário, on = subtensão)","f_show_ram_free":"Bloco de RAM livre","f_show_data_down":"Bloco dos dados recebidos","f_show_data_up":"Bloco dos dados enviados"},"ru":{"name":"Raspberry Pi","off":"Выключен","idle":"Простой","running":"Работает","busy":"Нагружен","hot":"Перегрев","unavailable":"Недоступно","cpu":"Нагрузка ЦП","temp":"Темп. ЦП","ram":"Занято ОЗУ","ram_free":"Свободно ОЗУ","disk":"Диск","down":"Скачивание","up":"Отдача","data_down":"Скачано","data_up":"Отдано","uptime":"Время работы","power":"Питание","power_ok":"ОК","undervoltage_short":"Низкое напр.","overheating":"Перегрев","undervoltage":"Просадка напряжения: проверьте блок питания","disk_full":"Диск почти полон","ram_full":"Память заполнена","d":"д","f_entity":"В сети (бинарный сенсор, необязательно)","f_entity_ram_free":"Свободная ОЗУ","f_entity_data_down":"Скачано данных (всего)","f_entity_data_up":"Отдано данных (всего)","f_entity_power_status":"Статус питания (бинарный сенсор, вкл = просадка)","f_show_ram_free":"Плитка свободной ОЗУ","f_show_data_down":"Плитка скачанных данных","f_show_data_up":"Плитка отданных данных"},"sr":{"name":"Raspberry Pi","off":"Искључено","idle":"Мировање","running":"У раду","busy":"Оптерећено","hot":"Прегревање","unavailable":"Недоступно","cpu":"Заузеће CPU-а","temp":"Темп. CPU-а","ram":"Заузеће RAM-а","ram_free":"Слободан RAM","disk":"Диск","down":"Преузимање","up":"Отпремање","data_down":"Преузети подаци","data_up":"Отпремљени подаци","uptime":"Време рада","power":"Напајање","power_ok":"У реду","undervoltage_short":"Низак напон","overheating":"Прегревање","undervoltage":"Пренизак напон: проверите напајање","disk_full":"Диск скоро пун","ram_full":"Меморија засићена","d":"д","f_entity":"На мрежи (бинарни сензор, опционо)","f_entity_ram_free":"Слободан RAM","f_entity_data_down":"Преузети подаци (укупно)","f_entity_data_up":"Отпремљени подаци (укупно)","f_entity_power_status":"Статус напајања (бинарни сензор, укључено = пренизак напон)","f_show_ram_free":"Плочица слободног RAM-а","f_show_data_down":"Плочица преузетих података","f_show_data_up":"Плочица отпремљених података"},"sr-Latn":{"name":"Raspberry Pi","off":"Isključeno","idle":"Mirovanje","running":"U radu","busy":"Opterećeno","hot":"Pregrevanje","unavailable":"Nedostupno","cpu":"Zauzeće CPU-a","temp":"Temp. CPU-a","ram":"Zauzeće RAM-a","ram_free":"Slobodan RAM","disk":"Disk","down":"Preuzimanje","up":"Otpremanje","data_down":"Preuzeti podaci","data_up":"Otpremljeni podaci","uptime":"Vreme rada","power":"Napajanje","power_ok":"U redu","undervoltage_short":"Nizak napon","overheating":"Pregrevanje","undervoltage":"Prenizak napon: proverite napajanje","disk_full":"Disk skoro pun","ram_full":"Memorija zasićena","d":"d","f_entity":"Na mreži (binarni senzor, opciono)","f_entity_ram_free":"Slobodan RAM","f_entity_data_down":"Preuzeti podaci (ukupno)","f_entity_data_up":"Otpremljeni podaci (ukupno)","f_entity_power_status":"Status napajanja (binarni senzor, uključeno = prenizak napon)","f_show_ram_free":"Pločica slobodnog RAM-a","f_show_data_down":"Pločica preuzetih podataka","f_show_data_up":"Pločica otpremljenih podataka"},"sv":{"name":"Raspberry Pi","off":"Av","idle":"Inaktiv","running":"Körs","busy":"Upptagen","hot":"Överhettning","unavailable":"Otillgänglig","cpu":"CPU-användning","temp":"CPU-temp","ram":"RAM-användning","ram_free":"RAM ledigt","disk":"Disk","down":"Nedladdning","up":"Uppladdning","data_down":"Data ner","data_up":"Data upp","uptime":"Drifttid","power":"Strömförsörjning","power_ok":"OK","undervoltage_short":"Låg spänning","overheating":"Överhettning","undervoltage":"Underspänning: kontrollera strömförsörjningen","disk_full":"Disken nästan full","ram_full":"Minnet fullt","d":"d","f_entity":"Online (binär sensor, valfri)","f_entity_ram_free":"Ledigt RAM","f_entity_data_down":"Nedladdad data (totalt)","f_entity_data_up":"Uppladdad data (totalt)","f_entity_power_status":"Status för strömförsörjning (binär sensor, på = underspänning)","f_show_ram_free":"Bricka för ledigt RAM","f_show_data_down":"Bricka för nedladdad data","f_show_data_up":"Bricka för uppladdad data"},"uk":{"name":"Raspberry Pi","off":"Вимк.","idle":"Очікування","running":"Працює","busy":"Зайнятий","hot":"Перегрів","unavailable":"Недоступно","cpu":"Використання ЦП","temp":"Темп. ЦП","ram":"Використання ОЗП","ram_free":"Вільна ОЗП","disk":"Диск","down":"Завантаження","up":"Вивантаження","data_down":"Отримано даних","data_up":"Надіслано даних","uptime":"Час роботи","power":"Живлення","power_ok":"ОК","undervoltage_short":"Низька напруга","overheating":"Перегрів","undervoltage":"Занижена напруга: перевірте блок живлення","disk_full":"Диск майже повний","ram_full":"Пам'ять переповнена","d":"д","f_entity":"У мережі (бінарний датчик, необов'язково)","f_entity_ram_free":"Вільна ОЗП","f_entity_data_down":"Завантажено даних (всього)","f_entity_data_up":"Вивантажено даних (всього)","f_entity_power_status":"Стан живлення (бінарний датчик, on = занижена напруга)","f_show_ram_free":"Плитка вільної ОЗП","f_show_data_down":"Плитка завантажених даних","f_show_data_up":"Плитка вивантажених даних"}};
+  const T = {"en":{"name":"Raspberry Pi","off":"Off","idle":"Idle","running":"Running","busy":"Busy","hot":"Overheating","unavailable":"Unavailable","cpu":"CPU use","temp":"CPU temp","ram":"RAM use","ram_free":"RAM free","disk":"Disk","down":"Download","up":"Upload","data_down":"Data down","data_up":"Data up","uptime":"Uptime","power":"Power supply","power_ok":"OK","undervoltage_short":"Low voltage","overheating":"Overheating","undervoltage":"Undervoltage: check the power supply","disk_full":"Disk almost full","ram_full":"Memory saturated","d":"d","f_entity":"Online (binary sensor, optional)","f_entity_ram_free":"Free RAM","f_entity_disk_total":"Total disk size (when disk used is in GB)","f_entity_data_down":"Data downloaded (total)","f_entity_data_up":"Data uploaded (total)","f_entity_power_status":"Power supply status (binary sensor, on = undervoltage)","f_show_ram_free":"Free RAM tile","f_show_data_down":"Data downloaded tile","f_show_data_up":"Data uploaded tile","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home Assistant update available","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, versions)","f_show_versions":"Home Assistant version tiles","f_update_alert":"Alert when an update is available","f_entity_update_core":"Home Assistant Core update","f_entity_update_os":"Home Assistant OS update","f_entity_update_supervisor":"Supervisor update"},"cs":{"name":"Raspberry Pi","off":"Vypnuto","idle":"Nečinný","running":"Běží","busy":"Zatížen","hot":"Přehřívá se","unavailable":"Nedostupné","cpu":"Využití CPU","temp":"Teplota CPU","ram":"Využití RAM","ram_free":"Volná RAM","disk":"Disk","down":"Stahování","up":"Odesílání","data_down":"Stažená data","data_up":"Odeslaná data","uptime":"Doba provozu","power":"Napájení","power_ok":"OK","undervoltage_short":"Nízké napětí","overheating":"Přehřívá se","undervoltage":"Nízké napětí: zkontrolujte napájecí zdroj","disk_full":"Disk téměř plný","ram_full":"Paměť je plná","d":"d","f_entity":"Online (binární senzor, volitelné)","f_entity_ram_free":"Volná RAM","f_entity_disk_total":"Celková velikost disku (pokud je využití v GB)","f_entity_data_down":"Stažená data (celkem)","f_entity_data_up":"Odeslaná data (celkem)","f_entity_power_status":"Stav napájení (binární senzor, zapnuto = nízké napětí)","f_show_ram_free":"Dlaždice volné RAM","f_show_data_down":"Dlaždice stažených dat","f_show_data_up":"Dlaždice odeslaných dat","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"K dispozici je aktualizace Home Assistantu","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, verze)","f_show_versions":"Dlaždice verzí Home Assistantu","f_update_alert":"Upozornit na dostupnou aktualizaci","f_entity_update_core":"Aktualizace Home Assistant Core","f_entity_update_os":"Aktualizace Home Assistant OS","f_entity_update_supervisor":"Aktualizace Supervisoru"},"da":{"name":"Raspberry Pi","off":"Slukket","idle":"Hviler","running":"Kører","busy":"Optaget","hot":"Overophedning","unavailable":"Utilgængelig","cpu":"CPU-forbrug","temp":"CPU-temp.","ram":"RAM-forbrug","ram_free":"Ledig RAM","disk":"Disk","down":"Download","up":"Upload","data_down":"Data ned","data_up":"Data op","uptime":"Oppetid","power":"Strømforsyning","power_ok":"OK","undervoltage_short":"Lav spænding","overheating":"Overophedning","undervoltage":"Underspænding: tjek strømforsyningen","disk_full":"Disken er næsten fuld","ram_full":"Hukommelsen er mættet","d":"d","f_entity":"Online (binær sensor, valgfri)","f_entity_ram_free":"Ledig RAM","f_entity_disk_total":"Diskens samlede størrelse (når forbruget er i GB)","f_entity_data_down":"Downloadede data (i alt)","f_entity_data_up":"Uploadede data (i alt)","f_entity_power_status":"Strømforsyningens status (binær sensor, tændt = underspænding)","f_show_ram_free":"Felt for ledig RAM","f_show_data_down":"Felt for downloadede data","f_show_data_up":"Felt for uploadede data","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Opdatering til Home Assistant tilgængelig","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, versioner)","f_show_versions":"Felter for Home Assistant-versioner","f_update_alert":"Advar når en opdatering er tilgængelig","f_entity_update_core":"Opdatering af Home Assistant Core","f_entity_update_os":"Opdatering af Home Assistant OS","f_entity_update_supervisor":"Opdatering af Supervisor"},"de":{"name":"Raspberry Pi","off":"Aus","idle":"Leerlauf","running":"Läuft","busy":"Ausgelastet","hot":"Überhitzt","unavailable":"Nicht verfügbar","cpu":"CPU-Last","temp":"CPU-Temp.","ram":"RAM-Nutzung","ram_free":"RAM frei","disk":"Festplatte","down":"Download","up":"Upload","data_down":"Daten Download","data_up":"Daten Upload","uptime":"Betriebszeit","power":"Netzteil","power_ok":"OK","undervoltage_short":"Unterspannung","overheating":"Überhitzung","undervoltage":"Unterspannung: Netzteil prüfen","disk_full":"Festplatte fast voll","ram_full":"Speicher ausgelastet","d":"d","f_entity":"Online (Binärsensor, optional)","f_entity_ram_free":"Freier RAM","f_entity_disk_total":"Gesamtgröße des Datenträgers (wenn die Belegung in GB ist)","f_entity_data_down":"Heruntergeladene Daten (gesamt)","f_entity_data_up":"Hochgeladene Daten (gesamt)","f_entity_power_status":"Netzteilstatus (Binärsensor, an = Unterspannung)","f_show_ram_free":"Kachel Freier RAM","f_show_data_down":"Kachel Heruntergeladene Daten","f_show_data_up":"Kachel Hochgeladene Daten","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home-Assistant-Update verfügbar","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modell","f_home_assistant":"Home Assistant (Logo, Versionen)","f_show_versions":"Kacheln Home-Assistant-Versionen","f_update_alert":"Warnung bei verfügbarem Update","f_entity_update_core":"Update Home Assistant Core","f_entity_update_os":"Update Home Assistant OS","f_entity_update_supervisor":"Update Supervisor"},"es":{"name":"Raspberry Pi","off":"Apagada","idle":"Inactiva","running":"En marcha","busy":"Ocupada","hot":"Sobrecalentamiento","unavailable":"No disponible","cpu":"Uso de CPU","temp":"Temp. CPU","ram":"Uso de RAM","ram_free":"RAM libre","disk":"Disco","down":"Descarga","up":"Subida","data_down":"Datos descargados","data_up":"Datos subidos","uptime":"Tiempo en marcha","power":"Alimentación","power_ok":"OK","undervoltage_short":"Tensión baja","overheating":"Sobrecalentamiento","undervoltage":"Subtensión: revisa la fuente de alimentación","disk_full":"Disco casi lleno","ram_full":"Memoria saturada","d":"d","f_entity":"En línea (sensor binario, opcional)","f_entity_ram_free":"RAM libre","f_entity_disk_total":"Tamaño total del disco (si el uso está en GB)","f_entity_data_down":"Datos descargados (total)","f_entity_data_up":"Datos subidos (total)","f_entity_power_status":"Estado de la alimentación (sensor binario, on = subtensión)","f_show_ram_free":"Mostrar la RAM libre","f_show_data_down":"Mostrar los datos descargados","f_show_data_up":"Mostrar los datos subidos","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Actualización de Home Assistant disponible","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modelo","f_home_assistant":"Home Assistant (logo, versiones)","f_show_versions":"Mosaicos de versiones de Home Assistant","f_update_alert":"Alerta cuando hay una actualización","f_entity_update_core":"Actualización de Home Assistant Core","f_entity_update_os":"Actualización de Home Assistant OS","f_entity_update_supervisor":"Actualización del Supervisor"},"fr":{"name":"Raspberry Pi","off":"Éteint","idle":"Au repos","running":"En marche","busy":"Occupé","hot":"Surchauffe","unavailable":"Indisponible","cpu":"CPU","temp":"Temp. CPU","ram":"RAM utilisée","ram_free":"RAM libre","disk":"Disque","down":"Téléchargement","up":"Envoi","data_down":"Données reçues","data_up":"Données envoyées","uptime":"En ligne depuis","power":"Alimentation","power_ok":"OK","undervoltage_short":"Tension basse","overheating":"Surchauffe","undervoltage":"Sous-tension : vérifie l'alimentation","disk_full":"Disque presque plein","ram_full":"Mémoire saturée","d":"j","f_entity":"En ligne (capteur binaire, facultatif)","f_entity_ram_free":"RAM libre","f_entity_disk_total":"Taille totale du disque (si le disque utilisé est en Go)","f_entity_data_down":"Données reçues (total)","f_entity_data_up":"Données envoyées (total)","f_entity_power_status":"État de l'alimentation (capteur binaire, on = sous-tension)","f_show_ram_free":"Tuile RAM libre","f_show_data_down":"Tuile données reçues","f_show_data_up":"Tuile données envoyées","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Mise à jour de Home Assistant disponible","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modèle","f_home_assistant":"Home Assistant (logo, versions)","f_show_versions":"Tuiles des versions de Home Assistant","f_update_alert":"Alerte quand une mise à jour est disponible","f_entity_update_core":"Mise à jour de Home Assistant Core","f_entity_update_os":"Mise à jour de Home Assistant OS","f_entity_update_supervisor":"Mise à jour du Supervisor"},"hu":{"name":"Raspberry Pi","off":"Ki","idle":"Tétlen","running":"Fut","busy":"Foglalt","hot":"Túlmelegedés","unavailable":"Nem elérhető","cpu":"CPU-használat","temp":"CPU hőm.","ram":"RAM-használat","ram_free":"Szabad RAM","disk":"Lemez","down":"Letöltés","up":"Feltöltés","data_down":"Letöltött adat","data_up":"Feltöltött adat","uptime":"Üzemidő","power":"Tápellátás","power_ok":"OK","undervoltage_short":"Alacsony feszültség","overheating":"Túlmelegedés","undervoltage":"Alulfeszültség: ellenőrizd a tápegységet","disk_full":"A lemez majdnem tele","ram_full":"A memória betelt","d":"n","f_entity":"Online (binary sensor, nem kötelező)","f_entity_ram_free":"Szabad RAM","f_entity_disk_total":"A lemez teljes mérete (ha a használat GB-ban van)","f_entity_data_down":"Letöltött adat (összesen)","f_entity_data_up":"Feltöltött adat (összesen)","f_entity_power_status":"Tápellátás állapota (binary sensor, be = alulfeszültség)","f_show_ram_free":"Szabad RAM csempe","f_show_data_down":"Letöltött adat csempe","f_show_data_up":"Feltöltött adat csempe","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home Assistant frissítés érhető el","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Típus","f_home_assistant":"Home Assistant (logó, verziók)","f_show_versions":"Home Assistant verziócsempék","f_update_alert":"Riasztás, ha frissítés érhető el","f_entity_update_core":"Home Assistant Core frissítés","f_entity_update_os":"Home Assistant OS frissítés","f_entity_update_supervisor":"Supervisor frissítés"},"it":{"name":"Raspberry Pi","off":"Spento","idle":"A riposo","running":"In funzione","busy":"Occupato","hot":"Surriscaldamento","unavailable":"Non disponibile","cpu":"Uso CPU","temp":"Temp. CPU","ram":"Uso RAM","ram_free":"RAM libera","disk":"Disco","down":"Download","up":"Upload","data_down":"Dati in download","data_up":"Dati in upload","uptime":"Tempo di attività","power":"Alimentazione","power_ok":"OK","undervoltage_short":"Tensione bassa","overheating":"Surriscaldamento","undervoltage":"Sottotensione: controlla l'alimentatore","disk_full":"Disco quasi pieno","ram_full":"Memoria satura","d":"g","f_entity":"Online (binary sensor, opzionale)","f_entity_ram_free":"RAM libera","f_entity_disk_total":"Dimensione totale del disco (se lo spazio usato è in GB)","f_entity_data_down":"Dati scaricati (totale)","f_entity_data_up":"Dati caricati (totale)","f_entity_power_status":"Stato dell'alimentazione (binary sensor, on = sottotensione)","f_show_ram_free":"Riquadro RAM libera","f_show_data_down":"Riquadro dati scaricati","f_show_data_up":"Riquadro dati caricati","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Aggiornamento di Home Assistant disponibile","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modello","f_home_assistant":"Home Assistant (logo, versioni)","f_show_versions":"Riquadri versione di Home Assistant","f_update_alert":"Avvisa quando è disponibile un aggiornamento","f_entity_update_core":"Aggiornamento di Home Assistant Core","f_entity_update_os":"Aggiornamento di Home Assistant OS","f_entity_update_supervisor":"Aggiornamento del Supervisor"},"nb":{"name":"Raspberry Pi","off":"Av","idle":"Hvile","running":"I drift","busy":"Opptatt","hot":"Overopphetet","unavailable":"Utilgjengelig","cpu":"CPU-bruk","temp":"CPU-temp.","ram":"RAM-bruk","ram_free":"Ledig RAM","disk":"Disk","down":"Nedlasting","up":"Opplasting","data_down":"Data ned","data_up":"Data opp","uptime":"Oppetid","power":"Strømforsyning","power_ok":"OK","undervoltage_short":"Lav spenning","overheating":"Overoppheting","undervoltage":"Underspenning: sjekk strømforsyningen","disk_full":"Disken er nesten full","ram_full":"Minnet er mettet","d":"d","f_entity":"Online (binær sensor, valgfri)","f_entity_ram_free":"Ledig RAM","f_entity_disk_total":"Diskens totale størrelse (når brukt plass er i GB)","f_entity_data_down":"Data lastet ned (totalt)","f_entity_data_up":"Data lastet opp (totalt)","f_entity_power_status":"Status for strømforsyning (binær sensor, på = underspenning)","f_show_ram_free":"Rute for ledig RAM","f_show_data_down":"Rute for data lastet ned","f_show_data_up":"Rute for data lastet opp","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Oppdatering av Home Assistant tilgjengelig","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modell","f_home_assistant":"Home Assistant (logo, versjoner)","f_show_versions":"Versjonsruter for Home Assistant","f_update_alert":"Varsle når en oppdatering er tilgjengelig","f_entity_update_core":"Oppdatering av Home Assistant Core","f_entity_update_os":"Oppdatering av Home Assistant OS","f_entity_update_supervisor":"Oppdatering av Supervisor"},"nl":{"name":"Raspberry Pi","off":"Uit","idle":"Inactief","running":"Actief","busy":"Druk","hot":"Oververhit","unavailable":"Niet beschikbaar","cpu":"CPU-gebruik","temp":"CPU-temp.","ram":"RAM-gebruik","ram_free":"RAM vrij","disk":"Schijf","down":"Download","up":"Upload","data_down":"Data down","data_up":"Data up","uptime":"Uptime","power":"Voeding","power_ok":"OK","undervoltage_short":"Lage spanning","overheating":"Oververhitting","undervoltage":"Onderspanning: controleer de voeding","disk_full":"Schijf bijna vol","ram_full":"Geheugen vol","d":"d","f_entity":"Online (binaire sensor, optioneel)","f_entity_ram_free":"Vrij RAM","f_entity_disk_total":"Totale schijfgrootte (als het gebruik in GB is)","f_entity_data_down":"Gedownloade data (totaal)","f_entity_data_up":"Geüploade data (totaal)","f_entity_power_status":"Status voeding (binaire sensor, aan = onderspanning)","f_show_ram_free":"Tegel vrij RAM","f_show_data_down":"Tegel gedownloade data","f_show_data_up":"Tegel geüploade data","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home Assistant-update beschikbaar","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, versies)","f_show_versions":"Tegels Home Assistant-versies","f_update_alert":"Melden als er een update beschikbaar is","f_entity_update_core":"Home Assistant Core-update","f_entity_update_os":"Home Assistant OS-update","f_entity_update_supervisor":"Supervisor-update"},"pl":{"name":"Raspberry Pi","off":"Wyłączony","idle":"Bezczynny","running":"Działa","busy":"Zajęty","hot":"Przegrzanie","unavailable":"Niedostępny","cpu":"Użycie CPU","temp":"Temp. CPU","ram":"Użycie RAM","ram_free":"Wolny RAM","disk":"Dysk","down":"Pobieranie","up":"Wysyłanie","data_down":"Dane pobrane","data_up":"Dane wysłane","uptime":"Czas pracy","power":"Zasilanie","power_ok":"OK","undervoltage_short":"Niskie napięcie","overheating":"Przegrzanie","undervoltage":"Zbyt niskie napięcie: sprawdź zasilacz","disk_full":"Dysk prawie pełny","ram_full":"Pamięć przepełniona","d":"d","f_entity":"Online (czujnik binarny, opcjonalnie)","f_entity_ram_free":"Wolny RAM","f_entity_disk_total":"Całkowity rozmiar dysku (gdy zajęte miejsce jest w GB)","f_entity_data_down":"Dane pobrane (łącznie)","f_entity_data_up":"Dane wysłane (łącznie)","f_entity_power_status":"Stan zasilania (czujnik binarny, włączony = zbyt niskie napięcie)","f_show_ram_free":"Kafelek wolnego RAM","f_show_data_down":"Kafelek danych pobranych","f_show_data_up":"Kafelek danych wysłanych","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Dostępna aktualizacja Home Assistant","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, wersje)","f_show_versions":"Kafelki wersji Home Assistant","f_update_alert":"Alert o dostępnej aktualizacji","f_entity_update_core":"Aktualizacja Home Assistant Core","f_entity_update_os":"Aktualizacja Home Assistant OS","f_entity_update_supervisor":"Aktualizacja Supervisor"},"pt-BR":{"name":"Raspberry Pi","off":"Desligado","idle":"Inativo","running":"Em funcionamento","busy":"Atividade elevada","hot":"Superaquecimento","unavailable":"Indisponível","cpu":"Uso da CPU","temp":"Temp. CPU","ram":"Uso de RAM","ram_free":"RAM livre","disk":"Disco","down":"Download","up":"Upload","data_down":"Dados recebidos","data_up":"Dados enviados","uptime":"Tempo de atividade","power":"Alimentação","power_ok":"OK","undervoltage_short":"Tensão baixa","overheating":"Superaquecimento","undervoltage":"Subtensão: verifique a alimentação","disk_full":"Disco quase cheio","ram_full":"Memória saturada","d":"d","f_entity":"Online (sensor binário, opcional)","f_entity_ram_free":"RAM livre","f_entity_disk_total":"Tamanho total do disco (quando o espaço usado está em GB)","f_entity_data_down":"Dados recebidos (total)","f_entity_data_up":"Dados enviados (total)","f_entity_power_status":"Estado da alimentação (sensor binário, on = subtensão)","f_show_ram_free":"Bloco de RAM livre","f_show_data_down":"Bloco dos dados recebidos","f_show_data_up":"Bloco dos dados enviados","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Atualização do Home Assistant disponível","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modelo","f_home_assistant":"Home Assistant (logo, versões)","f_show_versions":"Blocos das versões do Home Assistant","f_update_alert":"Alerta quando há uma atualização","f_entity_update_core":"Atualização do Home Assistant Core","f_entity_update_os":"Atualização do Home Assistant OS","f_entity_update_supervisor":"Atualização do Supervisor"},"pt-PT":{"name":"Raspberry Pi","off":"Desligado","idle":"Inativo","running":"Em funcionamento","busy":"Atividade elevada","hot":"Sobreaquecimento","unavailable":"Indisponível","cpu":"Utilização da CPU","temp":"Temp. CPU","ram":"Utilização de RAM","ram_free":"RAM livre","disk":"Disco","down":"Receção","up":"Envio","data_down":"Dados recebidos","data_up":"Dados enviados","uptime":"Tempo de atividade","power":"Alimentação","power_ok":"OK","undervoltage_short":"Tensão baixa","overheating":"Sobreaquecimento","undervoltage":"Subtensão: verifique a alimentação","disk_full":"Disco quase cheio","ram_full":"Memória saturada","d":"d","f_entity":"Online (sensor binário, opcional)","f_entity_ram_free":"RAM livre","f_entity_disk_total":"Tamanho total do disco (quando o espaço usado está em GB)","f_entity_data_down":"Dados recebidos (total)","f_entity_data_up":"Dados enviados (total)","f_entity_power_status":"Estado da alimentação (sensor binário, on = subtensão)","f_show_ram_free":"Bloco de RAM livre","f_show_data_down":"Bloco dos dados recebidos","f_show_data_up":"Bloco dos dados enviados","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Atualização do Home Assistant disponível","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modelo","f_home_assistant":"Home Assistant (logótipo, versões)","f_show_versions":"Mosaicos das versões do Home Assistant","f_update_alert":"Alerta quando há uma atualização","f_entity_update_core":"Atualização do Home Assistant Core","f_entity_update_os":"Atualização do Home Assistant OS","f_entity_update_supervisor":"Atualização do Supervisor"},"ro":{"name":"Raspberry Pi","off":"Oprit","idle":"Inactiv","running":"În funcțiune","busy":"Ocupat","hot":"Supraîncălzire","unavailable":"Indisponibil","cpu":"Utilizare CPU","temp":"Temp. CPU","ram":"Utilizare RAM","ram_free":"RAM liber","disk":"Disc","down":"Descărcare","up":"Încărcare","data_down":"Date descărcate","data_up":"Date încărcate","uptime":"Timp de funcționare","power":"Alimentare","power_ok":"OK","undervoltage_short":"Tensiune scăzută","overheating":"Supraîncălzire","undervoltage":"Tensiune scăzută: verifică alimentarea","disk_full":"Disc aproape plin","ram_full":"Memorie saturată","d":"z","f_entity":"Online (binary sensor, opțional)","f_entity_ram_free":"RAM liber","f_entity_disk_total":"Dimensiunea totală a discului (când utilizarea este în GB)","f_entity_data_down":"Date descărcate (total)","f_entity_data_up":"Date încărcate (total)","f_entity_power_status":"Starea alimentării (binary sensor, pornit = tensiune scăzută)","f_show_ram_free":"Placa RAM liber","f_show_data_down":"Placa date descărcate","f_show_data_up":"Placa date încărcate","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Actualizare Home Assistant disponibilă","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, versiuni)","f_show_versions":"Plăcile versiunilor Home Assistant","f_update_alert":"Alertă când o actualizare este disponibilă","f_entity_update_core":"Actualizare Home Assistant Core","f_entity_update_os":"Actualizare Home Assistant OS","f_entity_update_supervisor":"Actualizare Supervisor"},"ru":{"name":"Raspberry Pi","off":"Выключен","idle":"Простой","running":"Работает","busy":"Нагружен","hot":"Перегрев","unavailable":"Недоступно","cpu":"Нагрузка ЦП","temp":"Темп. ЦП","ram":"Занято ОЗУ","ram_free":"Свободно ОЗУ","disk":"Диск","down":"Скачивание","up":"Отдача","data_down":"Скачано","data_up":"Отдано","uptime":"Время работы","power":"Питание","power_ok":"ОК","undervoltage_short":"Низкое напр.","overheating":"Перегрев","undervoltage":"Просадка напряжения: проверьте блок питания","disk_full":"Диск почти полон","ram_full":"Память заполнена","d":"д","f_entity":"В сети (бинарный сенсор, необязательно)","f_entity_ram_free":"Свободная ОЗУ","f_entity_disk_total":"Общий объём диска (если занятое место в ГБ)","f_entity_data_down":"Скачано данных (всего)","f_entity_data_up":"Отдано данных (всего)","f_entity_power_status":"Статус питания (бинарный сенсор, вкл = просадка)","f_show_ram_free":"Плитка свободной ОЗУ","f_show_data_down":"Плитка скачанных данных","f_show_data_up":"Плитка отданных данных","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Доступно обновление Home Assistant","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Модель","f_home_assistant":"Home Assistant (логотип, версии)","f_show_versions":"Плитки версий Home Assistant","f_update_alert":"Уведомлять о доступном обновлении","f_entity_update_core":"Обновление Home Assistant Core","f_entity_update_os":"Обновление Home Assistant OS","f_entity_update_supervisor":"Обновление Supervisor"},"sr":{"name":"Raspberry Pi","off":"Искључено","idle":"Мировање","running":"У раду","busy":"Оптерећено","hot":"Прегревање","unavailable":"Недоступно","cpu":"Заузеће CPU-а","temp":"Темп. CPU-а","ram":"Заузеће RAM-а","ram_free":"Слободан RAM","disk":"Диск","down":"Преузимање","up":"Отпремање","data_down":"Преузети подаци","data_up":"Отпремљени подаци","uptime":"Време рада","power":"Напајање","power_ok":"У реду","undervoltage_short":"Низак напон","overheating":"Прегревање","undervoltage":"Пренизак напон: проверите напајање","disk_full":"Диск скоро пун","ram_full":"Меморија засићена","d":"д","f_entity":"На мрежи (бинарни сензор, опционо)","f_entity_ram_free":"Слободан RAM","f_entity_disk_total":"Укупна величина диска (када је заузеће у GB)","f_entity_data_down":"Преузети подаци (укупно)","f_entity_data_up":"Отпремљени подаци (укупно)","f_entity_power_status":"Статус напајања (бинарни сензор, укључено = пренизак напон)","f_show_ram_free":"Плочица слободног RAM-а","f_show_data_down":"Плочица преузетих података","f_show_data_up":"Плочица отпремљених података","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Доступно ажурирање Home Assistant-а","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Модел","f_home_assistant":"Home Assistant (лого, верзије)","f_show_versions":"Плочице верзија Home Assistant-а","f_update_alert":"Упозорење када је ажурирање доступно","f_entity_update_core":"Ажурирање Home Assistant Core","f_entity_update_os":"Ажурирање Home Assistant OS","f_entity_update_supervisor":"Ажурирање Supervisor-а"},"sr-Latn":{"name":"Raspberry Pi","off":"Isključeno","idle":"Mirovanje","running":"U radu","busy":"Opterećeno","hot":"Pregrevanje","unavailable":"Nedostupno","cpu":"Zauzeće CPU-a","temp":"Temp. CPU-a","ram":"Zauzeće RAM-a","ram_free":"Slobodan RAM","disk":"Disk","down":"Preuzimanje","up":"Otpremanje","data_down":"Preuzeti podaci","data_up":"Otpremljeni podaci","uptime":"Vreme rada","power":"Napajanje","power_ok":"U redu","undervoltage_short":"Nizak napon","overheating":"Pregrevanje","undervoltage":"Prenizak napon: proverite napajanje","disk_full":"Disk skoro pun","ram_full":"Memorija zasićena","d":"d","f_entity":"Na mreži (binarni senzor, opciono)","f_entity_ram_free":"Slobodan RAM","f_entity_disk_total":"Ukupna veličina diska (kada je zauzeće u GB)","f_entity_data_down":"Preuzeti podaci (ukupno)","f_entity_data_up":"Otpremljeni podaci (ukupno)","f_entity_power_status":"Status napajanja (binarni senzor, uključeno = prenizak napon)","f_show_ram_free":"Pločica slobodnog RAM-a","f_show_data_down":"Pločica preuzetih podataka","f_show_data_up":"Pločica otpremljenih podataka","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Dostupno ažuriranje Home Assistant-a","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, verzije)","f_show_versions":"Pločice verzija Home Assistant-a","f_update_alert":"Upozorenje kada je ažuriranje dostupno","f_entity_update_core":"Ažuriranje Home Assistant Core","f_entity_update_os":"Ažuriranje Home Assistant OS","f_entity_update_supervisor":"Ažuriranje Supervisor-a"},"sv":{"name":"Raspberry Pi","off":"Av","idle":"Inaktiv","running":"Körs","busy":"Upptagen","hot":"Överhettning","unavailable":"Otillgänglig","cpu":"CPU-användning","temp":"CPU-temp","ram":"RAM-användning","ram_free":"RAM ledigt","disk":"Disk","down":"Nedladdning","up":"Uppladdning","data_down":"Data ner","data_up":"Data upp","uptime":"Drifttid","power":"Strömförsörjning","power_ok":"OK","undervoltage_short":"Låg spänning","overheating":"Överhettning","undervoltage":"Underspänning: kontrollera strömförsörjningen","disk_full":"Disken nästan full","ram_full":"Minnet fullt","d":"d","f_entity":"Online (binär sensor, valfri)","f_entity_ram_free":"Ledigt RAM","f_entity_disk_total":"Diskens totala storlek (när användningen är i GB)","f_entity_data_down":"Nedladdad data (totalt)","f_entity_data_up":"Uppladdad data (totalt)","f_entity_power_status":"Status för strömförsörjning (binär sensor, på = underspänning)","f_show_ram_free":"Bricka för ledigt RAM","f_show_data_down":"Bricka för nedladdad data","f_show_data_up":"Bricka för uppladdad data","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home Assistant-uppdatering tillgänglig","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Modell","f_home_assistant":"Home Assistant (logotyp, versioner)","f_show_versions":"Rutor med Home Assistant-versioner","f_update_alert":"Varning när en uppdatering finns","f_entity_update_core":"Home Assistant Core-uppdatering","f_entity_update_os":"Home Assistant OS-uppdatering","f_entity_update_supervisor":"Supervisor-uppdatering"},"tr":{"name":"Raspberry Pi","off":"Kapalı","idle":"Boşta","running":"Çalışıyor","busy":"Meşgul","hot":"Aşırı ısınıyor","unavailable":"Kullanılamıyor","cpu":"CPU kullanımı","temp":"CPU sıc.","ram":"RAM kullanımı","ram_free":"Boş RAM","disk":"Disk","down":"İndirme","up":"Yükleme","data_down":"Alınan veri","data_up":"Gönderilen veri","uptime":"Çalışma süresi","power":"Güç kaynağı","power_ok":"Tamam","undervoltage_short":"Düşük gerilim","overheating":"Aşırı ısınıyor","undervoltage":"Düşük gerilim: güç kaynağını kontrol edin","disk_full":"Disk neredeyse dolu","ram_full":"Bellek dolu","d":"g","f_entity":"Çevrimiçi (binary_sensor, isteğe bağlı)","f_entity_ram_free":"Boş RAM","f_entity_disk_total":"Toplam disk boyutu (kullanılan GB cinsindense)","f_entity_data_down":"İndirilen veri (toplam)","f_entity_data_up":"Yüklenen veri (toplam)","f_entity_power_status":"Güç kaynağı durumu (binary_sensor, on = düşük gerilim)","f_show_ram_free":"Boş RAM kutucuğu","f_show_data_down":"İndirilen veri kutucuğu","f_show_data_up":"Yüklenen veri kutucuğu","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Home Assistant güncellemesi mevcut","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Model","f_home_assistant":"Home Assistant (logo, sürümler)","f_show_versions":"Home Assistant sürüm kutucukları","f_update_alert":"Güncelleme olduğunda uyar","f_entity_update_core":"Home Assistant Core güncellemesi","f_entity_update_os":"Home Assistant OS güncellemesi","f_entity_update_supervisor":"Supervisor güncellemesi"},"uk":{"name":"Raspberry Pi","off":"Вимк.","idle":"Очікування","running":"Працює","busy":"Зайнятий","hot":"Перегрів","unavailable":"Недоступно","cpu":"Використання ЦП","temp":"Темп. ЦП","ram":"Використання ОЗП","ram_free":"Вільна ОЗП","disk":"Диск","down":"Завантаження","up":"Вивантаження","data_down":"Отримано даних","data_up":"Надіслано даних","uptime":"Час роботи","power":"Живлення","power_ok":"ОК","undervoltage_short":"Низька напруга","overheating":"Перегрів","undervoltage":"Занижена напруга: перевірте блок живлення","disk_full":"Диск майже повний","ram_full":"Пам'ять переповнена","d":"д","f_entity":"У мережі (бінарний датчик, необов'язково)","f_entity_ram_free":"Вільна ОЗП","f_entity_disk_total":"Загальний обсяг диска (якщо зайняте місце в ГБ)","f_entity_data_down":"Завантажено даних (всього)","f_entity_data_up":"Вивантажено даних (всього)","f_entity_power_status":"Стан живлення (бінарний датчик, on = занижена напруга)","f_show_ram_free":"Плитка вільної ОЗП","f_show_data_down":"Плитка завантажених даних","f_show_data_up":"Плитка вивантажених даних","core":"HA Core","os":"HA OS","supervisor":"Supervisor","update_available":"Доступне оновлення Home Assistant","model_pi4":"Raspberry Pi 4","model_pi500":"Raspberry Pi 500","model_pi500_plus":"Raspberry Pi 500+","model_ha_green":"Home Assistant Green","model_ha_yellow":"Home Assistant Yellow","f_model":"Модель","f_home_assistant":"Home Assistant (логотип, версії)","f_show_versions":"Плитки версій Home Assistant","f_update_alert":"Сповіщати про доступне оновлення","f_entity_update_core":"Оновлення Home Assistant Core","f_entity_update_os":"Оновлення Home Assistant OS","f_entity_update_supervisor":"Оновлення Supervisor"}};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --rp-ok:var(--appliance-ok-color,#43a047);--rp-warn:#ffa31a;--rp-alert:var(--appliance-alert-color,#db4437);--rp-blue:#2f9bff;
   --cpu:0;--heat:0;--act:1s;--net-d:0;--net-u:0}
-.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:space-between;gap:4px 8px;min-height:var(--ac-head-min,0)}
 .title{flex:1 1 0;min-width:min(100%,8em);font-size:14px;line-height:1.3;font-weight:500;color:var(--primary-text-color);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);white-space:nowrap}
 .idle .badge,.running .badge{background:color-mix(in srgb,var(--rp-ok) 22%,transparent);color:var(--rp-ok)}
@@ -36,7 +38,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tile .bar{display:none;height:4px;border-radius:2px;background:rgba(127,127,127,.22);margin-top:4px;overflow:hidden}
 .tile.has-bar .bar{display:block}
 .tile .bar b{display:block;height:100%;width:0;border-radius:2px;background:var(--bc,var(--rp-blue));transition:width 1s,background .4s}
-.tile.hide{display:none}.tile.bad .v{color:var(--rp-alert)}.tile.bad .bar b{background:var(--rp-alert)}
+.tile.hide{display:none}.tile.bad .v{color:var(--rp-alert)}.tile.bad .bar b{background:var(--rp-alert)}.tile.upd .v{color:var(--rp-warn)}
 
 /* ---- illustration ---- */
 .board{transition:filter .6s}
@@ -50,10 +52,12 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes rpglow{50%{opacity:.4}}
 /* LED rouge (alimentation) fixe, LED verte (activité) qui clignote plus vite avec le CPU */
 .ledr,.ledg{fill:#3a2020;transition:fill .3s}
-.idle .ledr,.running .ledr,.busy .ledr,.hot .ledr{fill:#ff3b30;filter:drop-shadow(0 0 2px #ff3b30)}
+.idle .ledr,.running .ledr,.busy .ledr,.hot .ledr{fill:var(--rp-pwr,#ff3b30);filter:drop-shadow(0 0 2px var(--rp-pwr,#ff3b30))}
 .uv .ledr{animation:rpblink .5s steps(2) infinite}
 .running .ledg,.busy .ledg,.hot .ledg{fill:#5df28a;filter:drop-shadow(0 0 2px #5df28a);animation:rpblink var(--act) steps(2) infinite}
 .idle .ledg{fill:#5df28a;filter:drop-shadow(0 0 2px #5df28a);animation:rpblink 2.4s steps(2) infinite}
+.ledy{fill:#3a3520}.idle .ledy,.running .ledy,.busy .ledy,.hot .ledy{fill:#ffd23f;filter:drop-shadow(0 0 2px #ffd23f);animation:rpbeat 1.4s ease-in-out infinite}
+@keyframes rpbeat{0%,30%,100%{opacity:.2}10%,22%{opacity:1}}
 @keyframes rpblink{50%{opacity:.15}}
 /* Ethernet : LED verte (liaison) et ambre (activité) */
 .elk,.eac{fill:#2b3138}
@@ -77,6 +81,18 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .glint{opacity:0}
 .idle .glint,.running .glint,.busy .glint,.hot .glint{opacity:1;animation:rpglint 5s ease-in-out infinite}
 @keyframes rpglint{0%,55%{transform:translateX(-40px)}100%{transform:translateX(60px)}}
+/* logo Home Assistant : plus pâle quand le serveur est arrêté */
+.halogo{fill:none;stroke:var(--ha-ink,#18bcf2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .6s}
+.halogo circle{fill:var(--ha-ink,#18bcf2);stroke:none}
+.off .halogo,.unavailable .halogo{opacity:.35}
+/* Pi 500 / 500+ : touches ; 500+ : rétroéclairage RGB (couleur selon la chaleur, vague plus rapide avec le CPU) */
+.kb-500 .key{fill:#fdfdfd;stroke:#c3c8cd;stroke-width:.6}
+.kb-plus .key{fill:#ffffff;stroke:#cfd4d9;stroke-width:.5}
+/* 500+ (#1040) : boîtier et touches blancs, touches mécaniques plus hautes (flanc), lumière RGB qui passe entre et sous les touches */
+.kb-plus .kside{fill:#dfe3e7}
+.kg{fill:var(--kc,#2f9bff);opacity:0;filter:blur(1.8px)}
+.idle .kg,.running .kg,.busy .kg,.hot .kg{opacity:.55;animation:rpkey var(--kw,2.4s) ease-in-out infinite}
+@keyframes rpkey{0%,100%{opacity:.25}50%{opacity:.95}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact ---- */
@@ -92,8 +108,106 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   // 20 broches du connecteur GPIO (2 rangées de 20) : repères de la carte 300 × 190
   const PINS = Array.from({ length: 20 }, (_, i) => `<rect x="${72 + i * 8}" y="30" width="4" height="4" rx=".6"/><rect x="${72 + i * 8}" y="36" width="4" height="4" rx=".6"/>`).join('');
 
+  // logo Home Assistant stylisé (maison et réseau de nœuds), centré sur (x, y), taille s (≈ demi-largeur)
+  const HALOGO = (x, y, s, extra = '') => `<g class="halogo" transform="translate(${x} ${y}) scale(${(s / 10).toFixed(3)})" ${extra}>
+    <path d="M-10 9V-1L0 -10L10 -1V9Z"/><path d="M0 9V-2M0 3L-4.5 -1M0 0.5L4.5 -3.5"/>
+    <circle cx="0" cy="-2" r="1.9"/><circle cx="-4.5" cy="-1" r="1.6"/><circle cx="4.5" cy="-3.5" r="1.6"/></g>`;
+
+  // boîtiers Home Assistant vus de dessus (même repère 300 × 190 que la carte Pi : halo, câble, chaleur et éclair aux mêmes classes)
+  const COMMON = (cx) => `
+ <ellipse cx="${cx}" cy="180" rx="118" ry="8" fill="url(#rp-shadow)"/>
+ <ellipse class="glow" cx="${cx}" cy="95" rx="92" ry="70" fill="url(#rp-glow)"/>
+ <path class="cable" d="M254 61 C 270 61 282 50 282 30"/>
+ <path class="pk d" d="M282 30 C 282 50 270 61 254 61"/>
+ <path class="pk u" d="M254 61 C 270 61 282 50 282 30"/>
+ <g class="heatw"><path d="M110 40 q-4 -6 0 -12 t0 -12"/><path d="M150 36 q-4 -6 0 -12 t0 -12"/><path d="M190 40 q-4 -6 0 -12 t0 -12"/></g>`;
+  const DEFS = (label) => `<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+  <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rp-gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="rp-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4046"/><stop offset="1" stop-color="#1c1f23"/></linearGradient>
+  <linearGradient id="rp-yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#e9b400"/></linearGradient>
+  <clipPath id="rp-box"><rect x="60" y="24" width="186" height="146" rx="24"/></clipPath>
+ </defs>`;
+  // ports à l'arrière (côté droit) : Ethernet, 2 × USB, alimentation
+  const PORTS = `<rect x="242" y="48" width="12" height="26" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="242" y="82" width="10" height="16" rx="2" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="242" y="104" width="10" height="16" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="242" y="128" width="9" height="12" rx="2" fill="#23272b" stroke="#555"/>`;
+  // Home Assistant Green : boîtier noir arrondi, logo en relief, LED à l'avant
+  const SVG_GREEN = (label) => `${DEFS(label)}${COMMON(153)}
+ <g class="board">${PORTS}
+  <rect x="60" y="24" width="186" height="146" rx="24" fill="url(#rp-green)" stroke="#0f1113" stroke-width="1.5"/>
+  <rect x="66" y="30" width="174" height="134" rx="19" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/>
+  <g clip-path="url(#rp-box)"><g transform="skewX(-20)"><rect class="glint" x="70" y="20" width="34" height="160" fill="url(#rp-gl)"/></g></g>
+  ${HALOGO(153, 90, 30, 'style="--ha-ink:#69737d"')}
+  <text x="153" y="146" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#aeb6bf" letter-spacing=".6">HOME ASSISTANT GREEN</text>
+  <circle class="ledr" cx="140" cy="162" r="2.6"/><circle class="ledg" cx="166" cy="162" r="2.6"/>
+  <circle class="elk" cx="248" cy="52" r="1.6"/><circle class="eac" cx="248" cy="70" r="1.6"/>
+ </g>
+ <path class="uvb" d="M156 100 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  // Home Assistant Yellow : boîtier jaune (Compute Module 4), logo, trois LED à l'avant (alimentation, activité, battement)
+  const SVG_YELLOW = (label) => `${DEFS(label)}${COMMON(153)}
+ <g class="board">${PORTS}
+  <rect x="60" y="24" width="186" height="146" rx="14" fill="url(#rp-yellow)" stroke="#b58c00" stroke-width="1.5"/>
+  <rect x="68" y="32" width="170" height="130" rx="9" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+  <g clip-path="url(#rp-box)"><g transform="skewX(-20)"><rect class="glint" x="70" y="20" width="34" height="160" fill="url(#rp-gl)"/></g></g>
+  ${HALOGO(153, 88, 30, 'style="--ha-ink:#2b2b2b"')}
+  <text x="153" y="146" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#2b2b2b" letter-spacing=".8">HOME ASSISTANT YELLOW</text>
+  <circle class="ledr" cx="136" cy="160" r="2.6"/><circle class="ledg" cx="153" cy="160" r="2.6"/><circle class="ledy" cx="170" cy="160" r="2.6"/>
+  <circle class="elk" cx="248" cy="52" r="1.6"/><circle class="eac" cx="248" cy="70" r="1.6"/>
+ </g>
+ <path class="uvb" d="M156 100 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  // Raspberry Pi 500 / 500+ (#1040) : ordinateur dans un clavier, vu de dessus (ports à l'arrière, en haut du dessin).
+  // 500 : boîtier blanc et rouge, touches blanches ; 500+ : boîtier gris foncé, touches grises et rétroéclairage RGB par touche
+  // (vague plus rapide avec le CPU, couleur bleu → orange → rouge avec la température). Mêmes classes que la carte Pi 4.
+  const KB_ROWS = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5], [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+    [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
+  const SVG_KB = (label, plus, ha) => {
+    const U = 16, X0 = 30, G = 1.6, keys = [];
+    // rangée de fonctions (Échap, F1…F12…), plus basse
+    for (let i = 0; i < 15; i++) keys.push([X0 + i * U, 52, U, 9, i]);
+    KB_ROWS.forEach((row, r) => { let x = X0; row.forEach((w) => { keys.push([x, 64 + r * 17, w * U, 15, Math.round((x - X0) / U)]); x += w * U; }); });
+    const key = ([x, y, w, h, col]) => `${plus ? `<rect class="kg" x="${(x + G / 2 - 1.6).toFixed(1)}" y="${y - 1}" width="${(w - G + 3.2).toFixed(1)}" height="${h + 3.4}" rx="3" style="animation-delay:${(-col * 0.11).toFixed(2)}s"/><rect class="kside" x="${(x + G / 2).toFixed(1)}" y="${y + 1.6}" width="${(w - G).toFixed(1)}" height="${h - 0.4}" rx="2.4"/>` : ''}<rect class="key" x="${(x + G / 2).toFixed(1)}" y="${y - (plus ? 0.6 : 0)}" width="${(w - G).toFixed(1)}" height="${h - (plus ? 1.2 : 0)}" rx="2.4"/>`;
+    return `<svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
+ <defs>
+  <linearGradient id="rp-met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#9aa3aa"/></linearGradient>
+  <radialGradient id="rp-glow"><stop offset="0" stop-color="#2f9bff" stop-opacity=".7"/><stop offset="1" stop-color="#2f9bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rp-shadow"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rp-kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#e4e6e8"/></linearGradient>
+ </defs>
+ <ellipse cx="150" cy="176" rx="140" ry="8" fill="url(#rp-shadow)"/>
+ <ellipse class="glow" cx="150" cy="104" rx="140" ry="76" fill="url(#rp-glow)"/>
+ <path class="cable" d="M226 34 C 226 20 240 12 262 8"/>
+ <path class="pk d" d="M262 8 C 240 12 226 20 226 34"/>
+ <path class="pk u" d="M226 34 C 226 20 240 12 262 8"/>
+ <g class="heatw"><path d="M100 38 q-4 -6 0 -12 t0 -12"/><path d="M150 34 q-4 -6 0 -12 t0 -12"/><path d="M200 38 q-4 -6 0 -12 t0 -12"/></g>
+ <g class="board ${plus ? 'kb-plus' : 'kb-500'}">
+  <rect x="60" y="30" width="22" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="88" y="30" width="22" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="122" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/><rect x="140" y="31" width="12" height="6" rx="1.5" fill="#23272b" stroke="#555"/>
+  <rect x="170" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="190" y="30" width="14" height="7" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="216" y="28" width="20" height="9" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/>
+  <rect x="16" y="36" width="268" height="136" rx="12" fill="${plus ? '#d3d8dc' : '#d9262f'}"/>
+  <rect x="16" y="34" width="268" height="130" rx="12" fill="url(#rp-kb)" stroke="#c9cdd1" stroke-width="1.2"/>
+  <circle class="elk" cx="220" cy="42" r="1.5"/><circle class="eac" cx="232" cy="42" r="1.5"/>
+  ${keys.map(key).join('')}
+  <circle class="ledr" cx="258" cy="46" r="2.2"/><circle class="ledg" cx="268" cy="46" r="2.2"/>
+  <text x="30" y="47" font-family="sans-serif" font-size="6.5" font-weight="700" fill="${plus ? '#8d949b' : '#d9262f'}" letter-spacing=".5">Raspberry Pi 500${plus ? '+' : ''}</text>
+  ${ha ? HALOGO(108, 44, 4.5, `style="--ha-ink:#0f9bd7"`) : ''}
+ </g>
+ <path class="uvb" d="M153 88 l-7 12 h5 l-2 10 l9 -14 h-5 l3 -8z"/>
+</svg>`;
+  };
+  const MODELS = { pi4: { pwr: '#ff3b30' }, pi500: { pwr: '#ff3b30', kb: true }, pi500_plus: { pwr: '#ff3b30', kb: 'plus' }, ha_green: { pwr: '#f2f4f7', ha: true, name: 'Home Assistant Green' }, ha_yellow: { pwr: '#ff3b30', ha: true, name: 'Home Assistant Yellow' } };
+  // entités update.* de l'intégration Supervisor, utilisées si elles existent et que la carte ne les fixe pas
+  // unités de taille (disque en Go plutôt qu'en %)
+  const SIZE = /^[kKMGT]i?B$/;
+  const HA_UPD = { entity_update_core: 'update.home_assistant_core_update', entity_update_os: 'update.home_assistant_operating_system_update', entity_update_supervisor: 'update.home_assistant_supervisor_update' };
+
   /* Carte Pi 4 vue de dessus (85 × 56 mm ≈ 238 × 156), connecteurs à droite (Ethernet, USB) et en bas (USB-C, 2 × micro-HDMI, jack) */
-  const SVG = (label) => `
+  const SVG = (label, ha) => `
 <svg viewBox="0 0 300 190" role="img" aria-label="${esc(label)}">
  <defs>
   <linearGradient id="rp-pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27a24c"/><stop offset="1" stop-color="#157a35"/></linearGradient>
@@ -128,6 +242,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <circle class="ledr" cx="48" cy="118" r="3"/><circle class="ledg" cx="48" cy="130" r="3"/>
   <text x="56" y="120" font-family="sans-serif" font-size="5" fill="#d7f2dc" opacity=".8">PWR</text><text x="56" y="132" font-family="sans-serif" font-size="5" fill="#d7f2dc" opacity=".8">ACT</text>
   <text x="76" y="156" font-family="sans-serif" font-size="9" font-weight="700" fill="#e9f7ec" opacity=".9" letter-spacing=".4">Raspberry Pi 4 B</text>
+  ${ha ? `<circle cx="198" cy="138" r="11" fill="#f4f6f8" stroke="#0e5a25"/>${HALOGO(198, 138.5, 7)}` : ''}
   <!-- connecteurs bas : USB-C, 2 × micro-HDMI, jack audio -->
   <rect x="104" y="160" width="18" height="12" rx="2" fill="url(#rp-met)" stroke="#6f777d"/><rect x="108" y="164" width="10" height="4" rx="1.5" fill="#222"/>
   <rect x="134" y="162" width="14" height="10" rx="1.5" fill="url(#rp-met)" stroke="#6f777d"/><rect x="137" y="165" width="8" height="3.4" fill="#222"/>
@@ -156,6 +271,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     ['data_up', 'mdi:upload', 'show_data_up', 'entity_data_up', 0],
     ['uptime', 'mdi:timer-outline', 'show_uptime', 'entity_uptime', 0],
     ['power', 'mdi:flash', 'show_power', 'entity_power_status', 0],
+    ['core', 'mdi:home-assistant', 'show_versions', 'entity_update_core', 0],
+    ['os', 'mdi:harddisk', 'show_versions', 'entity_update_os', 0],
+    ['supervisor', 'mdi:home-analytics', 'show_versions', 'entity_update_supervisor', 0],
   ];
 
   // débit lisible : garde la famille de l'unité (octets ou bits) et choisit k / M / G
@@ -192,6 +310,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         entity_disk: f(/disk_use_percent|disk_usage/i, 'sensor'),
         entity_uptime: f(/last_boot|uptime/i, 'sensor'),
         entity_power_status: f(/rpi_power|power_status|under_?voltage/i, 'binary_sensor'),
+        ...(ids.includes(HA_UPD.entity_update_core) ? { home_assistant: true } : {}),
       };
     }
     setConfig(c) {
@@ -199,10 +318,30 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_cpu: true, show_temp: true, show_ram: true, show_ram_free: true, show_disk: true, show_down: true, show_up: true,
         show_data_down: true, show_data_up: true, show_uptime: true, show_power: true, cpu_busy: 70, ram_max: 90, disk_max: 90, ...c };
-      this._built = false;
+      this._built = false; this._watch = null;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) {
+      if (!this._c) { this._hass = h; return; }
+      this._resolve(h);
+      const ch = window.applianceChanged(this, h, this._watch); this._hass = h; if (ch) this._render();
+    }
+    _model() { return MODELS[this._c.model] ? this._c.model : 'pi4'; }
+    _isHa() { return this._c.home_assistant ?? !!MODELS[this._model()].ha; }
+    // entités de la carte, complétées par les entités update.* du Supervisor (mode Home Assistant) ; objet stable tant qu'elles ne changent pas
+    _resolve(h) {
+      const c = this._c, auto = {};
+      if (this._isHa() && h && h.states) for (const [k, id] of Object.entries(HA_UPD)) if (!c[k] && h.states[id]) auto[k] = id;
+      // disque en Go (#1028) : le total, sinon l'espace libre, est cherché à côté du capteur (…_used → …_total / …_free)
+      const d = c.entity_disk, du = d && h && h.states && h.states[d]?.attributes?.unit_of_measurement;
+      if (SIZE.test(du || '') && /_used$/.test(d) && !c.entity_disk_total) {
+        const total = d.replace(/_used$/, '_total'), free = d.replace(/_used$/, '_free');
+        if (h.states[total]) auto.entity_disk_total = total; else if (h.states[free]) auto.disk_free = free;
+      }
+      const key = JSON.stringify(auto);
+      if (!this._watch || this._autoKey !== key) { this._autoKey = key; this._auto = auto; this._watch = { ...c, ...auto }; }
+    }
+    _e(k) { return this._c[k] || (this._auto || {})[k]; }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -212,6 +351,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass.states[id]; }
     _num(id) { const s = this._st(id); if (!s) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
+    // disque : { pct, unit }. Capteur en % : pct = sa valeur. Capteur de taille (Go…) : pct calculé avec le total ou l'espace libre ; sinon NaN.
+    _disk() {
+      const id = this._c.entity_disk, v = this._num(id), unit = this._unit(id, '%');
+      if (!SIZE.test(unit)) return { v, pct: v, unit: '%' };
+      // même unité exigée pour le total et l'espace libre
+      const same = (k) => { const e = this._e(k); return e && this._unit(e, '') === unit ? this._num(e) : NaN; };
+      const free = same('disk_free'), total = isNaN(same('entity_disk_total')) ? v + free : same('entity_disk_total');
+      const pct = total > 0 ? (v / total) * 100 : NaN;
+      return { v, pct, unit };
+    }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     // seuil de température saisi dans l'unité d'affichage ; valeur par défaut écrite en °C, convertie (°F)
@@ -241,15 +390,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="rptitle"></div><div class="badge" id="rpbadge"></div></div>
-        ${SVG(this._c.name || this._t('name'))}
+        ${(() => { const m = this._model(), lbl = this._c.name || MODELS[m].name || this._t('name'); return m === 'ha_green' ? SVG_GREEN(lbl) : m === 'ha_yellow' ? SVG_YELLOW(lbl) : MODELS[m].kb ? SVG_KB(lbl, MODELS[m].kb === 'plus', this._isHa()) : SVG(lbl, this._isHa()); })()}
         <div class="alert" id="rpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="bar"><b></b></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity || this._c.entity_cpu));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
-        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(this._c[t[3]]);
+        const t = TILES.find((x) => x[0] === el.dataset.k); this._more(this._e(t[3]));
       }));
-      this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
+      this._root = root; this._card = root.querySelector('ha-card'); this._built = true; this._bm = `${this._model()}|${this._isHa()}`;
+    }
+    // mise à jour Home Assistant : version installée, dernière version, mise à jour disponible
+    _upd(k) {
+      const s = this._st(this._e(k)); if (!s || /^(unavailable|unknown)$/i.test(String(s.state))) return null;
+      const a = s.attributes || {};
+      return { cur: a.installed_version || '', next: a.latest_version || '', on: String(s.state) === 'on' };
     }
 
     // alimentation : binary_sensor « problème » (on = sous-tension) ou texte
@@ -262,7 +417,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
-      const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), dsk = this._num(c.entity_disk), tp = this._temp(c.entity_cpu_temp);
+      const cpu = this._num(c.entity_cpu), ram = this._num(c.entity_ram), dsk = this._disk().pct, tp = this._temp(c.entity_cpu_temp);
       const raw = s ? String(s.state).toLowerCase() : '';
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
@@ -277,6 +432,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       }
       const uv = st !== 'off' && st !== 'unavailable' && this._underV() === true;
       if (uv) alerts.push('undervoltage');
+      if (c.update_alert !== false && ['entity_update_core', 'entity_update_os', 'entity_update_supervisor'].some((k) => (this._upd(k) || {}).on)) alerts.push('update_available');
       if (st !== 'off' && st !== 'unavailable') {
         if (!isNaN(dsk) && dsk >= Number(c.disk_max)) alerts.push('disk_full');
         if (!isNaN(ram) && ram >= Number(c.ram_max)) alerts.push('ram_full');
@@ -285,7 +441,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
-      if (!this._built) this._build();
+      this._resolve(this._hass);
+      if (!this._built || this._bm !== `${this._model()}|${this._isHa()}`) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, alerts, uv } = this._compute();
       const on = st !== 'off' && st !== 'unavailable';
@@ -293,6 +450,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const dn = toMbit(this._num(c.entity_net_down), this._unit(c.entity_net_down)), upr = toMbit(this._num(c.entity_net_up), this._unit(c.entity_net_up));
       const lvl = (m) => (isNaN(m) || m <= 0.001 ? 0 : clamp((Math.log10(m) + 3) / 6));
       const nd = lvl(dn), nu = lvl(upr), net = on && (nd > 0 || nu > 0);
+      card.style.setProperty('--rp-pwr', MODELS[this._model()].pwr);
       card.className = `${st}${net ? ' on-net' : ''}${uv ? ' uv' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       const set = (k, v) => card.style.setProperty(k, v);
       // chaleur du dessin calculée en °C (40 °C → froid, temp_max → chaud)
@@ -300,31 +458,39 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const heat = isNaN(tp.v) ? clamp(cpu / 100) * .6 : clamp((tt.toC(tp.v) - 40) / (tt.toC(this._tlim('temp_max', 80)) - 40));
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--heat', on ? heat.toFixed(3) : 0);
       set('--act', `${(1.2 - clamp(cpu / 100) * 1.05).toFixed(2)}s`);
+      // Pi 500+ : couleur des touches (bleu → orange → rouge avec la chaleur) et vitesse de la vague (CPU)
+      set('--kc', `hsl(${Math.round(210 - heat * 210)} 95% 58%)`); set('--kw', `${(2.6 - clamp(cpu / 100) * 2).toFixed(2)}s`);
       set('--net-d', nd.toFixed(2)); set('--net-u', nu.toFixed(2));
       set('--sd', `${(2.2 - nd * 1.8).toFixed(2)}s`); set('--su', `${(2.2 - nu * 1.8).toFixed(2)}s`);
 
-      r.getElementById('rptitle').textContent = c.name || this._t('name');
+      r.getElementById('rptitle').textContent = c.name || MODELS[this._model()].name || this._t('name');
       const badge = r.getElementById('rpbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('rpalert'); al.textContent = alerts.map((a) => this._t(a)).join(' · '); al.classList.toggle('on', alerts.length > 0);
 
       const fmtNet = (id) => fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass));
       const volume = (id) => { const [v, u] = fmtRate(this._num(id), this._unit(id, ''), window.applianceLocale(this._c, this._hass)); return [v, String(u).replace(/\/s$|ps$/, '')]; };
       const pow = this._underV();
-      const rd = this._num(c.entity_ram_free);
+      const rd = this._num(c.entity_ram_free), disk = this._disk();
       const V = {
-        cpu: [this._fmt(cpu, 0), '%'], temp: [this._fmt(tp.v, 0), tp.unit], ram: [this._fmt(ram, 0), '%'], disk: [this._fmt(dsk, 0), '%'],
+        cpu: [this._fmt(cpu, 0), '%'], temp: [this._fmt(tp.v, 0), tp.unit], ram: [this._fmt(ram, 0), '%'], disk: isNaN(dsk) ? [this._fmt(disk.v, 1), disk.unit] : [this._fmt(dsk, 0), '%'],
         ram_free: [this._fmt(rd, rd < 10 ? 1 : 0), this._unit(c.entity_ram_free, 'MiB')],
         down: fmtNet(c.entity_net_down), up: fmtNet(c.entity_net_up), data_down: volume(c.entity_data_down), data_up: volume(c.entity_data_up),
         uptime: [this._dur(this._uptimeSec(c.entity_uptime)), ''], power: [pow == null ? '--' : this._t(pow ? 'undervoltage_short' : 'power_ok'), ''],
       };
+      const U = {};
+      for (const [k, e] of [['core', 'entity_update_core'], ['os', 'entity_update_os'], ['supervisor', 'entity_update_supervisor']]) {
+        const u = this._upd(e); U[k] = u;
+        V[k] = u ? [u.cur || '--', u.on && u.next ? `→ ${u.next}` : ''] : ['--', ''];
+      }
       const bars = { cpu: [cpu, Number(c.cpu_busy)], temp: [tp.v, this._tlim('temp_max', 80), tt.c(100)], ram: [ram, Number(c.ram_max)], disk: [dsk, Number(c.disk_max)] };
       const bad = { temp: st === 'hot', ram: alerts.includes('ram_full'), disk: alerts.includes('disk_full'), power: pow === true };
       const colors = { cpu: '#4f8dff', temp: '#e5533d', ram: '#e5533d', disk: '#9aa3aa' };
       TILES.forEach(([k, , opt, ent, bar]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`), [val, unit] = V[k];
-        el.classList.toggle('hide', !c[ent] || c[opt] === false);
+        el.classList.toggle('hide', !this._e(ent) || c[opt] === false);
         el.classList.toggle('bad', !!bad[k]);
-        el.classList.toggle('has-bar', !!bar);
+        el.classList.toggle('upd', !!(U[k] && U[k].on));
+        el.classList.toggle('has-bar', !!bar && !(k === 'disk' && isNaN(dsk)));
         el.querySelector('.lbl').textContent = this._l(k);
         const small = document.createElement('small'); small.textContent = unit ?? '';
         el.querySelector('.v').replaceChildren(String(val ?? ''), small);
@@ -362,14 +528,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.data = this._c;
       this._form.schema = [
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: T[window.applianceLang(T, this._c, this._hass)][`model_${value}`] ?? T.en[`model_${value}`] ?? value })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
-        ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'),
+        ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'), ent('entity_ram_free', 'sensor'), ent('entity_disk', 'sensor'), ent('entity_disk_total', 'sensor'),
         ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_data_down', 'sensor'), ent('entity_data_up', 'sensor'), ent('entity_uptime', 'sensor'),
         ent('entity_power_status'),
+        ent('entity_update_core', 'update'), ent('entity_update_os', 'update'), ent('entity_update_supervisor', 'update'),
         { name: 'extra_tiles', selector: { object: {} } },
+        ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('cpu_busy', 10, 100, 1, 70, '%'), tnum('temp_max', 40, 110, 1, 80), num('ram_max', 10, 100, 1, 90, '%'), num('disk_max', 10, 100, 1, 90, '%')] },
         window.applianceTempField,
         ...window.applianceActionFields,
@@ -377,6 +546,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { type: 'grid', name: '', schema: [
           bool('show_status'), bool('compact', false), bool('show_cpu'), bool('show_temp'), bool('show_ram'), bool('show_ram_free'), bool('show_disk'), bool('show_down'), bool('show_up'),
           bool('show_data_down'), bool('show_data_up'), bool('show_uptime'), bool('show_power'), bool('animations'),
+          bool('home_assistant', false), bool('show_versions'), bool('update_alert'),
         ] },
       ];
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(s.name, this._hass); };
@@ -387,7 +557,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG, name: `Appliance – ${T.en.name} / ${T.fr.name}`, names: Object.fromEntries(Object.keys(T).map((l) => [l, T[l].name])),
-    description: 'Raspberry Pi 4 dessiné en SVG : LED d\'activité, halo de température, paquets réseau, sous-tension, tuiles CPU / RAM / disque avec barres (System Monitor).', preview: true,
+    description: 'Raspberry Pi 4 ou boîtier Home Assistant Green / Yellow dessiné en SVG : LED d\'activité, halo de température, paquets réseau, sous-tension, tuiles CPU / RAM / disque avec barres (System Monitor), versions et mises à jour Home Assistant (Supervisor).', preview: true,
     documentationURL: 'https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/raspberry-pi.md',
   });
 })();

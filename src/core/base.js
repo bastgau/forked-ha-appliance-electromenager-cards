@@ -34,6 +34,33 @@ const priceEntity = (v) => (typeof v === "string" && /^[a-z_]+\.[a-z0-9_]+$/i.te
 // options dont dépendent les lectures d'historique / statistiques (_fetchCycle, _fetchPeriod, _fetchUsage) : si l'une change, on relit tout
 const FETCH_KEYS = ["entity", "power", "power_solar", "energy", "energy_solar", "threshold", "cycle_gap", "energy_period", "estimate", "last_cycle", "price_per_kwh", "usage_time", "show_usage_time", "show_sparklines"];
 const KINDS = {};
+// Appliance AutoNotify (#1006) : l'intégration appliance_autonotify ajoute à l'appareil un binary_sensor « en marche » (translation_key running)
+// et un switch « à vider » (to_unload, éteint quand on appuie sur « Terminé » sur le téléphone). Lave-linge, sèche-linge, lave-vaisselle :
+// sans entity / unload_entity réglés, on prend ceux de l'appareil de la prise (power, switch, energy). autonotify: false pour ne pas les chercher.
+const AUTONOTIFY_KINDS = ["washer", "dryer", "washer_dryer", "dishwasher"];
+const AUTONOTIFY = { entity: ["binary_sensor", "running"], unload_entity: ["switch", "to_unload"] };
+const autonotifyFill = (kind, cfg, hass) => {
+  const reg = hass && hass.entities;
+  if (!AUTONOTIFY_KINDS.includes(kind) || cfg.autonotify === false || !reg || Object.keys(AUTONOTIFY).every((k) => cfg[k])) return cfg;
+  const dev = ["power", "switch", "energy", "entity"].map((k) => typeof cfg[k] === "string" && reg[cfg[k]] && reg[cfg[k]].device_id).find(Boolean);
+  if (!dev) return cfg;
+  const out = { ...cfg };
+  const an = Object.values(reg).filter((e) => e && e.platform === "appliance_autonotify");
+  let mine = an.filter((e) => e.device_id === dev);
+  // appareil suivi par une prise : AutoNotify lui crée son propre appareil, « connecté via » la prise (via_device_id).
+  // Rien sur l'appareil de la prise → on cherche dans ses appareils enfants, seulement s'il n'y en a qu'un avec des entités AutoNotify
+  if (!mine.length && hass.devices) {
+    const kids = new Set(Object.values(hass.devices).filter((d) => d && d.via_device_id === dev).map((d) => d.id));
+    const hit = [...new Set(an.filter((e) => kids.has(e.device_id)).map((e) => e.device_id))];
+    if (hit.length === 1) mine = an.filter((e) => e.device_id === hit[0]);
+  }
+  for (const [k, [dom, key]] of Object.entries(AUTONOTIFY)) {
+    if (cfg[k]) continue;
+    const e = mine.find((x) => x.translation_key === key && String(x.entity_id).startsWith(dom + "."));
+    if (e) out[k] = e.entity_id;
+  }
+  return out;
+};
 const registerKind = (names, spec) => { [].concat(names).forEach((k) => { KINDS[k] = { ...(KINDS[k] || {}), ...spec }; }); };
 const ACTIVE_BASE_CARDS = new Set();
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
@@ -75,7 +102,9 @@ class ApplianceCardBase extends HTMLElement {
     if (!["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
-    this._config = { ...config };
+    this._cfgIn = { ...config };
+    this._config = autonotifyFill(this.constructor.kind, this._cfgIn, this._hass);
+    this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
     const fsig = JSON.stringify(FETCH_KEYS.map((k) => config[k] ?? null));
@@ -99,6 +128,12 @@ class ApplianceCardBase extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
+    if (this._cfgIn && hass && (hass.entities !== this._anSig || hass.devices !== this._anDev)) {
+      this._anSig = hass.entities; this._anDev = hass.devices;
+      const nc = autonotifyFill(this._kind, this._cfgIn, hass);
+      if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity) { this.setConfig(this._cfgIn); return; }
+    }
     if (this._config) this._update(false);
   }
 
@@ -162,11 +197,13 @@ class ApplianceCardBase extends HTMLElement {
       "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
-      "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak"].map((k) => c[k])
+      "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(typeof c.ring_light === "string" && c.ring_light ? [c.ring_light] : [])
       .concat(Array.isArray(c.images) ? c.images.map((i) => i && typeof i.entity === "string" && i.entity).filter(Boolean) : [])
-      .concat(Array.isArray(c.extra_tiles) ? c.extra_tiles.map((it) => (typeof it === "string" ? it : it && typeof it.entity === "string" ? it.entity : null)).filter(Boolean) : []);
+      .concat(Array.isArray(c.extra_tiles) ? c.extra_tiles.map((it) => (typeof it === "string" ? it : it && typeof it.entity === "string" ? it.entity : null)).filter(Boolean) : [])
+      // extra_controls (#1027) : l'entité de chaque commande et celles de ses conditions visible
+      .concat(Array.isArray(c.extra_controls) ? c.extra_controls.flatMap((it) => (typeof it === "string" ? [it] : it ? [it.entity, ...[].concat(it.visible || []).map((v) => v && v.entity)] : [])).filter((i) => typeof i === "string" && i) : []);
   }
 
   // prise connectée : voyants d'état choisis (option indicators : led, bolt, ring, glow, flow), par défaut led + bolt

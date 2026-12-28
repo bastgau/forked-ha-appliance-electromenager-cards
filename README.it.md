@@ -46,6 +46,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Frigorifero | `custom:appliance-fridge-card` |
 | Stufa a pellet | `custom:appliance-pellet-stove-card` |
 | Stufa a legna | `custom:appliance-wood-stove-card` |
+| Camino a gas (con o senza canna fumaria) | `custom:appliance-gas-fireplace-card` |
 | Scaldabagno istantaneo | `custom:appliance-tankless-water-heater-card` |
 | Pompa per piscina | `custom:appliance-pool-pump-card` |
 | Stampante 3D | `custom:appliance-printer-3d-card` |
@@ -77,12 +78,16 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Contatore elettrico (generico) | `custom:appliance-electric-meter-card` |
 | Valvola termostatica | `custom:appliance-trv-card` |
 | Batteria domestica | `custom:appliance-battery-card` |
+| Batteria Deye SE-G5.1 Pro-B (moduli impilabili) | `custom:appliance-deye-pro-b-battery-card` |
 | Colonnina di ricarica EV | `custom:appliance-ev-charger-card` |
 | Tesla (auto elettrica) | `custom:appliance-tesla-card` |
 | Robot aspirapolvere | `custom:appliance-robot-vacuum-solo-card` |
 | Robot tagliaerba | `custom:appliance-robot-mower-solo-card` |
 | Caldaia a pellet | `custom:appliance-pellet-boiler-card` |
 | Caldaia a gas | `custom:appliance-gas-boiler-card` |
+| Proiettore di stelle / galassia (Govee H6095 e altri) | `custom:appliance-star-projector-card` |
+| Diffusore di profumo (Rituals Perfume Genie e altri) | `custom:appliance-perfume-diffuser-card` |
+| Trituratore di rifiuti alimentari (Dreame SF25 e altri) | `custom:appliance-food-recycler-card` |
 
 Le card funzionano sia con una semplice presa smart (sensore di potenza) sia con dispositivi integrati in Home Assistant che espongono stato, programma, tempo rimanente, avanzamento o sensore dello sportello.
 
@@ -141,6 +146,10 @@ La lingua dell'interfaccia viene rilevata dalla lingua di Home Assistant. È pos
 ## Sicurezza
 
 Sulle card di lavatrice, asciugatrice, lavastoviglie e stufa a pellet, l'interruzione dell'alimentazione durante un ciclo o mentre la stufa è in funzione richiede una seconda conferma, se la funzione è attiva. Per una stufa a pellet, **non interrompere mai l'alimentazione durante il funzionamento o lo spegnimento**: la ventola deve poter evacuare i fumi.
+
+## 🤝 Funziona bene con
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: rileva i cicli dei tuoi elettrodomestici e invia notifiche sul telefono, senza automazioni né YAML. Le card lavatrice, asciugatrice, lavasciuga e lavastoviglie trovano da sole le sue entità ([dettagli](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), e può creare una dashboard con queste card.
 
 ## Demo e test
 

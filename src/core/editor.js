@@ -37,6 +37,7 @@ const SEL = {
   switch_heat_pump: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   switch_shower: { entity: { domain: ["switch", "input_boolean", "light", "fan"] } },
   presence: { entity: { domain: ["binary_sensor", "input_boolean"] } },
+  projector: { entity: { domain: ["media_player", "switch", "binary_sensor", "input_boolean", "light"] } },
   low_water: { entity: { domain: ["binary_sensor", "input_boolean", "switch"] } },
   // détecteur de fuite posé à côté de l'appareil (Aqara…) : binary_sensor d'humidité
   leak: { entity: { filter: [{ domain: "binary_sensor", device_class: "moisture" }, { domain: ["binary_sensor", "input_boolean"] }] } },
@@ -189,11 +190,14 @@ function buildForm(kind) {
           { name: "vertical_align", selector: { select: { mode: "dropdown", options: [{ value: "top", label: tr(null, "valign_top") }, { value: "center", label: tr(null, "valign_center") }] } } },
           { name: "title_size", selector: { number: { min: 10, max: 28, step: 1, mode: "box", unit_of_measurement: "px" } } },
           { name: "title_bold", selector: { boolean: {} } },
+          { name: "tile_size", selector: { number: { min: 8, max: 32, step: 1, mode: "box", unit_of_measurement: "px" } } },
+          { name: "header_lines", selector: { number: { min: 1, max: 4, step: 1, mode: "box" } } },
           { name: "title_layout", selector: { select: { mode: "dropdown", options: [{ value: "inline", label: tr(null, "header_inline") }, { value: "stacked", label: tr(null, "header_stacked") }] } } },
           { name: "illustration_position", selector: { select: { mode: "dropdown", options: [{ value: "center", label: tr(null, "illus_pos_center") }, { value: "left", label: tr(null, "illus_pos_left") }, { value: "right", label: tr(null, "illus_pos_right") }] } } },
           ...(window.applianceTileFields ? window.applianceTileFields() : []), // absent tant que le morceau editor-labels n'est pas chargé
           { name: "icons", selector: { object: {} } },
           { name: "extra_tiles", selector: { object: {} } },
+          ...(window.applianceControlFields || []), // extra_controls (#1027)
           { name: "animations", selector: { boolean: {} }, default: true },
           { name: "hide_when_inactive", selector: { boolean: {} } },
           { name: "hide_delay", selector: { number: { min: 0, max: 1440, step: 1, mode: "box", unit_of_measurement: "min" } } },
@@ -308,7 +312,8 @@ function buildForm(kind) {
             { name: "show_temperature", selector: { boolean: {} }, default: true },
             { name: "volume_step", selector: { number: { min: 0.01, max: 0.2, step: 0.01, mode: "box" } } },
           ] : []),
-          ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }] } } }] : []),
+          ...(kind === "switch2" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "Nintendo Switch 2 (photo)" }, { value: "switch", label: "Nintendo Switch" }, { value: "switch_oled", label: "Nintendo Switch OLED" }] } } }] : []),
+          ...(kind === "ps5" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "PlayStation 5" }, { value: "ps4", label: "PlayStation 4" }] } } }] : []),
           ...(["ps5", "switch2", "xbox_one"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 20, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
             { name: "gaming_threshold", selector: { number: { min: 5, max: 400, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -334,6 +339,7 @@ function buildForm(kind) {
             { name: "preheat_minutes", selector: { number: { min: 1, max: 30, step: 1, mode: "box", unit_of_measurement: "min" } } },
             { name: "ready_minutes", selector: { number: { min: 0, max: 120, step: 1, mode: "box", unit_of_measurement: "min" } } },
           ] : []),
+          ...(kind === "projector_lift" ? [{ name: "show_buttons", selector: { boolean: {} }, default: true }, { name: "show_position_slider", selector: { boolean: {} }, default: true }, { name: "invert_position", selector: { boolean: {} }, default: false }] : []),
           ...(kind === "projector_screen" ? [{ name: "show_buttons", selector: { boolean: {} }, default: true }, { name: "invert_position", selector: { boolean: {} }, default: false }] : []),
           ...(kind === "iron" || kind === "steam_station" ? [
             { name: "preheat_minutes", selector: { number: { min: 1, max: 30, step: 1, mode: "box", unit_of_measurement: "min" } } },
@@ -478,7 +484,7 @@ function stubFor(kind, hass) {
   const cost = pick((i) => i.startsWith("sensor.") && /(cout|cost|prix)/.test(i) && /(jour|daily|today|day)/.test(i))
     || pick((i, st) => i.startsWith("sensor.") && dc(st) === "monetary");
   const sw = pick((i) => i.startsWith("switch.") && !/(child_lock|lock|led|indicator)/.test(i));
-  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "xbox_one", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : kind === "projector_screen" ? pick((i) => i.startsWith("cover.")) : null;
+  const wh = kind === "water_heater" ? pick((i) => i.startsWith("water_heater.")) : ["tv", "av_receiver", "ps5", "xbox_one", "smart_speaker"].includes(kind) ? pick((i) => i.startsWith("media_player.")) : ["fan", "ceiling_fan", "air_purifier"].includes(kind) ? pick((i) => i.startsWith("fan.")) : ["ac_split", "heat_pump"].includes(kind) ? pick((i) => i.startsWith("climate.")) : kind === "dehumidifier" ? pick((i) => i.startsWith("humidifier.")) : ["projector_screen", "projector_lift"].includes(kind) ? pick((i) => i.startsWith("cover.")) : null;
   const temp = pick((i, st) => i.startsWith("sensor.") && dc(st) === "temperature");
   const flag = ["washer", "washer_dryer", "dryer", "dishwasher", "microwave"].includes(kind)
     ? pick((i) => /^(input_boolean|binary_sensor)\./.test(i) && /(running|en_cours|marche|cycle)/.test(i)) : null;

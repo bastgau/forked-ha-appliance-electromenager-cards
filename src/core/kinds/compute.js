@@ -148,6 +148,17 @@ ApplianceCardBase.prototype._compute = function () {
     m.scrHasPos = Number.isFinite(cp);
     const sOpen = inv ? "screen_closed" : "screen_open", sClosed = inv ? "screen_open" : "screen_closed";
     m.status = !main || sv === "unavailable" ? "unavailable" : sv === "opening" ? (inv ? "screen_closing" : "screen_opening") : sv === "closing" ? (inv ? "screen_opening" : "screen_closing") : /^(open|on)$/.test(sv) ? sOpen : sClosed;
+  } else if (kind === "projector_lift") {
+    // ascenseur de vidéoprojecteur (#1007) : cover (position 0-100 %, 100 = descendu ; ouvrir = descendre) ou switch / input_boolean
+    // (on = descendu) ; invert_position : module où 100 % = remonté. Faisceau : projecteur descendu, et allumé si l'entité projector est réglée
+    const inv = c.invert_position === true, sv = main ? String(main.state).toLowerCase() : "", cp = main && main.attributes ? Number(main.attributes.current_position) : NaN;
+    m.liftPos = Number.isFinite(cp) ? Math.max(0, Math.min(1, inv ? 1 - cp / 100 : cp / 100)) : /^(open|opening|on)$/.test(sv) !== inv ? 1 : 0;
+    m.liftHasPos = Number.isFinite(cp);
+    const lDown = inv ? "lift_up" : "lift_down", lUp = inv ? "lift_down" : "lift_up";
+    m.status = !main || sv === "unavailable" ? "unavailable" : sv === "opening" ? (inv ? "lift_raising" : "lift_lowering") : sv === "closing" ? (inv ? "lift_lowering" : "lift_raising")
+      : Number.isFinite(cp) ? (m.liftPos >= 0.98 ? "lift_down" : m.liftPos <= 0.02 ? "lift_up" : "lift_partial") : /^(open|on)$/.test(sv) ? lDown : lUp;
+    const pj = S(c.projector), pv = pj ? String(pj.state).toLowerCase() : "";
+    m.beam = m.status === "lift_down" && (!c.projector || /^(on|playing|paused|idle|buffering)$/.test(pv));
   } else if (kind === "infrared_panel") {
     m.status = base === "running" ? "heating" : base;
   } else if (FIT_KINDS.includes(kind)) {
@@ -430,13 +441,13 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "online" : base === "standby" ? "standby" : "off";
     m.load = watts !== null ? Math.max(0, Math.min(1, watts / (c.max_power || 300))) : 0.4;
   } else if (kind === "ps5" || kind === "switch2" || kind === "xbox_one") {
-    // PlayStation 5 : la prise fait foi (éteinte / mode repos / allumée / en jeu au-dessus de gaming_threshold) ;
+    // PlayStation 5 (et PS4, model: ps4, en jeu dès 75 W) : la prise fait foi (éteinte / mode repos / allumée / en jeu au-dessus de gaming_threshold) ;
     // le media_player PlayStation Network donne « en jeu » et le titre du jeu, et sert seul s'il n'y a pas de prise
     // Nintendo Switch 2 : pas d'intégration, la prise seule suffit (veille 0,5 W, allumée 6 W, en jeu 18 W par défaut) ; « sw_sleep » = mode veille
     const sw2 = kind === "switch2", restSt = sw2 ? "sw_sleep" : "ps_rest";
     // Xbox One (S) : même lecture que la PS5 ; l'intégration Xbox laisse l'état à « on » pendant un jeu et le signale par
     // media_content_type « game » (une appli vidéo est « playing » avec le type « app »)
-    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
+    const xb = kind === "xbox_one", gameW = sw2 ? (isSwitch1(c) ? 9 : 18) : xb ? 45 : isPs4(c) ? 75 : 100, restW = sw2 ? (isSwitch1(c) ? 0.3 : 0.5) : xb ? 2 : 0.8;
     const isMp = main && domainOf(c.entity) === "media_player", ms = isMp ? String(main.state).toLowerCase() : "";
     const mpOk = isMp && !BAD.includes(ms), playing = mpOk && (xb ? ["on", "playing", "paused"].includes(ms) && main.attributes.media_content_type === "game" : ms === "playing");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";

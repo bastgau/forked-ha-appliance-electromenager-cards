@@ -143,6 +143,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Caldeira a gasóleo](docs/cards/oil-furnace.md) | `custom:appliance-oil-furnace-card` |
 | [Recuperador de calor a água](docs/cards/hydro-fireplace.md) | `custom:appliance-hydro-fireplace-card` |
 | [Salamandra a lenha](docs/cards/wood-stove.md) | `custom:appliance-wood-stove-card` |
+| [Lareira a gás (com ou sem conduta)](docs/cards/gas-fireplace.md) | `custom:appliance-gas-fireplace-card` |
 | [Esquentador elétrico instantâneo](docs/cards/tankless-water-heater.md) | `custom:appliance-tankless-water-heater-card` |
 | [Bomba de calor água-água / geotérmica](docs/cards/water-heat-pump.md) | `custom:appliance-water-heat-pump-card` |
 | [Ar condicionado, unidade interior split](docs/cards/air-conditioning.md) | `custom:appliance-ac-split-card` |
@@ -160,6 +161,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Painéis solares](docs/cards/solar.md) | `custom:appliance-solar-card` |
 | [Casa solar (fluxo de energia)](docs/cards/solar-house.md) | `custom:appliance-solar-house-card` |
 | [Bateria doméstica](docs/cards/battery.md) | `custom:appliance-battery-card` |
+| [Bateria Deye SE-G5.1 Pro-B (módulos empilháveis)](docs/cards/deye-pro-b-battery.md) | `custom:appliance-deye-pro-b-battery-card` |
 | [Bateria solar Anker Solix (Solarbank 2 / 3 / 4 + Power Dock)](docs/cards/solarbank.md) | `custom:appliance-solarbank-card` |
 | [Carregador de veículo elétrico (wallbox + carro)](docs/cards/ev-charger.md) | `custom:appliance-ev-charger-card` |
 | [Tesla (carro elétrico)](docs/cards/tesla.md) | `custom:appliance-tesla-card` |
@@ -199,6 +201,7 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Qualidade do ar](docs/cards/air-quality.md) | `custom:appliance-air-quality-card` |
 | [Monitor de CO₂](docs/cards/co2-monitor.md) | `custom:appliance-co2-monitor-card` |
 | [Barómetro](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/barometer.md) | `custom:appliance-barometer-card` |
+| [Anemómetro (rosa dos ventos, conchas ou estação ultrassónica)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/anemometer.md) | `custom:appliance-anemometer-card` |
 | [Estação meteorológica (estilo Davis Vantage Pro2)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/weather-station.md) | `custom:appliance-weather-station-card` |
 | [Meteorologia animada](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/weather.md) | `custom:appliance-weather-card` |
 | [Monitor de energia (estilo Ecojoko)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/energy-monitor.md) | `custom:appliance-energy-monitor-card` |
@@ -207,6 +210,9 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Detetor de fugas de água](docs/cards/leak-detector.md) | `custom:appliance-leak-detector-card` |
 | [Rega (zonas, bomba, chuva)](docs/cards/irrigation.md) | `custom:appliance-irrigation-card` |
 | [Fita LED (cor, brilho, efeito)](docs/cards/led-strip.md) | `custom:appliance-led-strip-card` |
+| [Projetor de estrelas / galáxia (Govee H6095 e outros)](docs/cards/star-projector.md) | `custom:appliance-star-projector-card` |
+| [Difusor de perfume (Rituals Perfume Genie e outros)](docs/cards/perfume-diffuser.md) | `custom:appliance-perfume-diffuser-card` |
+| [Triturador de resíduos alimentares (Dreame SF25 e outros)](docs/cards/food-recycler.md) | `custom:appliance-food-recycler-card` |
 | [Pluviómetro (intensidade, totais)](docs/cards/rain-gauge.md) | `custom:appliance-rain-gauge-card` |
 | [Monitor de plantas (Mi Flora: humidade, luz, fertilidade)](docs/cards/plant-monitor.md) | `custom:appliance-plant-monitor-card` |
 | [Humidificador (fotografia Smartmi ou desenho)](docs/cards/humidifier.md) | `custom:appliance-humidifier-card` |
@@ -252,13 +258,14 @@ Clique num cartão para consultar as opções e os exemplos.
 |---|---|
 | [TV de ecrã plano](docs/cards/tv-range-hood.md) | `custom:appliance-tv-card` |
 | [Ecrã de projeção](docs/cards/projector-screen.md) | `custom:appliance-projector-screen-card` |
+| [Elevador de projetor](docs/cards/projector-lift.md) | `custom:appliance-projector-lift-card` |
 | [PC home cinema (Kodi…)](docs/cards/htpc.md) | `custom:appliance-htpc-card` |
 | [Amplificador de cinema em casa (recetor AV)](docs/cards/beer-tap-av-receiver.md) | `custom:appliance-av-receiver-card` |
 | [Soundbar + subwoofer (Bose)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/soundbar.md) | `custom:appliance-soundbar-card` |
 | [Coluna inteligente (Echo, Nest, Sonos, Devialet, HomePod)](docs/cards/smart-speaker.md) | `custom:appliance-smart-speaker-card` |
-| [PlayStation 5](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
+| [PlayStation 5 / PlayStation 4](docs/cards/ps5.md) | `custom:appliance-ps5-card` |
 | [Xbox One](docs/cards/xbox-one.md) | `custom:appliance-xbox-one-card` |
-| [Nintendo Switch 2 / Switch](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
+| [Nintendo Switch 2 / Switch / Switch OLED](docs/cards/switch2.md) | `custom:appliance-switch2-card` |
 | [Bicicleta elíptica](docs/cards/fitness.md) | `custom:appliance-elliptical-card` |
 | [Bicicleta estática](docs/cards/fitness.md) | `custom:appliance-exercise-bike-card` |
 | [Máquina de remo](docs/cards/fitness.md) | `custom:appliance-rowing-machine-card` |
@@ -269,11 +276,11 @@ Clique num cartão para consultar as opções e os exemplos.
 | [UPS (NUT)](docs/cards/ups.md) | `custom:appliance-ups-card` |
 | [Mini PC (fotografia BMAX B9 Max)](docs/cards/mini-pc.md) | `custom:appliance-mini-pc-card` |
 | [NAS (fotografia Synology DS423+)](docs/cards/nas.md) | `custom:appliance-nas-card` |
-| [Box de TV (Freebox Player Pop, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
-| [Router de Internet (Freebox Pop, SFR Box)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
+| [Box de TV (Freebox Player Pop, Freebox Player Devialet, Xiaomi TV Box S, NVIDIA Shield)](docs/cards/tv-box.md) | `custom:appliance-tv-box-card` |
+| [Router de Internet (Freebox Pop, SFR Box, BT Whole Home)](docs/cards/internet-box.md) | `custom:appliance-internet-box-card` |
 | [Antena Starlink (Standard, Mini, Actuated, Gen1)](docs/cards/starlink.md) | `custom:appliance-starlink-card` |
 | [Ar condicionado portátil](docs/cards/portable-ac.md) | `custom:appliance-portable-ac-card` |
-| [Alimentador de animais (Aqara C1)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
+| [Alimentador de animais (Aqara C1, PETKIT Solo)](docs/cards/pet-feeder.md) | `custom:appliance-pet-feeder-card` |
 | [Galinheiro](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/chicken-coop.md) | `custom:appliance-chicken-coop-card` |
 | [Caixa de areia automática (PETKIT Pura Max)](docs/cards/litter-box.md) | `custom:appliance-litter-box-card` |
 | [Caixote do lixo (dias de recolha)](docs/cards/poubelle.md) | `custom:appliance-poubelle-card` |
@@ -306,12 +313,17 @@ Clique num cartão para consultar as opções e os exemplos.
 | [Câmara de vigilância (deteções, modo noturno, fotografia própria)](docs/cards/camera.md) | `custom:appliance-camera-card` |
 | [Gravador NVR (LEDs animados, disco, CPU)](docs/cards/camera.md) | `custom:appliance-nvr-card` |
 | [Switch PoE (SSCPOE / Steamemo GPS208, GPS204V, GPS105S)](docs/cards/poe-switch.md) | `custom:appliance-poe-switch-card` |
-| [Raspberry Pi 4 (CPU, temperatura, RAM, disco, rede, subtensão)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
+| [Raspberry Pi 4 / 500 / 500+, Home Assistant Green / Yellow (CPU, temperatura, RAM, disco, rede, subtensão, versões HA)](docs/cards/raspberry-pi.md) | `custom:appliance-raspberry-pi-card` |
 | [Coordenador Zigbee](docs/cards/zigbee-coordinator.md) | `custom:appliance-zigbee-coordinator-card` |
+| [Gateway domótico (Somfy TaHoma / TaHoma switch, Philips Hue Bridge, Legrand Control with Netatmo, Bubendorff iDiamant, Aeotec Z-Stick 7)](docs/cards/gateway.md) | `custom:appliance-gateway-card` |
 | [Filtro de água (sob o lava-loiça, 1 a 3 cartuchos)](docs/cards/water-filter.md) | `custom:appliance-water-filter-card` |
 | [Portinhola para gatos (microchip, animais no interior / exterior)](docs/cards/cat-flap.md) | `custom:appliance-cat-flap-card` |
 | [Fonte de água para animais](docs/cards/pet-fountain.md) | `custom:appliance-pet-fountain-card` |
 | [Aparelho genérico (imagem própria)](docs/cards/generic.md) | `custom:appliance-generic-card` |
+
+## 🤝 Funciona bem com
+
+**[Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk)**: deteta os ciclos dos seus eletrodomésticos e envia notificações para o telemóvel, sem automações nem YAML. Os cartões de máquina de lavar, de secar, de lavar e secar e de lavar loiça encontram as entidades dele sozinhos ([detalhes](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/washer-dryer-dishwasher.md#cycle-detection-stops-the-flicker)), e pode criar um painel com estes cartões.
 
 ## Documentação
 
